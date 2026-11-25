@@ -34,9 +34,15 @@ Server::Server(const Graph& graph, const std::string& ui)
   httplib::Server& server = *server_;
   // cpp-httplib lets several servers share a port by default, so a second sg
   // serve on a busy port would start without a word. SO_REUSEADDR alone lets
-  // a restarted server have its port straight back, and refuses a busy one.
+  // a restarted server have its port straight back, and refuses a busy one,
+  // on Linux and macOS. On Windows, SO_REUSEADDR lets a second program take a
+  // port in use, and SO_EXCLUSIVEADDRUSE is the option that refuses it.
   server.set_socket_options([](socket_t fd) {
+#ifdef _WIN32
+    httplib::set_socket_opt(fd, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, 1);
+#else
     httplib::set_socket_opt(fd, SOL_SOCKET, SO_REUSEADDR, 1);
+#endif
   });
   // The server answers requests on several threads at once. Nothing writes to
   // the graph while it's served, and the buffer pools' latches keep their
