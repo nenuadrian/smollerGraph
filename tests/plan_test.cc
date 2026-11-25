@@ -127,6 +127,16 @@ TEST(PlanTest, RefusesVariablesItCannotPlan) {
             "the variable a is on two nodes");
 }
 
+TEST(PlanTest, RefusesWhatItCannotReturn) {
+  EXPECT_EQ(Explained("MATCH (a) RETURN a"),
+            "a node is returned by its properties, such as a.name");
+  EXPECT_EQ(Explained("MATCH p = shortestPath((a)-[:EATS*]-(b)) RETURN p.name"),
+            "the path p has no properties");
+  EXPECT_EQ(Explained("MATCH p = shortestPath((a)-[:EATS]-(b)) RETURN p"),
+            "a path needs two nodes, with a relationship of any number of "
+            "hops between them, such as (a)-[:KNOWS*]-(b)");
+}
+
 // The values a query returns, a row to a string, with commas between columns.
 std::vector<std::string> Answers(const Graph& graph, const std::string& text) {
   absl::StatusOr<Result> result = Execute(graph, text);
@@ -263,6 +273,25 @@ TEST_F(RunTest, FiltersAndReturnsProperties) {
                     "MATCH (a {name: 'Rabbit'})-[:EATS]->(b) "
                     "RETURN b.name, b.weight_g"),
             std::vector<std::string>{"Clover, null"});
+}
+
+TEST_F(RunTest, ComparesWithEachOperator) {
+  // The animals weigh 6000, 2000, 25 and 500 grams, in the order they came.
+  auto weighing = [this](const std::string& comparison) {
+    return Answers(graph_, "MATCH (a:Animal) WHERE a.weight_g " + comparison +
+                               " RETURN a.name");
+  };
+  using Names = std::vector<std::string>;
+  EXPECT_EQ(weighing("= 2000"), Names({"Rabbit"}));
+  EXPECT_EQ(weighing("<> 2000"),
+            Names({"Red fox", "Field mouse", "Tawny owl"}));
+  EXPECT_EQ(weighing("< 2000"), Names({"Field mouse", "Tawny owl"}));
+  EXPECT_EQ(weighing("<= 2000"), Names({"Rabbit", "Field mouse", "Tawny owl"}));
+  EXPECT_EQ(weighing("> 2000"), Names({"Red fox"}));
+  EXPECT_EQ(weighing(">= 2000"), Names({"Red fox", "Rabbit"}));
+  // A number and a string are never equal, and have no order.
+  EXPECT_EQ(weighing("<> 'heavy'").size(), 4);
+  EXPECT_EQ(weighing("< 'heavy'"), Names());
 }
 
 TEST_F(RunTest, SaysWhyItCannotExecuteAQuery) {

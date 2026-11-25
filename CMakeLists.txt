@@ -226,6 +226,8 @@ sg_test(load_missing_file "^sg: can't open .*nowhere.txt" FAILS
         RUN load ${sg_graph} ${test_data}/nowhere.txt)
 sg_test(load_broken_fact "^sg: can't read the fact \\(Red fox\\)" FAILS
         RUN load ${sg_graph} ${test_data}/broken.txt)
+sg_test(load_into_a_file "^sg: can't open the graph in .*nodes: can't make" FAILS
+        RUN load ${sg_graph}/nodes ${data}/animals.txt)
 sg_test(walk "^Clover.Wheat.$" RUN walk ${sg_graph} "Red fox" EATS 2)
 sg_test(walk_hops "^sg: hops must be a whole number, not -1" FAILS
         RUN walk ${sg_graph} "Red fox" EATS -1)
@@ -244,6 +246,8 @@ sg_test(query_error "^sg: expected \\) at 9, not RETURN" FAILS
 sg_test(query_no_graph "^sg: there's no graph in .*sg_test_missing.sg" FAILS
         RUN query ${sg_missing} "MATCH (a) RETURN a.name")
 sg_test(embed "^10 embeddings of 256 numbers" SETUP sg_embeddings
+        RUN embed ${sg_graph} EATS)
+sg_test(embed_again "^10 embeddings of 256 numbers" NEEDS sg_embeddings
         RUN embed ${sg_graph} EATS)
 sg_test(similar "^[0-9.]+  Tawny owl \\(Animal\\).$" NEEDS sg_embeddings
         RUN similar ${sg_graph} "Field mouse" 1)

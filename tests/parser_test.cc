@@ -115,6 +115,14 @@ TEST(ParserTest, SaysWhatItExpected) {
   EXPECT_EQ(
       Parse("MATCH (a) WHERE a.legs is 2 RETURN a.name").status().message(),
       "expected a comparison at 23, not is");
+  EXPECT_EQ(Parse("MATCH (a:) RETURN a.name").status().message(),
+            "expected a label at 9, not )");
+  EXPECT_EQ(Parse("MATCH (a) RETURM a.name").status().message(),
+            "expected RETURN at 10, not RETURM");
+  EXPECT_EQ(Parse("MATCH p = shortestPath((a)-[:EATS*]-(b)) RETURN size(p)")
+                .status()
+                .message(),
+            "expected length or cost at 48, not size");
 }
 
 }  // namespace

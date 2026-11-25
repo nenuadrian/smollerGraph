@@ -105,5 +105,36 @@ TEST(CheapestPathTest, TakesTheCheaperWayWithMoreHops) {
   EXPECT_EQ(PathText(graph, *search.path), "(Ada)-[:KNOWS]->(Dee)");
 }
 
+TEST(CheapestPathTest, LowersACostWhenItFindsACheaperWay) {
+  // Ada's side reaches Bob at 10 first, then at 2 through Cy, which leaves the
+  // entry at 10 in its queue. Dee's side settles Zed, which queues Zoe, while
+  // Ada's settles Bob, and the entry at 10 comes to the top before the search
+  // stops, to be dropped.
+  std::istringstream facts(
+      "(Ada)-[:KNOWS {weight: 10}]->(Bob)\n"
+      "(Ada)-[:KNOWS {weight: 1}]->(Cy)\n"
+      "(Cy)-[:KNOWS {weight: 1}]->(Bob)\n"
+      "(Bob)-[:KNOWS {weight: 50}]->(Dee)\n"
+      "(Dee)-[:KNOWS {weight: 1}]->(Zed)\n"
+      "(Zed)-[:KNOWS {weight: 1}]->(Zoe)\n"
+      "(Kit)\n");
+  Graph graph;
+  ASSERT_EQ(LoadFacts(facts, graph), absl::OkStatus());
+  NodeId ada = *graph.Find("Ada");
+  PathSearch search = CheapestPath(graph, ada, *graph.Find("Dee"), {"KNOWS"},
+                                   Direction::kBoth, "weight");
+  ASSERT_TRUE(search.path);
+  EXPECT_EQ(PathText(graph, *search.path),
+            "(Ada)-[:KNOWS {weight: 1}]->(Cy)-[:KNOWS {weight: 1}]->(Bob)"
+            "-[:KNOWS {weight: 50}]->(Dee)");
+  EXPECT_EQ(search.path->cost, 52);
+  // Kit knows nobody, so Kit's side runs out at once, and the search stops
+  // there, without a path, with Ada's side at Ada, Bob and Cy.
+  search = CheapestPath(graph, ada, *graph.Find("Kit"), {"KNOWS"},
+                        Direction::kBoth, "weight");
+  EXPECT_FALSE(search.path);
+  EXPECT_EQ(search.reached, 4);
+}
+
 }  // namespace
 }  // namespace smollergraph
