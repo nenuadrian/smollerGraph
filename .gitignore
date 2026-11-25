@@ -1,6 +1,8 @@
 build/
 build-web/
 build-consumer/
+build-coverage/
+/coverage/
 *.sg/
 bench/data/
 bench/results.json

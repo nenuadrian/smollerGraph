@@ -1,0 +1,6 @@
+# What Clang puts counters on, for tools/coverage.sh: our code, and not the
+# libraries we fetch. GoogleTest's main would otherwise be counted under the
+# same name as sg's, and llvm-cov leaves a function out of the report when its
+# counts don't match its code, as sg's wouldn't, until a test runs sg.
+src:*
+!src:*/_deps/*

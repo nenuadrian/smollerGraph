@@ -37,15 +37,30 @@ RUN find include src tests tools ui -name '*.cc' -o -name '*.h' -o -name '*.js' 
  | xargs clang-format --dry-run --Werror \
  && cpplint --recursive --quiet include src tests tools
 
-FROM toolchain AS tidy
+# Clang 18, with clang-tidy, and what measures the code the tests run: Clang's
+# runtime, which writes the counts, and LLVM's tools, which read them.
+FROM toolchain AS clang
 RUN apt-get update \
- && apt-get install -y --no-install-recommends clang-18 clang-tidy-18 \
+ && apt-get install -y --no-install-recommends \
+      clang-18 clang-tidy-18 libclang-rt-18-dev llvm-18 \
  && rm -rf /var/lib/apt/lists/*
 ENV PATH=/usr/lib/llvm-18/bin:$PATH CXX=clang++
+
+FROM clang AS tidy
 WORKDIR /src
 COPY . .
 RUN cmake -S . -B build -G Ninja \
  && run-clang-tidy -quiet -p build '^/src/(src|tools)/'
+
+# Which of our lines and branches the tests run, as a report:
+# docker build --target coverage --output coverage . writes it to coverage/.
+FROM clang AS coverage-build
+WORKDIR /src
+COPY . .
+RUN tools/coverage.sh /coverage
+
+FROM scratch AS coverage
+COPY --from=coverage-build /coverage /
 
 # The API docs as CI publishes them: docker build --target docs --output site .
 # writes their pages to site/. Configuring is enough, as building the docs

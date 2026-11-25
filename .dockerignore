@@ -2,6 +2,8 @@
 build/
 build-web/
 build-consumer/
+build-coverage/
+coverage/
 bench/data/
 *.sg/
 site/
