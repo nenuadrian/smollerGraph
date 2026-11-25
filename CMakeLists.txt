@@ -186,6 +186,75 @@ target_link_libraries(smollergraph_tests PRIVATE smollergraph GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(smollergraph_tests)
 
+# sg's own tests run it as a person would, through tests/sg_test.cmake, which
+# checks what it prints against a regular expression, and whether it worked.
+# sg.load loads the animals into a graph in the build folder, and the tests
+# after it read it, so they take turns. sg.clean deletes what they write
+# first.
+set(sg_graph ${PROJECT_BINARY_DIR}/sg_test.sg)
+set(sg_export ${PROJECT_BINARY_DIR}/sg_test_export)
+set(sg_missing ${PROJECT_BINARY_DIR}/sg_test_missing.sg)
+add_test(NAME sg.clean
+         COMMAND ${CMAKE_COMMAND} -E rm -rf ${sg_graph} ${sg_export}
+                 ${sg_missing})
+set_tests_properties(sg.clean PROPERTIES FIXTURES_SETUP sg_clean)
+function(sg_test name expect)
+  cmake_parse_arguments(PARSE_ARGV 2 arg "FAILS" "SETUP;NEEDS" "RUN")
+  if(NOT arg_NEEDS)
+    set(arg_NEEDS sg_graph)
+  endif()
+  add_test(NAME sg.${name}
+           COMMAND ${CMAKE_COMMAND} "-DEXPECT=${expect}" -DFAILS=${arg_FAILS}
+                   -P ${PROJECT_SOURCE_DIR}/tests/sg_test.cmake
+                   -- $<TARGET_FILE:sg> ${arg_RUN})
+  set_tests_properties(sg.${name} PROPERTIES
+    RESOURCE_LOCK sg_graph
+    FIXTURES_SETUP "${arg_SETUP}"
+    FIXTURES_REQUIRED "${arg_NEEDS}")
+endfunction()
+
+set(data ${PROJECT_SOURCE_DIR}/data)
+set(test_data ${PROJECT_SOURCE_DIR}/tests/data)
+sg_test(load "^10 nodes, 15 relationships, in [0-9.]+ s" SETUP sg_graph
+        NEEDS sg_clean RUN load ${sg_graph} ${data}/animals.txt)
+sg_test(load_missing_file "^sg: can't open .*nowhere.txt" FAILS
+        RUN load ${sg_graph} ${test_data}/nowhere.txt)
+sg_test(load_broken_fact "^sg: can't read the fact \\(Red fox\\)" FAILS
+        RUN load ${sg_graph} ${test_data}/broken.txt)
+sg_test(walk "^Clover.Wheat.$" RUN walk ${sg_graph} "Red fox" EATS 2)
+sg_test(walk_hops "^sg: hops must be a whole number, not -1" FAILS
+        RUN walk ${sg_graph} "Red fox" EATS -1)
+sg_test(walk_no_node "^sg: there's no node called Unicorn" FAILS
+        RUN walk ${sg_graph} Unicorn EATS 1)
+sg_test(path "^\\(Tawny owl\\)-.*\\(Red fox\\)-.*\\(Rabbit\\).3 hops"
+        RUN path ${sg_graph} "Tawny owl" Rabbit EATS)
+sg_test(path_none "^No path, " RUN path ${sg_graph} Clover Meadow EATS)
+sg_test(query "^a.name . b.name.Rabbit . Clover.Field mouse . Wheat.2 rows"
+        RUN query ${sg_graph}
+            "MATCH (a:Animal)-[:EATS]->(b:Plant) RETURN a.name, b.name")
+sg_test(query_explain "^AllNodesScan \\(a\\).Expand"
+        RUN query ${sg_graph} "EXPLAIN MATCH (a)-[:EATS]->(b) RETURN b.name")
+sg_test(query_error "^sg: expected \\) at 9, not RETURN" FAILS
+        RUN query ${sg_graph} "MATCH (a RETURN a.name")
+sg_test(query_no_graph "^sg: there's no graph in .*sg_test_missing.sg" FAILS
+        RUN query ${sg_missing} "MATCH (a) RETURN a.name")
+sg_test(embed "^10 embeddings of 256 numbers" SETUP sg_embeddings
+        RUN embed ${sg_graph} EATS)
+sg_test(similar "^[0-9.]+  Tawny owl \\(Animal\\).$" NEEDS sg_embeddings
+        RUN similar ${sg_graph} "Field mouse" 1)
+sg_test(similar_k "^sg: k is a number of nodes, not 0" FAILS
+        RUN similar ${sg_graph} "Field mouse" 0)
+sg_test(export "^10 nodes and 15 relationships, in"
+        RUN export ${sg_graph} ${sg_export})
+sg_test(export_file "^sg: can't make .*nodes" FAILS
+        RUN export ${sg_graph} ${sg_graph}/nodes)
+sg_test(bench "\"queries\": 2, \"results\": 3,"
+        RUN bench ${sg_graph} ${test_data}/starts.txt
+            "MATCH (a {name: $name})-[:EATS]->(b) RETURN b.name")
+sg_test(serve_port "^sg: a port is a number from 1 to 65535, not 70000" FAILS
+        RUN serve ${sg_graph} 70000)
+sg_test(usage "^usage: sg load" FAILS)
+
 add_executable(make_friends tools/make_friends.cc)
 
 # The API docs, from the comments in the headers, when Doxygen is installed:
