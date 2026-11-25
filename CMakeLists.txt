@@ -180,8 +180,13 @@ add_executable(smollergraph_tests tests/graph_test.cc tests/pager_test.cc
                                   tests/parser_test.cc tests/plan_test.cc
                                   tests/token_store_test.cc
                                   tests/path_test.cc tests/embed_test.cc
-                                  tests/export_test.cc)
-target_link_libraries(smollergraph_tests PRIVATE smollergraph GTest::gtest_main)
+                                  tests/export_test.cc tests/server_test.cc
+                                  src/server.cc)
+target_link_libraries(smollergraph_tests PRIVATE smollergraph httplib::httplib
+                      GTest::gtest_main)
+# The server's tests serve the UI's page from the source tree.
+target_compile_definitions(smollergraph_tests PRIVATE
+                           SMOLLERGRAPH_UI="${PROJECT_SOURCE_DIR}/ui")
 
 include(GoogleTest)
 gtest_discover_tests(smollergraph_tests)

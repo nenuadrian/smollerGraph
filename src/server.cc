@@ -2,7 +2,7 @@
 
 #include <httplib.h>
 
-#include <iostream>
+#include <memory>
 #include <string>
 
 #include "absl/status/status.h"
@@ -29,21 +29,15 @@ void Send(const absl::StatusOr<std::string>& json,
 
 }  // namespace
 
-absl::Status Serve(const Graph& graph, const std::string& ui,
-                   const std::string& address, int port) {
-  httplib::Server server;
+Server::Server(const Graph& graph, const std::string& ui)
+    : ui_(ui), server_(std::make_unique<httplib::Server>()) {
+  httplib::Server& server = *server_;
   // cpp-httplib lets several servers share a port by default, so a second sg
   // serve on a busy port would start without a word. SO_REUSEADDR alone lets
   // a restarted server have its port straight back, and refuses a busy one.
   server.set_socket_options([](socket_t fd) {
     httplib::set_socket_opt(fd, SOL_SOCKET, SO_REUSEADDR, 1);
   });
-  // No cache tells the browser to ask whether a file has changed before it
-  // uses its copy, so a change to one in the source tree needs a reload, not
-  // a new build.
-  if (!server.set_mount_point("/", ui, {{"Cache-Control", "no-cache"}})) {
-    return absl::NotFoundError(absl::StrCat("there's no folder ", ui));
-  }
   // The server answers requests on several threads at once. Nothing writes to
   // the graph while it's served, and the buffer pools' latches keep their
   // reads from getting in each other's way.
@@ -64,16 +58,38 @@ absl::Status Serve(const Graph& graph, const std::string& ui,
                                                httplib::Response& response) {
     Send(SimilarJson(graph, request.matches[1].str()), response);
   });
-  if (!server.bind_to_port(address, port)) {
+}
+
+Server::~Server() = default;
+
+absl::StatusOr<int> Server::Bind(const std::string& address, int port) {
+  // No cache tells the browser to ask whether a file has changed before it
+  // uses its copy, so a change to one in the source tree needs a reload, not
+  // a new build.
+  if (!server_->set_mount_point("/", ui_, {{"Cache-Control", "no-cache"}})) {
+    return absl::NotFoundError(absl::StrCat("there's no folder ", ui_));
+  }
+  // Port 0 asks the system for any free port, and bind_to_any_port says which
+  // one it got, or -1.
+  int taken = port == 0 ? server_->bind_to_any_port(address)
+                        : (server_->bind_to_port(address, port) ? port : -1);
+  if (taken < 0) {
     return absl::UnavailableError(
         absl::StrCat("can't listen on ", address, " port ", port));
   }
-  // std::endl flushes, so the line shows straight away in Docker's logs too.
-  std::cout << "Serving the graph on http://localhost:" << port << std::endl;
-  if (!server.listen_after_bind()) {
+  return taken;
+}
+
+absl::Status Server::Listen() {
+  if (!server_->listen_after_bind()) {
     return absl::InternalError("stopped listening");
   }
   return absl::OkStatus();
+}
+
+void Server::Stop() {
+  server_->wait_until_ready();
+  server_->stop();
 }
 
 }  // namespace smollergraph

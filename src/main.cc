@@ -301,9 +301,15 @@ int Serve(const smollergraph::Graph& graph, std::string_view text,
     std::cerr << "sg: a port is a number from 1 to 65535, not " << text << '\n';
     return 1;
   }
-  if (absl::Status status =
-          smollergraph::Serve(graph, UiFolder(), address, port);
-      !status.ok()) {
+  smollergraph::Server server(graph, UiFolder());
+  absl::StatusOr<int> bound = server.Bind(address, port);
+  if (!bound.ok()) {
+    std::cerr << "sg: " << bound.status().message() << '\n';
+    return 1;
+  }
+  // std::endl flushes, so the line shows straight away in Docker's logs too.
+  std::cout << "Serving the graph on http://localhost:" << *bound << std::endl;
+  if (absl::Status status = server.Listen(); !status.ok()) {
     std::cerr << "sg: " << status.message() << '\n';
     return 1;
   }
