@@ -389,6 +389,17 @@ int main(int argc, char** argv) {
     return Usage();
   }
 
+  // sg load makes a graph, in a new folder if need be, and the other commands
+  // read one. A folder without a graph's files in it is an error for them, as
+  // it's most likely a typo, where opening it would make an empty graph there.
+  std::error_code error;
+  if (!load && !std::filesystem::is_regular_file(
+                   std::filesystem::path(argv[2]) / "nodes", error)) {
+    std::cerr << "sg: there's no graph in " << argv[2]
+              << ", which sg load makes\n";
+    return 1;
+  }
+
   smollergraph::Graph graph;
   Clock::time_point opening = Clock::now();
   if (absl::Status status = graph.Open(argv[2]); !status.ok()) {
