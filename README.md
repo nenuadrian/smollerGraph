@@ -3,6 +3,7 @@
 # smollerGraph
 
 [![CI](https://github.com/nenuadrian/smollergraph/actions/workflows/ci.yml/badge.svg)](https://github.com/nenuadrian/smollergraph/actions/workflows/ci.yml)
+[![Coverage](https://nenuadrian.github.io/smollerGraph/coverage/badge.svg)](https://nenuadrian.github.io/smollerGraph/coverage/)
 
 A small graph database, built from scratch in C++ on the YouTube series
 [Building smollerGraph](https://smollergraph.nenuadrian.com). Each step of each episode is a tag
@@ -24,17 +25,17 @@ Each release, from 0.21.0 on, has `sg` built for Linux, macOS and Windows, and t
 
 | File | For |
 |---|---|
-| `smollergraph-0.21.0-linux-x86_64.tar.gz` | Linux on Intel and AMD processors: Ubuntu 22.04, Debian 12, Fedora 41, Rocky Linux 9, Amazon Linux 2023 or newer |
-| `smollergraph-0.21.0-linux-aarch64.tar.gz` | Linux on Arm processors, the same systems |
-| `smollergraph-0.21.0-macos-universal.zip` | macOS 13 or newer, on Apple's processors or Intel's |
-| `smollergraph-0.21.0-windows-x64.zip` | Windows 10 or 11, 64-bit |
-| `smollergraph-0.21.0-web.zip` | The explorer, for any web server to serve |
+| `smollergraph-0.22.0-linux-x86_64.tar.gz` | Linux on Intel and AMD processors: Ubuntu 22.04, Debian 12, Fedora 41, Rocky Linux 9, Amazon Linux 2023 or newer |
+| `smollergraph-0.22.0-linux-aarch64.tar.gz` | Linux on Arm processors, the same systems |
+| `smollergraph-0.22.0-macos-universal.zip` | macOS 13 or newer, on Apple's processors or Intel's |
+| `smollergraph-0.22.0-windows-x64.zip` | Windows 10 or 11, 64-bit |
+| `smollergraph-0.22.0-web.zip` | The explorer, for any web server to serve |
 
 Each archive of `sg` has the program, the UI's page in `ui` beside it, and the facts in `data`:
 
 ```bash
-tar xzf smollergraph-0.21.0-linux-x86_64.tar.gz
-cd smollergraph-0.21.0-linux-x86_64
+tar xzf smollergraph-0.22.0-linux-x86_64.tar.gz
+cd smollergraph-0.22.0-linux-x86_64
 ./sg load wikidata.sg data/wikidata.txt
 ./sg serve wikidata.sg 8474
 ```
@@ -48,7 +49,7 @@ from which commit:
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS     # shasum -a 256 on macOS
-gh attestation verify smollergraph-0.21.0-linux-x86_64.tar.gz --repo nenuadrian/smollerGraph
+gh attestation verify smollergraph-0.22.0-linux-x86_64.tar.gz --repo nenuadrian/smollerGraph
 ```
 
 A version's tag, pushed here, makes the release: `.github/workflows/release.yml` builds each
@@ -233,6 +234,29 @@ the graph, so there's nothing to change through it.
 ctest --test-dir build --output-on-failure
 ```
 
+The library's tests and `sg serve`'s are GoogleTest's. `sg`'s own run it as a person would, through
+`tests/sg_test.cmake`, and check what it prints and the code it exits with, on a graph of the
+animals that the first of them loads into the build folder.
+
+### Coverage
+
+Which of our lines and branches the tests run, measured with Clang's source-based coverage, in
+Docker with Clang 18, or on your machine with Clang, which a Mac has with Xcode.
+
+```bash
+docker build --target coverage --output coverage .
+# or
+tools/coverage.sh && python3 tools/coverage_report.py coverage
+open coverage/index.html
+```
+
+`coverage/index.html` has the totals, the lines covered at the end of each episode, and a bar for
+each file, which links to llvm-cov's page for it, with the times the tests ran each line. CI
+publishes it with the API docs, at
+[nenuadrian.github.io/smollerGraph/coverage](https://nenuadrian.github.io/smollerGraph/coverage/).
+Each episode's numbers are in `docs/coverage/history.csv`, which `tools/coverage_history.sh`
+measured, each episode's code built as it was. A release adds its own row.
+
 ## API docs
 
 The comments in the headers are the API docs. With [Doxygen](https://www.doxygen.nl) installed
@@ -245,7 +269,7 @@ open build/docs/html/index.html
 ```
 
 CI publishes them at [nenuadrian.github.io/smollerGraph](https://nenuadrian.github.io/smollerGraph/),
-from each push to the public repository's main.
+from each push to the public repository's main, and their menu links the coverage report.
 
 Doxygen reads comments written its own ways, such as with three slashes, and ours start with two,
 as Google's style guide writes them, so the build passes each header through a filter that gives
@@ -297,7 +321,8 @@ The same build and tests on a clean Ubuntu, as CI runs them on each push:
 docker build --target test .
 ```
 
-And the API docs, with the explorer in `explorer/`, as CI publishes them, written to `site/`:
+And the API docs, with the explorer in `explorer/` and the coverage report in `coverage/`, as CI
+publishes them, written to `site/`:
 
 ```bash
 docker build --target docs --output site .

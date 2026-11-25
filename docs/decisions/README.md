@@ -84,6 +84,7 @@ The records by what they're about, each group in the order they were written.
 | [0006](0006-build-test-and-check-in-docker.md) | Build, test and check in Docker, on each push | Accepted | 2, 4, 16 |
 | [0009](0009-errors-as-absl-status.md) | Errors as absl::Status, without exceptions | Accepted | 1, 4 |
 | [0022](0022-api-docs-from-the-comments.md) | API docs from the headers' comments, with Doxygen | Accepted | 16 |
+| [0026](0026-measure-test-coverage-with-clang.md) | Measure test coverage with Clang, and publish it with the API docs | Accepted | 22 |
 
 ### Storage
 
