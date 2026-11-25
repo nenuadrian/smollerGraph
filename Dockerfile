@@ -52,12 +52,14 @@ COPY . .
 RUN cmake -S . -B build -G Ninja \
  && run-clang-tidy -quiet -p build '^/src/(src|tools)/'
 
-# Which of our lines and branches the tests run, as a report:
-# docker build --target coverage --output coverage . writes it to coverage/.
+# Which of our lines and branches the tests run, as pages in the API docs'
+# look: docker build --target coverage --output coverage . writes them to
+# coverage/, with llvm-cov's table in report.txt.
 FROM clang AS coverage-build
 WORKDIR /src
 COPY . .
-RUN tools/coverage.sh /coverage
+RUN tools/coverage.sh /coverage \
+ && python3 tools/coverage_report.py /coverage
 
 FROM scratch AS coverage
 COPY --from=coverage-build /coverage /
@@ -120,7 +122,9 @@ RUN cpack --config build-web/CPackConfig.cmake -B /packages
 FROM scratch AS web-package
 COPY --from=web-package-build /packages/*.zip /
 
-# The docs, and the explorer at explorer/, so GitHub Pages serves both.
+# The docs, the explorer at explorer/, and the coverage report at coverage/,
+# so GitHub Pages serves all three.
 FROM scratch AS docs
 COPY --from=docs-build /src/build/docs/html /
 COPY --from=explorer /src/build-web/explorer /explorer
+COPY --from=coverage-build /coverage /coverage

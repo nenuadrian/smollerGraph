@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   The API docs' layout: Doxygen's own, as Doxygen 1.9.8 writes it with
-  `doxygen -l`, with a link to the code on GitHub in the menu, after the pages.
+  `doxygen -l`, with links to the code on GitHub and to the test coverage
+  report in the menu, after the pages.
   It's the whole layout, as Doxygen 1.15 and newer leave out what a layout file
   doesn't have, such as a class's members, rather than fill it in.
 -->
@@ -11,6 +12,7 @@
     <tab type="mainpage" visible="yes" title=""/>
     <tab type="pages" visible="yes" title="" intro=""/>
     <tab type="user" url="https://github.com/nenuadrian/smollerGraph" title="Code on GitHub"/>
+    <tab type="user" url="https://nenuadrian.github.io/smollerGraph/coverage/" title="Test coverage"/>
     <tab type="topics" visible="yes" title="" intro=""/>
     <tab type="modules" visible="yes" title="" intro="">
       <tab type="modulelist" visible="yes" title="" intro=""/>

@@ -1,0 +1,85 @@
+/*
+ * The API docs' look for llvm-cov's pages, which tools/coverage_report.py
+ * adds after llvm-cov's own style.css, so these rules win: doxygen-awesome's
+ * colours and fonts, light and dark, the counts in the docs' blue, and code
+ * the tests never ran on a red ground.
+ */
+:root {
+  --primary-color: #1779c4;
+  --page-background-color: #ffffff;
+  --page-foreground-color: #2f4153;
+  --page-secondary-foreground-color: #6f7e8e;
+  --separator-color: #dedede;
+  --tablehead-background: #f1f1f1;
+  --side-nav-background: #fbfbfb;
+  --missed: #fde2e1;
+  --missed-text: #c0392b;
+  --font-family-normal: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue",
+    sans-serif;
+  --font-family-monospace: ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary-color: #1982d2;
+    --page-background-color: #1c1d1f;
+    --page-foreground-color: #d2dbde;
+    --page-secondary-foreground-color: #859399;
+    --separator-color: #38393b;
+    --tablehead-background: #2a2c2f;
+    --side-nav-background: #252628;
+    --missed: #4a2626;
+    --missed-text: #f28b82;
+  }
+}
+body {
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  max-width: 1200px;
+  background: var(--page-background-color);
+  color: var(--page-foreground-color);
+  font-family: var(--font-family-normal);
+  font-size: 14px;
+}
+a { color: var(--primary-color); text-decoration: none; }
+a:hover { text-decoration: underline; }
+nav.docs {
+  margin: 0 -20px 8px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--separator-color);
+  background: var(--side-nav-background);
+  font-size: 16px;
+  font-weight: 600;
+}
+h2 { font-size: 24px; margin: 24px 0 2px; }
+h4 { color: var(--page-secondary-foreground-color); font-weight: normal; }
+pre, code { font-family: var(--font-family-monospace); font-size: 13px; }
+.centered, .expansion-view {
+  display: block;
+  overflow-x: auto;
+  border-color: var(--separator-color);
+  border-radius: 8px;
+}
+.source-name-title {
+  background: var(--tablehead-background);
+  border-color: var(--separator-color);
+}
+th, td { border-color: var(--separator-color) !important; }
+tr:hover { background: var(--side-nav-background); }
+.light-row, .light-row-bold {
+  background: var(--page-background-color);
+  border-color: var(--separator-color);
+}
+.column-entry-green, .column-entry-yellow, .column-entry-red,
+.column-entry-gray {
+  background: transparent;
+}
+.column-entry-red, .column-entry-red pre { color: var(--missed-text); }
+.line-number { color: var(--page-secondary-foreground-color); }
+.covered-line { color: var(--primary-color); }
+/* llvm-cov gives a line without code the class of a line never run, and a
+   count only to the second, so the red ground goes on the code never run. */
+.uncovered-line { color: var(--missed-text); }
+.red { background-color: var(--missed); }
+.tooltip { background-color: transparent; }

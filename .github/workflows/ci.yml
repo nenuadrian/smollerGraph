@@ -24,10 +24,11 @@ jobs:
       - name: Check the code with clang-tidy
         run: docker build --target tidy .
 
-      # The API docs, with the explorer, built as WebAssembly, go up from the
-      # public repository, where each episode arrives once it's out. The
-      # private one, which spends Actions minutes, doesn't build them.
-      - name: Build the API docs and the explorer
+      # The API docs, with the explorer, built as WebAssembly, and the test
+      # coverage report, go up from the public repository, where each episode
+      # arrives once it's out. The private one, which spends Actions minutes,
+      # doesn't build them.
+      - name: Build the API docs, the explorer and the coverage report
         if: ${{ !github.event.repository.private }}
         run: docker build --target docs --output site .
 
@@ -37,8 +38,9 @@ jobs:
           path: site
 
   # Each push to the public repository's main publishes its API docs on GitHub
-  # Pages, at https://nenuadrian.github.io/smollerGraph/, and the explorer at
-  # https://nenuadrian.github.io/smollerGraph/explorer/.
+  # Pages, at https://nenuadrian.github.io/smollerGraph/, the explorer at
+  # https://nenuadrian.github.io/smollerGraph/explorer/, and the coverage
+  # report at https://nenuadrian.github.io/smollerGraph/coverage/.
   docs:
     if: github.ref == 'refs/heads/main' && !github.event.repository.private
     needs: test

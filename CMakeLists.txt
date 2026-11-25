@@ -291,7 +291,8 @@ if(DOXYGEN_FOUND)
   # that defines it, and the code shows as it's written, comments and all.
   set(DOXYGEN_SOURCE_BROWSER YES)
   set(DOXYGEN_STRIP_CODE_COMMENTS NO)
-  # The menu, with a link to the code on GitHub after the pages.
+  # The menu, with links to the code on GitHub and to the test coverage report
+  # after the pages.
   set(DOXYGEN_LAYOUT_FILE ${PROJECT_SOURCE_DIR}/docs/doxygen/layout.xml)
   # The README's cover, which docs/doxygen/filter.sh points at here.
   set(DOXYGEN_HTML_EXTRA_FILES ${PROJECT_SOURCE_DIR}/.github/cover.jpg)
