@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app: FriendsApp opens the graph as the app starts, and FriendsActivity is what the
-     launcher's icon opens. libfriends.so stays in the APK, uncompressed, and the system maps it
+<!-- The app: FriendsApp opens the graph as the app starts, FriendsActivity is what the
+     launcher's icon opens, and PersonActivity is a person's screen. libfriends.so stays in the APK, uncompressed, and the system maps it
      from there, rather than copy it out at install. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.nenuadrian.friends">
@@ -20,5 +20,8 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+    <activity
+        android:name=".PersonActivity"
+        android:exported="false" />
   </application>
 </manifest>

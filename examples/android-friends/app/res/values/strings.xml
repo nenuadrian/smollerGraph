@@ -2,8 +2,19 @@
 <resources>
   <string name="app_name">Friends</string>
   <string name="friends">Your friends</string>
+  <string name="suggestions">People you might know</string>
+  <string name="add_friend">Add friend</string>
+  <string name="friends_already">Friends</string>
   <plurals name="summary">
     <item quantity="one">%1$s · %2$d friend</item>
     <item quantity="other">%1$s · %2$d friends</item>
+  </plurals>
+  <plurals name="friends">
+    <item quantity="one">%d friend</item>
+    <item quantity="other">%d friends</item>
+  </plurals>
+  <plurals name="mutual">
+    <item quantity="one">%d mutual friend</item>
+    <item quantity="other">%d mutual friends</item>
   </plurals>
 </resources>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The first screen: a title, a line about Elena, and her friends. fitsSystemWindows keeps it
-     clear of the status bar and the navigation bar, which the app draws under. -->
+<!-- The first screen: a title, a line about Elena, the people she might know, and her friends.
+     fitsSystemWindows keeps it clear of the status bar and the navigation bar, which the app
+     draws under. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -20,6 +21,16 @@
     <TextView
         android:id="@+id/summary"
         style="@style/Summary" />
+
+    <TextView
+        style="@style/Section"
+        android:text="@string/suggestions" />
+
+    <LinearLayout
+        android:id="@+id/suggestions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
 
     <TextView
         style="@style/Section"
