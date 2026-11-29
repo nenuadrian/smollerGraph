@@ -66,9 +66,11 @@ COPY src src
 COPY tests tests
 COPY tools tools
 COPY ui ui
-RUN find include src tests tools ui -name '*.cc' -o -name '*.h' -o -name '*.js' \
+COPY examples examples
+RUN find include src tests tools ui examples \
+      -name '*.cc' -o -name '*.h' -o -name '*.js' -o -name '*.java' \
  | xargs clang-format --dry-run --Werror \
- && cpplint --recursive --quiet include src tests tools
+ && cpplint --recursive --quiet include src tests tools examples
 
 # Clang 18, with clang-tidy, and what measures the code the tests run: Clang's
 # runtime, which writes the counts, and LLVM's tools, which read them.

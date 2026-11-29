@@ -9,3 +9,4 @@ bench/data/
 *.sg/
 site/
 dist/
+examples/*/build/
