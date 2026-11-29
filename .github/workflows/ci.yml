@@ -40,6 +40,25 @@ jobs:
         with:
           path: site
 
+  # The Android app in examples/android-friends, on the code in hand, with the
+  # SDK, the newest NDK and the Java that GitHub's Ubuntu runners have, so a
+  # change that breaks the library on a phone, or the app's build, fails here.
+  # It's built, not run: running it takes an emulator, which this job doesn't
+  # start.
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/android-friends
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the Android app
+        run: |
+          export ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME
+          cmake --preset android
+          cmake --build --preset android
+
   # Each push to the public repository's main publishes its API docs on GitHub
   # Pages, at https://nenuadrian.github.io/smollerGraph/, the explorer at
   # https://nenuadrian.github.io/smollerGraph/explorer/, and the coverage
