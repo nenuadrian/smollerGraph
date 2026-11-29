@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Android's own Material theme, light, without an action bar, as the screens have their own
+       titles. -->
+  <style name="Theme.Friends" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:colorAccent">@color/accent</item>
+    <item name="android:windowBackground">@color/background</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+  </style>
+
+  <style name="Title">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">24dp</item>
+    <item name="android:textColor">@color/text</item>
+    <item name="android:textSize">32sp</item>
+  </style>
+
+  <style name="Summary">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">4dp</item>
+    <item name="android:textColor">@color/text_secondary</item>
+    <item name="android:textSize">15sp</item>
+  </style>
+
+  <style name="Section">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">28dp</item>
+    <item name="android:layout_marginBottom">4dp</item>
+    <item name="android:textColor">@color/accent</item>
+    <item name="android:textSize">14sp</item>
+    <item name="android:textStyle">bold</item>
+  </style>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="background">#FFFFFFFF</color>
+  <color name="text">#FF1B1F1E</color>
+  <color name="text_secondary">#FF5F6664</color>
+  <color name="accent">#FF2E7D32</color>
+  <!-- The icon's, smollerGraph's: a node in chartreuse, a relationship in coral, on its field. -->
+  <color name="icon_background">#FF0A0F0E</color>
+  <color name="node">#FFC8F169</color>
+  <color name="relationship">#FFFF8C6B</color>
+</resources>
