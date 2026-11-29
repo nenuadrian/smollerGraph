@@ -25,17 +25,17 @@ Each release, from 0.21.0 on, has `sg` built for Linux, macOS and Windows, and t
 
 | File | For |
 |---|---|
-| `smollergraph-0.22.0-linux-x86_64.tar.gz` | Linux on Intel and AMD processors: Ubuntu 22.04, Debian 12, Fedora 41, Rocky Linux 9, Amazon Linux 2023 or newer |
-| `smollergraph-0.22.0-linux-aarch64.tar.gz` | Linux on Arm processors, the same systems |
-| `smollergraph-0.22.0-macos-universal.zip` | macOS 13 or newer, on Apple's processors or Intel's |
-| `smollergraph-0.22.0-windows-x64.zip` | Windows 10 or 11, 64-bit |
-| `smollergraph-0.22.0-web.zip` | The explorer, for any web server to serve |
+| `smollergraph-0.23.0-linux-x86_64.tar.gz` | Linux on Intel and AMD processors: Ubuntu 22.04, Debian 12, Fedora 41, Rocky Linux 9, Amazon Linux 2023 or newer |
+| `smollergraph-0.23.0-linux-aarch64.tar.gz` | Linux on Arm processors, the same systems |
+| `smollergraph-0.23.0-macos-universal.zip` | macOS 13 or newer, on Apple's processors or Intel's |
+| `smollergraph-0.23.0-windows-x64.zip` | Windows 10 or 11, 64-bit |
+| `smollergraph-0.23.0-web.zip` | The explorer, for any web server to serve |
 
 Each archive of `sg` has the program, the UI's page in `ui` beside it, and the facts in `data`:
 
 ```bash
-tar xzf smollergraph-0.22.0-linux-x86_64.tar.gz
-cd smollergraph-0.22.0-linux-x86_64
+tar xzf smollergraph-0.23.0-linux-x86_64.tar.gz
+cd smollergraph-0.23.0-linux-x86_64
 ./sg load wikidata.sg data/wikidata.txt
 ./sg serve wikidata.sg 8474
 ```
@@ -49,7 +49,7 @@ from which commit:
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS     # shasum -a 256 on macOS
-gh attestation verify smollergraph-0.22.0-linux-x86_64.tar.gz --repo nenuadrian/smollerGraph
+gh attestation verify smollergraph-0.23.0-linux-x86_64.tar.gz --repo nenuadrian/smollerGraph
 ```
 
 A version's tag, pushed here, makes the release: `.github/workflows/release.yml` builds each

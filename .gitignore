@@ -1,4 +1,5 @@
 build/
+build-debug/
 build-web/
 build-consumer/
 build-coverage/

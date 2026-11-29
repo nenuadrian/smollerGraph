@@ -24,6 +24,31 @@ RUN cmake -S tests/consumer -B /consumer -G Ninja \
  && cmake --build /consumer \
  && ctest --test-dir /consumer --output-on-failure
 
+# GDB, beside smollerGraph built for a debugger by the debug preset, in
+# build-debug, with the animals loaded into animals.sg. GDB runs on Linux, and
+# not on a Mac with Apple silicon, so this is where it runs on any machine:
+# docker build --target debug -t smollergraph-debug . makes the image, and
+# docker run --rm -it --cap-add=SYS_PTRACE smollergraph-debug opens a shell in
+# it. GDB can attach to a program that's already running there, which a Linux
+# kernel that restricts it, as Ubuntu's does, allows with SYS_PTRACE.
+FROM toolchain AS debug
+# libc6-dbg has the C library's debug information, so GDB names the calls
+# in it, such as where a thread waits for work, and ps and pidof find a
+# program to attach to.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gdb libc6-dbg procps curl \
+ && rm -rf /var/lib/apt/lists/*
+# GDB turns off address space randomization for the programs it runs, so
+# their addresses are the same each time, and Docker doesn't let a program
+# turn it off, so GDB would warn on each run. Here it doesn't try.
+RUN mkdir -p /root/.config/gdb \
+ && echo 'set disable-randomization off' > /root/.config/gdb/gdbinit
+WORKDIR /src
+COPY . .
+RUN cmake --preset debug \
+ && cmake --build --preset debug \
+ && ./build-debug/sg load animals.sg data/animals.txt
+
 FROM python:3.13-slim AS lint
 RUN pip install --no-cache-dir clang-format==19.1.7 cpplint==2.0.2
 WORKDIR /lint
