@@ -117,14 +117,22 @@ int64_t FileSize(int fd) {
   return fstat(fd, &info) == 0 ? info.st_size : -1;
 }
 
+// pread and pwrite set errno when they fail, and not when they read or write
+// less than a page, as at the end of a file that's shorter than the pager
+// thinks, which leaves errno saying whatever failed before. Less than a page
+// is an input/output error, as Windows' versions say.
 bool ReadAt(int fd, void* data, int64_t offset) {
-  return pread(fd, data, kPageSize, static_cast<off_t>(offset)) ==
-         static_cast<ssize_t>(kPageSize);
+  ssize_t done = pread(fd, data, kPageSize, static_cast<off_t>(offset));
+  if (done == static_cast<ssize_t>(kPageSize)) return true;
+  if (done >= 0) errno = EIO;
+  return false;
 }
 
 bool WriteAt(int fd, const void* data, int64_t offset) {
-  return pwrite(fd, data, kPageSize, static_cast<off_t>(offset)) ==
-         static_cast<ssize_t>(kPageSize);
+  ssize_t done = pwrite(fd, data, kPageSize, static_cast<off_t>(offset));
+  if (done == static_cast<ssize_t>(kPageSize)) return true;
+  if (done >= 0) errno = EIO;
+  return false;
 }
 
 #endif
