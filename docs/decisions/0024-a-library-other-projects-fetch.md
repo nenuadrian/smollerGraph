@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [0028](0028-the-library-alone-unless-a-project-asks-for-sg.md)
 
 ## Context
 

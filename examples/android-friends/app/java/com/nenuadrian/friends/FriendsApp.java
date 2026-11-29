@@ -34,7 +34,10 @@ public final class FriendsApp extends Application {
     }
   }
 
-  /** The graph, which the screens query on the main thread, as its queries take a millisecond. */
+  /**
+   * The graph, which the screens query on the main thread, as each query takes well under a
+   * millisecond.
+   */
   static Graph graph(Context context) {
     return ((FriendsApp) context.getApplicationContext()).graph;
   }

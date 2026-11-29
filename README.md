@@ -183,15 +183,16 @@ and [the company's](https://nenuadrian.github.io/smollerGraph/explorer/?graph=co
 ## In another project
 
 smollerGraph is a library too, which another CMake project can fetch, as it would fetch Abseil, and
-link. Fetched that way, it adds the library and `sg`, which that project builds by naming it, and
-leaves the build type and the C++ standard to the project, which needs C++20 or newer. Each release
-has a tag, `v0.20.0` for episode 20:
+link. Fetched that way, it adds the library alone, with Abseil, and leaves the build type and the
+C++ standard to the project, which needs C++20 or newer. `-DSMOLLERGRAPH_SG=ON` adds `sg` too, and
+cpp-httplib for `sg serve`, which that project builds by naming it. Each release has a tag,
+`v0.24.0` for episode 24:
 
 ```cmake
 include(FetchContent)
 FetchContent_Declare(
   smollergraph
-  URL https://github.com/nenuadrian/smollerGraph/archive/refs/tags/v0.20.0.tar.gz
+  URL https://github.com/nenuadrian/smollerGraph/archive/refs/tags/v0.24.0.tar.gz
 )
 FetchContent_MakeAvailable(smollergraph)
 target_link_libraries(your_target PRIVATE smollergraph::smollergraph)
@@ -214,6 +215,28 @@ absl::StatusOr<smollergraph::Result> result = smollergraph::Execute(
 smollerGraph declares Abseil as `abseil`, so a project that declares it first shares its copy.
 `tests/consumer` is a project like that, which CI builds on each change, on the code in hand, with
 `-DFETCHCONTENT_SOURCE_DIR_SMOLLERGRAPH` pointing at the checkout.
+
+## On a phone
+
+An app on a phone can keep its data in smollerGraph the way most apps keep theirs in SQLite: the
+library runs in the app's own process, the graph is a folder in the app's own files, and there's no
+server. `examples/android-friends` is an Android app like that, Friends, a list of Elena's friends
+with the people she might know above it, the friends of her friends, with the most friends in common
+first.
+
+It fetches the library at a version, as any other project does, builds it with the Android NDK into
+`libfriends.so`, beside a thin layer that Java calls through JNI, and makes the APK with the SDK's
+own tools, from CMake, without Gradle. [Its README](examples/android-friends/README.md) says what it
+needs, how to build it and run it on a phone or the emulator, and how to copy its graph off the phone
+for `sg`. In short, with the SDK in `ANDROID_HOME` and the NDK in `ANDROID_NDK_HOME`:
+
+```bash
+cd examples/android-friends
+cmake --preset android
+cmake --build --preset android --target run     # builds the APK, installs it with adb, and opens it
+```
+
+CI builds the app on each change, with the SDK and the NDK that GitHub's Ubuntu runners have.
 
 ## Deploying
 
