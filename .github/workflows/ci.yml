@@ -24,6 +24,9 @@ jobs:
       - name: Check the code with clang-tidy
         run: docker build --target tidy .
 
+      - name: Check GDB's printers for our types
+        run: docker build --target debug .
+
       # The API docs, with the explorer, built as WebAssembly, and the test
       # coverage report, go up from the public repository, where each episode
       # arrives once it's out. The private one, which spends Actions minutes,

@@ -264,6 +264,55 @@ sg_test(serve_port "^sg: a port is a number from 1 to 65535, not 70000" FAILS
         RUN serve ${sg_graph} 70000)
 sg_test(usage "^usage: sg load" FAILS)
 
+# GDB's printers for our types, tools/gdb/smollergraph.py, are tested when
+# CMake finds GDB, as the Dockerfile's debug stage has it. Each test runs sg
+# under GDB, with the printers and a script from tests/gdb, through
+# tests/sg_test.cmake, and checks what they print, so a field a printer reads
+# that's renamed or moved fails a test, rather than a debugging session.
+find_program(GDB_EXECUTABLE gdb)
+if(GDB_EXECUTABLE)
+  function(gdb_test name expect)
+    cmake_parse_arguments(PARSE_ARGV 2 arg "" "" "RUN")
+    add_test(NAME gdb.${name}
+             COMMAND ${CMAKE_COMMAND} "-DEXPECT=${expect}"
+                     -P ${PROJECT_SOURCE_DIR}/tests/sg_test.cmake
+                     -- ${GDB_EXECUTABLE} -batch -nx
+                     -ex "source ${PROJECT_SOURCE_DIR}/tools/gdb/smollergraph.py"
+                     -x ${PROJECT_SOURCE_DIR}/tests/gdb/${name}.gdb
+                     --args $<TARGET_FILE:sg> ${arg_RUN})
+    set_tests_properties(gdb.${name} PROPERTIES
+      RESOURCE_LOCK sg_graph
+      FIXTURES_REQUIRED sg_graph)
+  endfunction()
+
+  # Where the parser gives up, the token it stopped at, then all of them.
+  string(CONCAT expect "\\$1 = word RETURN at 9."
+         "\\$2 = std::vector of length 8, capacity [0-9]+ = "
+         "{word MATCH at 0, symbol \\( at 6, word a at 7, "
+         "word RETURN at 9, word a at 16, symbol \\. at 17, word name at 18, "
+         "end at 22}")
+  gdb_test(parser "${expect}" RUN query ${sg_graph} "MATCH (a RETURN a.name")
+  # A plan, as EXPLAIN shows it in sg.query_explain, and a step on its own.
+  string(CONCAT expect "\\$1 = NodeIndexSeek \\(b {name: 'Field mouse'}\\)."
+         "Expand \\(b\\)<-\\[:EATS\\]-\\(a\\).Filter a:Animal.Return a\\.name."
+         "\\$2 = Expand \\(_0\\)<-\\[:EATS\\]-\\(_1\\)")
+  set(query "MATCH (a:Animal)-[:EATS]->(b {name: 'Field mouse'}) RETURN a.name")
+  gdb_test(plan "${expect}" RUN query ${sg_graph} "${query}")
+  # The graph, the field mouse's record, two of its properties, a string and
+  # a whole number, its newest relationship out, and the nodes' frames.
+  string(CONCAT expect "\\$1 = 10 nodes, 15 relationships, 13 properties."
+         "\\$2 = \\(Field mouse\\) label 0, first_out 14, first_in 12, "
+         "first_property 8.\\$3 = diet: 'omnivore', next 7."
+         "\\$4 = legs: 4, next 6."
+         "\\$5 = \\(2\\)-\\[type 3\\]->\\(5\\), next_out 7, next_in none, "
+         "first_property none."
+         "\\$6 = std::vector of length 2, capacity 16384 = "
+         "{page 0, 0 pins, clean, referenced, "
+         "page 1, 0 pins, clean, referenced}")
+  set(query "MATCH (a)-[:EATS]->(b) WHERE b.weight_g < 1000 RETURN b.name")
+  gdb_test(records "${expect}" RUN query ${sg_graph} "${query}")
+endif()
+
 add_executable(make_friends tools/make_friends.cc)
 
 # The API docs, from the comments in the headers, when Doxygen is installed:

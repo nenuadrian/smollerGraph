@@ -48,8 +48,10 @@ RUN mkdir -p /root/.config/gdb \
       'add-auto-load-safe-path /src/.gdbinit' > /root/.config/gdb/gdbinit
 WORKDIR /src
 COPY . .
+# The printers' tests run here, as GDB is here.
 RUN cmake --preset debug \
  && cmake --build --preset debug \
+ && ctest --preset debug -R '^gdb\.' \
  && ./build-debug/sg load animals.sg data/animals.txt
 
 FROM python:3.13-slim AS lint
