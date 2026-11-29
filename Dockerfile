@@ -15,14 +15,17 @@ RUN ctest --test-dir build --output-on-failure
 
 # Another project, tests/consumer, which fetches smollerGraph and links the
 # library, built on these sources, which FetchContent takes in place of the
-# download, so a change that breaks it for other projects fails here.
+# download, so a change that breaks it for other projects fails here. It
+# doesn't ask for sg, so cpp-httplib isn't downloaded, which the last command
+# checks.
 FROM toolchain AS consumer
 WORKDIR /src
 COPY . .
 RUN cmake -S tests/consumer -B /consumer -G Ninja \
       -DFETCHCONTENT_SOURCE_DIR_SMOLLERGRAPH=/src \
  && cmake --build /consumer \
- && ctest --test-dir /consumer --output-on-failure
+ && ctest --test-dir /consumer --output-on-failure \
+ && test ! -e /consumer/_deps/httplib-src
 
 # GDB, beside smollerGraph built for a debugger by the debug preset, in
 # build-debug, with the animals loaded into animals.sg. GDB runs on Linux, and

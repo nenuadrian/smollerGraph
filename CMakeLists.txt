@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(smollergraph VERSION 0.23.0 LANGUAGES CXX)
+project(smollergraph VERSION 0.24.0 LANGUAGES CXX)
 
 # Built on its own, smollerGraph is the whole project, and it picks the build
 # type and the standard. Fetched by another project, those are that project's
@@ -62,10 +62,15 @@ target_link_libraries(smollergraph PUBLIC absl::status absl::statusor
 # a newer standard.
 target_compile_features(smollergraph PUBLIC cxx_std_20)
 
-# sg, which another project builds when it names it, as in cmake --build build
-# --target sg, and not otherwise. A browser runs no server, so the browser
-# build has none.
-if(NOT EMSCRIPTEN)
+# sg, which another project gets only when it asks for it, with
+# SMOLLERGRAPH_SG, as most want the library alone, and an app for a phone
+# would download cpp-httplib for a server it never builds. Even then, it's
+# built when that project names it, as in cmake --build build --target sg. A
+# browser runs no server, so the browser build has none.
+option(SMOLLERGRAPH_SG
+       "Add sg, with cpp-httplib for sg serve, to a project that fetches smollerGraph"
+       OFF)
+if((PROJECT_IS_TOP_LEVEL OR SMOLLERGRAPH_SG) AND NOT EMSCRIPTEN)
   # sg serve answers HTTP with cpp-httplib, a library in one header, without
   # HTTPS or compression, and without its own install rules, which would put
   # its header in sg's download.
