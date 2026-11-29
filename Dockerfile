@@ -40,9 +40,12 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 # GDB turns off address space randomization for the programs it runs, so
 # their addresses are the same each time, and Docker doesn't let a program
-# turn it off, so GDB would warn on each run. Here it doesn't try.
+# turn it off, so GDB would warn on each run. Here it doesn't try. GDB reads
+# a folder's .gdbinit only from a folder it's told it may, and ours, in /src,
+# loads the printers for our types.
 RUN mkdir -p /root/.config/gdb \
- && echo 'set disable-randomization off' > /root/.config/gdb/gdbinit
+ && printf '%s\n' 'set disable-randomization off' \
+      'add-auto-load-safe-path /src/.gdbinit' > /root/.config/gdb/gdbinit
 WORKDIR /src
 COPY . .
 RUN cmake --preset debug \
