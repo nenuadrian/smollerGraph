@@ -1,0 +1,22 @@
+# compose.yaml's two containers, with sg built for a debugger, the
+# Dockerfile's debug stage, in place of the optimized build, so the explorer
+# at http://localhost:8474 asks a server that GDB can stop:
+#
+#   docker compose -f compose.yaml -f compose.debug.yaml up -d --build
+#   docker compose exec sg bash
+#   gdb -p $(pidof sg)
+services:
+  sg:
+    build: { context: ., target: debug }
+    command: >-
+      sh -c "rm -rf wikidata.sg && ./build-debug/sg load wikidata.sg data/wikidata.txt
+      && ./build-debug/sg embed wikidata.sg PARENT_TAXON
+      && exec ./build-debug/sg serve wikidata.sg 8474 0.0.0.0"
+    # GDB attaches to a program that's running with ptrace, which a Linux
+    # kernel that restricts it, as Ubuntu's does, allows with SYS_PTRACE.
+    cap_add: [SYS_PTRACE]
+    # Core files of any size, for when sg stops on a signal, as when it can't
+    # read a page. The kernel's core_pattern says where they go, and on Docker
+    # Desktop that's a file called core in sg's folder, /src.
+    ulimits:
+      core: -1
