@@ -2,10 +2,13 @@
 
 #include <cerrno>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <string>
 
 #include "absl/status/status.h"
+#include "absl/strings/match.h"
 #include "gtest/gtest.h"
 
 namespace smollergraph {
@@ -47,7 +50,9 @@ TEST(PagerTest, KeepsItsPagesInTheFile) {
 // A file cut short under the pager gives a read of less than a page, which
 // the system doesn't count as an error, so errno still says what failed
 // before, and the pager named that when it stopped the program. Windows' read
-// says it's an input/output error already, and this checks the others'.
+// says it's an input/output error already, and this checks the others', in
+// their C library's words: "Input/output error" in glibc's and macOS's, and
+// "I/O error" in Android's.
 #ifndef _WIN32
 TEST(PagerDeathTest, SaysAShortReadIsAnInputOutputError) {
   GTEST_FLAG_SET(death_test_style, "threadsafe");
@@ -61,7 +66,36 @@ TEST(PagerDeathTest, SaysAShortReadIsAnInputOutputError) {
   // An error from before, as a server's thread has had one.
   errno = ENOENT;
   Page page;
-  EXPECT_DEATH(pager.Read(1, page), "can't read a page: Input/output error");
+  EXPECT_DEATH(pager.Read(1, page),
+               std::string("can't read a page: ") + std::strerror(EIO));
+}
+
+// A temporary file goes in the folder TMPDIR names, as it does in an Android
+// app, which has no /tmp, so a TMPDIR that isn't there is an error, and one
+// that is works. The error's words are the C++ library's: libstdc++ says the
+// folder isn't there, and libc++ that it isn't a folder. Windows' temporary
+// files go where TMP says, which this doesn't check.
+TEST(PagerTest, PutsTemporaryFilesWhereTmpdirSays) {
+  std::string folder = ::testing::TempDir() + "pager_test_tmpdir";
+  std::filesystem::remove_all(folder);
+  const char* before = std::getenv("TMPDIR");
+  std::string saved = before == nullptr ? "" : before;
+  setenv("TMPDIR", folder.c_str(), 1);
+  Pager missing;
+  absl::Status nowhere = missing.OpenTemporary();
+  std::filesystem::create_directory(folder);
+  Pager pager;
+  absl::Status there = pager.OpenTemporary();
+  if (before == nullptr) {
+    unsetenv("TMPDIR");
+  } else {
+    setenv("TMPDIR", saved.c_str(), 1);
+  }
+
+  EXPECT_TRUE(
+      absl::StartsWith(nowhere.message(), "can't open a temporary file"))
+      << nowhere;
+  EXPECT_EQ(there, absl::OkStatus());
 }
 #endif
 

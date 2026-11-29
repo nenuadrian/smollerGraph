@@ -17,7 +17,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <string>
+#include <system_error>
 
 #include "absl/status/status.h"
 #include "absl/strings/str_cat.h"
@@ -102,11 +104,21 @@ bool WriteAt(int fd, const void* data, int64_t offset) {
 
 int OpenFile(const char* path) { return open(path, O_RDWR | O_CREAT, 0644); }
 
+// The file goes in the system's folder for temporary files, which the C++
+// library finds in TMPDIR, as POSIX says, or else uses the system's own:
+// /tmp, or on Android, which has none, /data/local/tmp, where an app can't
+// write. Android gives each app's process a TMPDIR in the app's cache.
 int OpenTemporaryFile() {
-  char path[] = "/tmp/smollergraph-XXXXXX";
-  int fd = mkstemp(path);
+  std::error_code error;
+  std::filesystem::path folder = std::filesystem::temp_directory_path(error);
+  if (error) {
+    errno = error.value();
+    return -1;
+  }
+  std::string path = (folder / "smollergraph-XXXXXX").string();
+  int fd = mkstemp(path.data());
   // Without a name, the file lasts as long as it's open.
-  if (fd >= 0) unlink(path);
+  if (fd >= 0) unlink(path.c_str());
   return fd;
 }
 
