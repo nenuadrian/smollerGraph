@@ -85,6 +85,7 @@ The records by what they're about, each group in the order they were written.
 | [0009](0009-errors-as-absl-status.md) | Errors as absl::Status, without exceptions | Accepted | 1, 4 |
 | [0022](0022-api-docs-from-the-comments.md) | API docs from the headers' comments, with Doxygen | Accepted | 16 |
 | [0026](0026-measure-test-coverage-with-clang.md) | Measure test coverage with Clang, and publish it with the API docs | Accepted | 22 |
+| [0027](0027-debug-in-linux-with-gdb.md) | Debug in Linux with GDB, with printers for our types in the repository | Accepted | 23 |
 
 ### Storage
 
