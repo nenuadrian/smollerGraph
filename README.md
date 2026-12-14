@@ -2,7 +2,10 @@
 
 # smollerGraph
 
-[![CI](https://github.com/nenuadrian/smollergraph/actions/workflows/ci.yml/badge.svg)](https://github.com/nenuadrian/smollergraph/actions/workflows/ci.yml)
+<div align="center">
+  <a href="https://www.youtube.com/playlist?list=PLXdS55uOLqMw"><img src="https://img.shields.io/badge/YouTube-watch%20the%20series-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://github.com/nenuadrian/smollergraph/actions/workflows/ci.yml"><img src="https://github.com/nenuadrian/smollergraph/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</div>
 
 A small graph database, built from scratch in C++ on the YouTube series
 [Building smollerGraph](https://smollergraph.nenuadrian.com). Each step of each episode is a tag
