@@ -1,5 +1,3 @@
-[![smollerGraph: a graph database, from the bytes up](.github/cover.jpg)](https://smollergraph.nenuadrian.com)
-
 # smollerGraph
 
 <div align="center">
