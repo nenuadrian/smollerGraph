@@ -55,7 +55,7 @@ COPY . .
 RUN cmake --preset debug \
  && cmake --build --preset debug \
  && ctest --preset debug -R '^gdb\.' \
- && ./build-debug/sg load animals.sg data/animals.txt
+ && ./build-debug/sg load animals.sg examples/data/animals.txt
 
 FROM python:3.13-slim AS lint
 RUN pip install --no-cache-dir clang-format==19.1.7 cpplint==2.0.2

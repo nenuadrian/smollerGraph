@@ -1,7 +1,7 @@
 // Draws a made-up graph of people, each knowing two others, with SVG, on a
 // canvas, or not at all, while the page's layout moves it, and counts the
-// frames the browser paints in three seconds. tools/bench/ui.py opens it at each
-// size, as bench.html?draw=canvas&nodes=1000, and reads window.result.
+// frames the browser paints in three seconds. tools/bench/ui.py opens it at
+// each size, as bench.html?draw=canvas&nodes=1000, and reads window.result.
 import {GraphView, layout} from './view.js';
 
 const parameters = new URLSearchParams(location.search);

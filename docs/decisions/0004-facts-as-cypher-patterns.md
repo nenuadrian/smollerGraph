@@ -27,8 +27,8 @@ a model's predictions (episode 15).
   with its embeddings written by `sg embed` ([0020](0020-embeddings-with-fastrp.md)). Cypher, the
   page and the API read.
 - Programs write facts: `tools/make_friends.cc`, the generated social graph, with CSV files beside
-  it for Neo4j and Kùzu (episode 3); `tools/wikidata.py`, `data/wikidata.txt`, 21,834 taxa from
-  Wikidata's query service, whose data is under CC0, "so it's free to use, and to keep in our
+  it for Neo4j and Kùzu (episode 3); `tools/wikidata.py`, `examples/data/wikidata.txt`, 21,834 taxa
+  from Wikidata's query service, whose data is under CC0, "so it's free to use, and to keep in our
   repository" (episode 10); and `tools/gnn.py`, its predictions (episode 15).
 
 ## Alternatives considered

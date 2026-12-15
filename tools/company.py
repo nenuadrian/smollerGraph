@@ -6,7 +6,7 @@ names and a seeded random generator, so each run writes the same company.
 
 From the repository's root:
 
-    python3 tools/company.py data/company.txt
+    python3 tools/company.py examples/data/company.txt
 """
 
 import random

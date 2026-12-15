@@ -123,8 +123,8 @@ if(EMSCRIPTEN)
   target_link_libraries(sg_web PRIVATE smollergraph)
   target_link_options(sg_web PRIVATE
     -lembind -sMODULARIZE -sEXPORT_ES6 -sALLOW_MEMORY_GROWTH
-    "SHELL:--preload-file ${PROJECT_SOURCE_DIR}/data/wikidata.txt@/wikidata.txt"
-    "SHELL:--preload-file ${PROJECT_SOURCE_DIR}/data/company.txt@/company.txt")
+    "SHELL:--preload-file ${PROJECT_SOURCE_DIR}/examples/data/wikidata.txt@/wikidata.txt"
+    "SHELL:--preload-file ${PROJECT_SOURCE_DIR}/examples/data/company.txt@/company.txt")
   # The page's files, without the benchmark's, which needs sg serve. CMake
   # copies them again whenever one changes, where a step after the build would
   # only run when sg.wasm is linked again.
@@ -151,7 +151,7 @@ endif()
 # the licence.
 install(TARGETS sg RUNTIME DESTINATION .)
 install(DIRECTORY ui/ DESTINATION ui)
-install(DIRECTORY data/ DESTINATION data)
+install(DIRECTORY examples/data/ DESTINATION data)
 install(FILES README.md LICENSE DESTINATION .)
 # Each archive's name ends with the system and the processor it's for, as in
 # smollergraph-0.21.0-linux-x86_64.tar.gz, unless it's given another.
@@ -223,7 +223,7 @@ function(sg_test name expect)
     FIXTURES_REQUIRED "${arg_NEEDS}")
 endfunction()
 
-set(data ${PROJECT_SOURCE_DIR}/data)
+set(data ${PROJECT_SOURCE_DIR}/examples/data)
 set(test_data ${PROJECT_SOURCE_DIR}/tests/data)
 sg_test(load "^10 nodes, 15 relationships, in [0-9.]+ s" SETUP sg_graph
         NEEDS sg_clean RUN load ${sg_graph} ${data}/animals.txt)

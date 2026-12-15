@@ -99,7 +99,7 @@ jobs:
       - name: Ask for the Réunion Kestrel
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          build\Release\sg.exe load wikidata.sg data\wikidata.txt
+          build\Release\sg.exe load wikidata.sg examples\data\wikidata.txt
           $rows = build\Release\sg.exe query wikidata.sg "MATCH (s:Species {name: 'Réunion Kestrel'}) RETURN s.taxon"
           $rows
           if (-not ($rows -match 'Falco duboisi')) { exit 1 }

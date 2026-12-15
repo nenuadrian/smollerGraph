@@ -5,7 +5,7 @@ Wikidata id. Wikidata's data is under CC0, so the facts can go in the repo.
 
 From the repository's root:
 
-    python3 tools/wikidata.py data/wikidata.txt
+    python3 tools/wikidata.py examples/data/wikidata.txt
 
 It asks Wikidata's query service a few hundred small questions, which takes a
 few minutes.

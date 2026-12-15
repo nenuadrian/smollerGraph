@@ -19,6 +19,24 @@ written as Cypher patterns, one a line, with a label after a colon and propertie
 `(Rabbit:Animal {legs: 4})`, walks relationships of one type from a node, and draws the graph in a
 browser.
 
+## Contents
+
+- [Downloads](#downloads)
+- [Building and running](#building-and-running), with the facts of
+  [mammals and birds from Wikidata](#mammals-and-birds-from-wikidata) and of
+  [a company's Active Directory](#a-companys-active-directory)
+- [The UI](#the-ui), and the explorer [in a browser](#in-a-browser)
+- [In another project](#in-another-project) and [on a phone](#on-a-phone)
+- [Deploying](#deploying)
+- [Testing](#testing), with [coverage](#coverage)
+- [Debugging](#debugging), with [GDB in Docker](#gdb-in-docker),
+  [attaching to sg serve](#attaching-to-sg-serve), [some commands](#some-commands) and
+  [LLDB on a Mac](#lldb-on-a-mac)
+- [API docs](#api-docs) and [decisions](#decisions)
+- [Benchmarks](#benchmarks)
+- [With Docker](#with-docker)
+- [Licence](#licence)
+
 ## Downloads
 
 Each release, from 0.21.0 on, has `sg` built for Linux, macOS and Windows, and the explorer, on
@@ -65,7 +83,7 @@ You need CMake 3.28 or newer, Ninja and a C++20 compiler.
 ```bash
 cmake -S . -B build -G Ninja
 cmake --build build
-./build/sg load animals.sg data/animals.txt
+./build/sg load animals.sg examples/data/animals.txt
 ./build/sg walk animals.sg "Red fox" EATS 2
 ./build/sg path animals.sg "Tawny owl" Rabbit EATS
 ./build/sg path friends.sg "Person 1" "Person 2" KNOWS weight
@@ -117,30 +135,30 @@ or for a shortest path, finds both its ends, and `EXPLAIN` in front shows it.
 
 ## Mammals and birds from Wikidata
 
-`data/wikidata.txt` holds 21,834 taxa from [Wikidata](https://www.wikidata.org), which is under
-CC0: each species of mammal and bird that the IUCN has assessed, with its scientific name, its
+`examples/data/wikidata.txt` holds 21,834 taxa from [Wikidata](https://www.wikidata.org), which is
+under CC0: each species of mammal and bird that the IUCN has assessed, with its scientific name, its
 conservation status, its weight when Wikidata has one, and the genera, families, orders and classes
 above it, joined by `PARENT_TAXON`. `tools/wikidata.py` writes it from Wikidata's query service, in
 a few minutes:
 
 ```bash
-python3 tools/wikidata.py data/wikidata.txt
-./build/sg load wikidata.sg data/wikidata.txt
+python3 tools/wikidata.py examples/data/wikidata.txt
+./build/sg load wikidata.sg examples/data/wikidata.txt
 ./build/sg query wikidata.sg "MATCH (s:Species {name: 'Red fox'})-[:PARENT_TAXON*3]->(o) RETURN o.name"
 ```
 
 ## A company's Active Directory
 
-`data/company.txt` is a made-up company's Active Directory, written by `tools/company.py` from two
-lists of names and a seeded random generator: 275 accounts, 277 computers and 9 groups, joined the
-way [BloodHound](https://github.com/SpecterOps/BloodHound) draws them, each relationship pointing
-the way an attacker would go, with `MemberOf`, `AdminTo`, `HasSession`, `ForceChangePassword` and
-`GenericAll`. A shortest path along any of the five, from an account to Domain Admins, is an
-attack path:
+`examples/data/company.txt` is a made-up company's Active Directory, written by `tools/company.py`
+from two lists of names and a seeded random generator: 275 accounts, 277 computers and 9 groups,
+joined the way [BloodHound](https://github.com/SpecterOps/BloodHound) draws them, each relationship
+pointing the way an attacker would go, with `MemberOf`, `AdminTo`, `HasSession`,
+`ForceChangePassword` and `GenericAll`. A shortest path along any of the five, from an account to
+Domain Admins, is an attack path:
 
 ```bash
-python3 tools/company.py data/company.txt
-./build/sg load company.sg data/company.txt
+python3 tools/company.py examples/data/company.txt
+./build/sg load company.sg examples/data/company.txt
 ./build/sg query company.sg "MATCH p = shortestPath((u:User)-[:MemberOf|AdminTo|HasSession|ForceChangePassword|GenericAll*]->(g:Group {name: 'Domain Admins'})) RETURN u.name, length(p)"
 ```
 

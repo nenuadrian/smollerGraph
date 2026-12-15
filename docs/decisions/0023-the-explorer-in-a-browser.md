@@ -19,9 +19,9 @@ of a second on the Mac.
 ## Decision
 
 - Built with `emcmake`, CMake makes `sg.js` and `sg.wasm` from the library and `src/web.cc`, and
-  packs `data/wikidata.txt` in `sg.data`. `src/web.cc` gives JavaScript, through embind, the four
-  questions `sg serve` answers, as the same JSON from the same functions in `api.h`, and `build`,
-  which makes the graph from the facts and gives each node its FastRP embedding along
+  packs `examples/data/wikidata.txt` in `sg.data`. `src/web.cc` gives JavaScript, through embind,
+  the four questions `sg serve` answers, as the same JSON from the same functions in `api.h`, and
+  `build`, which makes the graph from the facts and gives each node its FastRP embedding along
   `PARENT_TAXON`.
 - The page builds the graph each time it opens, in Emscripten's file system, which is in memory, and
   keeps nothing.
