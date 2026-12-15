@@ -21,10 +21,11 @@ change comes with these charts, before and after".
   million relationships.
 - `sg bench` times a walk from each of a thousand starts, once to warm the caches and once timed,
   and prints the median and the 95th percentile as JSON.
-- `bench/compare.py` loads the graph into smollerGraph, into Kùzu in process, and into Neo4j 5.26
-  in Docker, asks each the same question for the same thousand people, how many people are two hops
-  of KNOWS away, and does it all three times, keeping the median of each measure, "so one unlucky
-  run doesn't decide the result". The answers have to agree, from run to run and across the three.
+- `tools/bench/compare.py` loads the graph into smollerGraph, into Kùzu in process, and into Neo4j
+  5.26 in Docker, asks each the same question for the same thousand people, how many people are two
+  hops of KNOWS away, and does it all three times, keeping the median of each measure, "so one
+  unlucky run doesn't decide the result". The answers have to agree, from run to run and across the
+  three.
 
 ## Alternatives considered
 
@@ -50,5 +51,5 @@ change comes with these charts, before and after".
 - A comparison runs Neo4j's import and its server in Docker, three times over, and takes minutes,
   several in episode 3 and a couple in episode 11, with nothing else busy on the machine.
 - From episode 12 the series stopped racing them ([0018](0018-vanilla-versions-not-races.md)).
-  `bench/compare.py` and `sg bench` stay as episode 11 left them, and `make_friends` goes on
+  `tools/bench/compare.py` and `sg bench` stay as episode 11 left them, and `make_friends` goes on
   writing the graph the later episodes search ([0019](0019-paths-from-both-ends.md)).

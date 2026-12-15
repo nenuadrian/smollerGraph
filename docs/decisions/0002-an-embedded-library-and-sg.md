@@ -26,9 +26,10 @@ then, and the code has been built that way since.
   "an HTTP server is a project of its own, and not the one this series is about".
 - `sg serve` listens on 127.0.0.1 unless it's given another address, as it has no passwords, "so
   that's the safer default".
-- Programs in other languages reach a graph through `sg` and through files: `bench/compare.py` runs
-  `sg load` and `sg bench` as processes (episode 3), and `tools/gnn.py` reads what `sg export`
-  writes, and hands back facts for `sg load` ([0021](0021-machine-learning-outside-the-database.md)).
+- Programs in other languages reach a graph through `sg` and through files: `tools/bench/compare.py`
+  runs `sg load` and `sg bench` as processes (episode 3), and `tools/gnn.py` reads what `sg export`
+  writes, and hands back facts for `sg load`
+  ([0021](0021-machine-learning-outside-the-database.md)).
 
 ## Alternatives considered
 

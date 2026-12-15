@@ -1,12 +1,12 @@
 """Loads the generated friends graph into smollerGraph, Kùzu and Neo4j, asks
 each of them two questions in Cypher from each person in starts.txt, three
-times over, and writes the medians to bench/results.json: how many people are
+times over, and writes the medians to tools/bench/results.json: how many people are
 two hops of KNOWS away, following them out of the person, and into them.
 
 From the repository's root, after building:
 
-    ./build/make_friends 100000 10 bench/data
-    uv run --with kuzu --with neo4j python bench/compare.py
+    ./build/make_friends 100000 10 tools/bench/data
+    uv run --with kuzu --with neo4j python tools/bench/compare.py
 
 Neo4j runs in Docker.
 """
@@ -21,8 +21,9 @@ from pathlib import Path
 import kuzu
 from neo4j import GraphDatabase
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "bench" / "data"
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+DATA = HERE / "data"
 NEO4J = "neo4j:5.26-community"
 # Each database is loaded and timed this many times, and the median of each
 # measure is kept, so one unlucky run doesn't decide the result.
@@ -111,7 +112,7 @@ def neo4j_bench(starts):
     subprocess.run(["docker", "rm", "-f", "sg-bench-neo4j"], capture_output=True)
     subprocess.run(["docker", "volume", "rm", "-f", "sg-bench-neo4j"],
                    capture_output=True)
-    volumes = ["-v", f"{DATA}:/import", "-v", f"{ROOT / 'bench' / 'neo4j'}:/headers",
+    volumes = ["-v", f"{DATA}:/import", "-v", f"{HERE / 'neo4j'}:/headers",
                "-v", "sg-bench-neo4j:/data"]
     begin = time.perf_counter()
     docker("run", "--rm", *volumes, NEO4J, "neo4j-admin", "database", "import",
@@ -170,7 +171,7 @@ def main():
     print(f"All three agree: {results['smollergraph']['out']['results']} "
           f"people two hops out, and {results['smollergraph']['in']['results']}"
           " in")
-    (ROOT / "bench" / "results.json").write_text(
+    (HERE / "results.json").write_text(
         json.dumps(results, indent=2, ensure_ascii=False) + "\n")
 
 

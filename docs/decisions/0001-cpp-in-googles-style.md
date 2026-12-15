@@ -27,10 +27,10 @@ won.
 - The tests use GoogleTest 1.18.0, which CMake fetches when it configures, and
   `gtest_discover_tests` registers each test with CTest (`ep001/step-5`). Abseil and cpp-httplib
   come the same way, each pinned to a release.
-- The tool that generates the social graph for the benchmarks, `tools/make_friends.cc`, is C++
-  too (episode 3). The scripts around the database are Python, run with uv where they need
-  packages: `bench/compare.py` (episode 3), `tools/wikidata.py` and `bench/ui.py` (episode 10), and
-  `tools/gnn.py` (episode 15).
+- The tool that generates the social graph for the benchmarks, `tools/make_friends.cc`, is C++ too
+  (episode 3). The scripts around the database are Python, run with uv where they need packages:
+  `tools/bench/compare.py` (episode 3), `tools/wikidata.py` and `tools/bench/ui.py` (episode 10),
+  and `tools/gnn.py` (episode 15).
 
 ## Alternatives considered
 

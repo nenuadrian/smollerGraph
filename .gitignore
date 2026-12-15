@@ -5,10 +5,10 @@ build-consumer/
 build-coverage/
 /coverage/
 *.sg/
-bench/data/
-bench/results.json
+tools/bench/data/
+tools/bench/results.json
 __pycache__/
-bench/ui.json
+tools/bench/ui.json
 export/
 predictions.txt
 site/

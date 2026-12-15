@@ -29,10 +29,10 @@ moved on each tick: a tangle of lines, at a few frames a second.
 
 ## Alternatives considered
 
-- SVG, as the page drew until then. `ui/bench.html` and `bench/ui.py` (`ep010/step-5`) count the
-  frames Chromium paints in three seconds while the page's layout moves a made-up graph, drawn with
-  SVG, on a canvas, or not at all. On the run episode 10 recorded, on an Apple M4 Pro, in frames a
-  second:
+- SVG, as the page drew until then. `ui/bench.html` and `tools/bench/ui.py` (`ep010/step-5`) count
+  the frames Chromium paints in three seconds while the page's layout moves a made-up graph, drawn
+  with SVG, on a canvas, or not at all. On the run episode 10 recorded, on an Apple M4 Pro, in
+  frames a second:
 
   | Nodes | Not drawn | Canvas | SVG |
   |---|---|---|---|
@@ -55,6 +55,6 @@ moved on each tick: a tangle of lines, at a few frames a second.
   with D3's `find`, on a press or a click.
 - The canvas has as many pixels as the screen, twice its size in CSS pixels on many laptops, so
   circles and text stay sharp.
-- Headless Chromium paints a canvas in software, so `bench/ui.py` opens a window.
+- Headless Chromium paints a canvas in software, so `tools/bench/ui.py` opens a window.
 - A worker could take the layout off the page's thread, for graphs bigger than the 500 nodes drawn;
   not done (episode 10).

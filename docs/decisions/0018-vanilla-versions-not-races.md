@@ -38,6 +38,6 @@ and a graph neural network, several of which Neo4j offers in its Graph Data Scie
   against the rule's 0.729 (episode 15).
 - Each episode ends its features with what its version leaves out, next to what theirs do: all
   shortest paths, A*, a vector index, sampling a node's neighbours in batches on a big graph.
-- `bench/compare.py` and `sg bench` are as episode 11 left them, and nothing has been added to them
-  since.
+- `tools/bench/compare.py` and `sg bench` are as episode 11 left them, and nothing has been added to
+  them since.
 - Each episode says plainly that its version isn't going to scale the way theirs does.

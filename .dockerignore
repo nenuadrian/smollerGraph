@@ -5,7 +5,7 @@ build-web/
 build-consumer/
 build-coverage/
 coverage/
-bench/data/
+tools/bench/data/
 *.sg/
 site/
 dist/

@@ -2,12 +2,12 @@
 layout moves a made-up graph, from 500 nodes to 20,000, drawn with SVG, drawn
 on a canvas, and not drawn at all, which is what the layout costs on its own.
 Chromium opens ui/bench.html, which sg serve serves, through Playwright, and
-the frames a second at each size go in bench/ui.json.
+the frames a second at each size go in tools/bench/ui.json.
 
 From the repository's root, after building, with sg serve running:
 
     ./build/sg serve animals.sg 8474 &
-    uv run --with playwright==1.64.0 python bench/ui.py
+    uv run --with playwright==1.64.0 python tools/bench/ui.py
 """
 
 import json
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent
 PAGE = "http://localhost:8474/bench.html"
 SIZES = [500, 1000, 2000, 5000, 10000, 20000]
 DRAWS = ["none", "canvas", "svg"]
@@ -38,7 +38,7 @@ def main():
             print(json.dumps(row), flush=True)
             results.append(row)
         browser.close()
-    with open(ROOT / "bench" / "ui.json", "w") as out:
+    with open(HERE / "ui.json", "w") as out:
         json.dump(results, out, indent=2)
 
 

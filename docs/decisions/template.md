@@ -10,8 +10,8 @@ line is the only edit an accepted record ever gets. -->
 ## Context
 
 What forced a choice, and the episode it came up in. The problem as it stood then, with what was
-measured, and where (an episode, a step, `bench/`). No more than the reader needs to see why it
-mattered.
+measured, and where (an episode, a step, `tools/bench/`). No more than the reader needs to see why
+it mattered.
 
 ## Decision
 

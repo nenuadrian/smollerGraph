@@ -4,6 +4,6 @@
 services:
   sg:
     command: >-
-      sh -c "./build/make_friends 100000 10 bench/data && rm -rf friends.sg
-      && ./build/sg load friends.sg bench/data/friends.txt
+      sh -c "./build/make_friends 100000 10 tools/bench/data && rm -rf friends.sg
+      && ./build/sg load friends.sg tools/bench/data/friends.txt
       && exec ./build/sg serve friends.sg 8474 0.0.0.0"
