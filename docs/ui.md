@@ -1,0 +1,38 @@
+# The UI and the explorer
+
+## The UI
+
+`sg serve` serves a graph over HTTP, with a page that runs Cypher queries and draws what they
+return on a canvas, a path as its nodes and the relationships between them, laid out by [D3](https://d3js.org)'s force simulation, up to 500 nodes at a
+time, with the rows in a table, the plan, and what the query cost on the server. A search finds a
+node by its name, clicking a node shows its record as it's kept on disk, with its chain of
+properties and its chains of relationships out and in, and double-clicking it draws the nodes at
+the other end of both. Its second button draws the ten nodes whose embeddings are most like its, each
+at a distance that grows as their cosine falls:
+
+```bash
+./build/sg serve wikidata.sg 8474
+```
+
+Then open http://localhost:8474. Or, with Docker, `docker compose up` loads the mammals and birds,
+gives them their embeddings and serves them there, and `docker compose -f compose.yaml -f compose.friends.yaml up` serves the
+friends from the benchmarks, with their weights, which the page draws on each relationship.
+
+## In a browser
+
+The UI also runs in a browser on its own, without a server. Built with
+[Emscripten](https://emscripten.org) (`brew install emscripten`), the library is WebAssembly, and the
+page builds the graph of mammals and birds, with their embeddings, from the Wikidata facts each time
+it opens, in its own memory, and keeps nothing:
+
+```bash
+emcmake cmake -S . -B build-web -G Ninja
+cmake --build build-web
+ctest --test-dir build-web
+python3 -m http.server -d build-web/explorer 8475
+```
+
+Then open http://localhost:8475, or http://localhost:8475/?graph=company for the made-up company's
+Active Directory, which opens on its attack paths. CI publishes it with the docs, at
+[nenuadrian.github.io/smollerGraph/explorer](https://nenuadrian.github.io/smollerGraph/explorer/)
+and [the company's](https://nenuadrian.github.io/smollerGraph/explorer/?graph=company).

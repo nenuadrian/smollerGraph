@@ -99,17 +99,20 @@ RUN tools/coverage.sh /coverage \
 FROM scratch AS coverage
 COPY --from=coverage-build /coverage /
 
-# The API docs as CI publishes them: docker build --target docs --output site .
-# writes their pages to site/. Configuring is enough, as building the docs
-# reads the sources and compiles nothing.
-FROM toolchain AS docs-build
+# The docs as CI publishes them: docker build --target docs --output site . writes them to site/.
+# MkDocs makes the pages from docs/ with Material for its theme, and docs/theme/api.py the API reference
+# among them, from the comments in include/'s headers, through Doxygen's XML.
+FROM python:3.13-slim AS docs-site
+ENV NO_MKDOCS_2_WARNING=1
 RUN apt-get update \
- && apt-get install -y --no-install-recommends doxygen graphviz \
+ && apt-get install -y --no-install-recommends doxygen \
  && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir mkdocs==1.6.1 mkdocs-material==9.8.2
 WORKDIR /src
-COPY . .
-RUN cmake -S . -B build -G Ninja \
- && cmake --build build --target docs
+COPY mkdocs.yml ./
+COPY docs docs
+COPY include include
+RUN mkdocs build --strict --site-dir /site
 
 # The explorer as it runs in a browser: the library built as WebAssembly by
 # Emscripten, in its own image, beside the page's files, with the module's
@@ -160,6 +163,6 @@ COPY --from=web-package-build /packages/*.zip /
 # The docs, the explorer at explorer/, and the coverage report at coverage/,
 # so GitHub Pages serves all three.
 FROM scratch AS docs
-COPY --from=docs-build /src/build/docs/html /
+COPY --from=docs-site /site /
 COPY --from=explorer /src/build-web/explorer /explorer
 COPY --from=coverage-build /coverage /coverage

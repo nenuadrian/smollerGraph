@@ -83,7 +83,8 @@ The records by what they're about, each group in the order they were written.
 | [0001](0001-cpp-in-googles-style.md) | C++20, in Google's style, built with CMake and Ninja | Accepted | 1, 4 |
 | [0006](0006-build-test-and-check-in-docker.md) | Build, test and check in Docker, on each push | Accepted | 2, 4, 16 |
 | [0009](0009-errors-as-absl-status.md) | Errors as absl::Status, without exceptions | Accepted | 1, 4 |
-| [0022](0022-api-docs-from-the-comments.md) | API docs from the headers' comments, with Doxygen | Accepted | 16 |
+| [0022](0022-api-docs-from-the-comments.md) | API docs from the headers' comments, with Doxygen | Superseded by [0030](0030-the-docs-site-in-mkdocs-with-the-api-reference-inside-it.md) | 16 |
+| [0030](0030-the-docs-site-in-mkdocs-with-the-api-reference-inside-it.md) | The docs in MkDocs, with the API reference made from the headers inside them | Accepted | 24 |
 | [0026](0026-measure-test-coverage-with-clang.md) | Measure test coverage with Clang, and publish it with the API docs | Accepted | 22 |
 | [0027](0027-debug-in-linux-with-gdb.md) | Debug in Linux with GDB, with printers for our types in the repository | Accepted | 23 |
 

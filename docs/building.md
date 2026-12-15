@@ -1,0 +1,73 @@
+# Building and running
+
+## Building and running
+
+You need CMake 3.28 or newer, Ninja and a C++20 compiler.
+
+```bash
+cmake -S . -B build -G Ninja
+cmake --build build
+./build/sg load animals.sg examples/data/animals.txt
+./build/sg walk animals.sg "Red fox" EATS 2
+./build/sg path animals.sg "Tawny owl" Rabbit EATS
+./build/sg path friends.sg "Person 1" "Person 2" KNOWS weight
+./build/sg query animals.sg "MATCH (a {name: 'Red fox'})-[:EATS*2]->(c) RETURN c.name"
+```
+
+`sg path` finds a shortest path between two nodes, along relationships of one type followed either
+way, with a breadth-first search from both ends, which meet in the middle, and says how many nodes
+it reached and how many pages it read. Given a property's key, such as `weight`, it finds a cheapest
+path instead, whose weights add up to the least, with Dijkstra's algorithm, from both ends too.
+
+`sg embed` gives each node an embedding, a vector of 256 numbers that stands for where it is in the
+graph, with FastRP, as Neo4j's Graph Data Science library computes them: a sparse random vector for
+each node, then rounds in which a node's vector becomes the sum of its neighbours' vectors. It keeps
+them in the graph's folder, a kibibyte for each node, and `sg similar` prints the nodes whose
+embeddings point most nearly the same way as a node's, by their cosine:
+
+```bash
+./build/sg embed wikidata.sg PARENT_TAXON
+./build/sg similar wikidata.sg "Blue whale" 10
+```
+
+`sg export` writes a graph into a folder for programs outside the database, such as a script that
+trains a model on it: `nodes.jsonl`, a line of JSON for each node, with its id, name, label and
+properties, and `relationships.csv`, the ids of the nodes each relationship joins, and its type.
+`tools/gnn.py` trains a small graph neural network on it, a GraphSAGE of four layers in PyTorch,
+which learns which species are threatened from their weights and from what's known of their
+relatives, and writes the risk it gives the species it didn't learn from as facts, which `sg load`
+adds to the graph, for Cypher to ask about:
+
+```bash
+./build/sg export wikidata.sg export
+uv run --with torch --with numpy python tools/gnn.py export predictions.txt
+./build/sg load wikidata.sg predictions.txt
+./build/sg query wikidata.sg "MATCH (s:Species) WHERE s.status = 'least concern' AND s.risk > 70 RETURN s.name, s.risk"
+```
+
+`sg query` answers a small subset of [Cypher](https://opencypher.org): a pattern of nodes, with a
+label and properties to match, joined by relationships of a type, or of any of a few with bars
+between them, `-[:EATS|LIVES_IN]->`, that go right, `-[:EATS]->`,
+left, `<-[:EATS]-`, or either way, `-[:EATS]-`, for one hop or `*N`, then an optional `WHERE` of
+comparisons joined by `AND`, such as `b.weight_g < 1000`, and `RETURN [DISTINCT]` properties of its
+variables. `MATCH p = shortestPath((a {name: 'Red fox'})-[:PARENT_TAXON*]-(b {name: 'Lion'}))`
+finds a shortest path between two nodes, which `RETURN p` returns, and `length(p)` its length.
+`MATCH p = (a {name: 'Person 1'})-[:KNOWS* WSHORTEST(weight)]-(b {name: 'Person 2'})`, as Kùzu
+writes it, finds a cheapest path, and `cost(p)` returns what its weights add up to. The plan starts from the node that's cheapest to
+find, by its name in the index, then by its label, and expands from it both ways along the pattern,
+or for a shortest path, finds both its ends, and `EXPLAIN` in front shows it.
+
+## With Docker
+
+The same build and tests on a clean Ubuntu, as CI runs them on each push:
+
+```bash
+docker build --target test .
+```
+
+And the docs, with the API reference, the explorer in `explorer/` and the coverage report in
+`coverage/`, as CI publishes them, written to `site/`:
+
+```bash
+docker build --target docs --output site .
+```

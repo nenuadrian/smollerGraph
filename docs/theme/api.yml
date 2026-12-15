@@ -1,0 +1,47 @@
+# The API reference's areas, which docs/theme/api.py makes a page of each, from the comments in their
+# headers. An area names the guide page that explains it, which links back to the area in its "In the
+# code" section, and its headers, by path without the .h. Each header in include/ is in one area, and a
+# header that's in none, or in two, fails the docs' build.
+#
+# A guide page links to a class, a function or a header with a link to api:, such as
+# [`Graph::AddNode`](api:Graph::AddNode) or [the pager](api:include/smollergraph/pager.h).
+
+sections:
+  - title: The library
+    summary: smollerGraph's library, from the pages on disk to the Cypher it answers and the programs around it.
+    areas:
+      - page: storage
+        title: Storage
+        guide: index.md
+        intro: How a graph is kept in a folder of files, in pages of 4 KiB that a buffer pool keeps in memory, with its nodes, relationships and properties in fixed-size records, its names in a B+ tree and its labels and types as tokens.
+        headers:
+          - include/smollergraph/pager
+          - include/smollergraph/buffer_pool
+          - include/smollergraph/record_file
+          - include/smollergraph/token_store
+          - include/smollergraph/name_index
+          - include/smollergraph/graph
+      - page: cypher
+        title: Facts and Cypher
+        guide: building.md
+        intro: The facts a graph is loaded from, and the Cypher it answers, from the tokens of a query to its plan and its rows.
+        headers:
+          - include/smollergraph/facts
+          - include/smollergraph/lexer
+          - include/smollergraph/parser
+          - include/smollergraph/plan
+          - include/smollergraph/query
+      - page: embeddings
+        title: Embeddings and export
+        guide: building.md
+        intro: The nodes' embeddings, computed with FastRP, and the graph written out for programs outside the database.
+        headers:
+          - include/smollergraph/embed
+          - include/smollergraph/export
+      - page: library
+        title: The library and the server
+        guide: library.md
+        intro: The library's own API, which other projects call, and the HTTP server that sg serve runs for the page.
+        headers:
+          - include/smollergraph/api
+          - include/smollergraph/server

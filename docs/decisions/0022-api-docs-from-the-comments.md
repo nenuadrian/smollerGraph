@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [0030](0030-the-docs-site-in-mkdocs-with-the-api-reference-inside-it.md)
 
 ## Context
 

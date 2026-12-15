@@ -1,0 +1,88 @@
+site_name: smollerGraph
+site_description: A small graph database, built from scratch in C++, with its guide, its decisions and its API
+site_url: https://nenuadrian.github.io/smollerGraph/
+repo_url: https://github.com/nenuadrian/smollerGraph
+repo_name: nenuadrian/smollerGraph
+edit_uri: edit/main/docs/
+
+# docs/theme/hooks.py fills the decisions in, in their index's groups, and adds the API reference after them,
+# from docs/theme/api.yml.
+nav:
+  - Home: index.md
+  - Guide:
+      - Downloads: downloads.md
+      - Building and running: building.md
+      - The sample graphs: sample-graphs.md
+      - The UI and the explorer: ui.md
+      - In another project: library.md
+      - On a phone: phone.md
+  - Operations:
+      - Deploying: deploying.md
+      - Testing: testing.md
+      - Debugging: debugging.md
+      - Benchmarks: benchmarks.md
+  - Decisions: decisions/README.md
+
+# What the site leaves out of docs/: the hooks, the coverage report's history, which CI's report reads, and
+# the decision records' template.
+exclude_docs: |
+  /theme/
+  /coverage/
+  template.md
+
+hooks:
+  - docs/theme/hooks.py
+
+validation:
+  anchors: warn
+
+theme:
+  name: material
+  language: en
+  palette:
+    scheme: slate
+    primary: custom
+    accent: custom
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+
+extra_css:
+  - stylesheets/extra.css
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/solid/globe
+      link: https://smollergraph.nenuadrian.com
+    - icon: fontawesome/brands/youtube
+      link: https://www.youtube.com/playlist?list=PLXdS55uOLqMw
+    - icon: fontawesome/brands/github
+      link: https://github.com/nenuadrian/smollerGraph
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
