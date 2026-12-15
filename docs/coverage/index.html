@@ -1,40 +1,29 @@
 <!doctype html>
 <!--
   The test coverage page, which tools/coverage_report.py fills in, in the
-  look of the API docs: doxygen-awesome's colours, fonts and tables.
+  look of the docs: their colours and fonts.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>smollerGraph: Test coverage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
   :root {
-    --primary-color: #1779c4;
-    --page-background-color: #ffffff;
-    --page-foreground-color: #2f4153;
-    --page-secondary-foreground-color: #6f7e8e;
-    --separator-color: #dedede;
-    --tablehead-background: #f1f1f1;
-    --side-nav-background: #fbfbfb;
-    --track: #e8ecf0;
-    --font-family-normal: -apple-system, BlinkMacSystemFont, "Segoe UI",
-      Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans",
-      "Helvetica Neue", sans-serif;
-    --font-family-monospace: ui-monospace, SFMono-Regular, "SF Mono", Menlo,
-      Consolas, "Liberation Mono", monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --primary-color: #1982d2;
-      --page-background-color: #1c1d1f;
-      --page-foreground-color: #d2dbde;
-      --page-secondary-foreground-color: #859399;
-      --separator-color: #38393b;
-      --tablehead-background: #2a2c2f;
-      --side-nav-background: #252628;
-      --track: #34373b;
-    }
+    /* The docs' colours (docs/stylesheets/extra.css): a near-black green, with lime for what the tests ran. */
+    --primary-color: #c8f169;
+    --page-background-color: #0a0f0e;
+    --page-foreground-color: #e6ede2;
+    --page-secondary-foreground-color: #a3aea3;
+    --separator-color: #1f302b;
+    --tablehead-background: #0e1513;
+    --side-nav-background: #0e1513;
+    --track: #1a2622;
+    --font-family-normal: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, "Helvetica Neue", sans-serif;
+    --font-family-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular,
+      Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
   body {
@@ -56,8 +45,9 @@
   }
   header strong { font-size: 18px; }
   header span { color: var(--page-secondary-foreground-color); flex: 1; }
-  h1 { font-size: 28px; margin: 32px 0 4px; }
-  h2 { font-size: 19px; margin: 40px 0 12px; }
+  h1, h2, header strong { font-family: var(--font-family-monospace); letter-spacing: -0.02em; }
+  h1 { font-size: 28px; margin: 32px 0 4px; color: #f1f5ee; }
+  h2 { font-size: 19px; margin: 40px 0 12px; color: #f1f5ee; }
   .intro { color: var(--page-secondary-foreground-color); margin: 0 0 24px; }
   code { font-family: var(--font-family-monospace); font-size: 13px; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -115,7 +105,8 @@
 <header><div>
   <strong><a href="{{docs}}">smollerGraph</a></strong>
   <span>A small graph database, from scratch</span>
-  <a href="{{docs}}">API docs</a>
+  <a href="{{docs}}">Docs</a>
+  <a href="{{docs}}api/">API reference</a>
   <a href="{{code}}">Code on GitHub</a>
 </div></header>
 <main>

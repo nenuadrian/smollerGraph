@@ -1,5 +1,5 @@
 """Turns llvm-cov's report, as tools/coverage.sh writes it, into pages that
-look like the API docs: a summary, index.html, with the totals, a line for
+look like the docs: a summary, index.html, with the totals, a line for
 each episode's coverage, and a bar for each file, which links to llvm-cov's
 page for it, restyled, and a badge, badge.svg, for the README.
 
@@ -19,6 +19,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = "https://nenuadrian.github.io/smollerGraph/"
+FONTS = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;600"
+         "&family=JetBrains+Mono:wght@500;700&display=swap")
 CODE = "https://github.com/nenuadrian/smollerGraph"
 
 
@@ -154,6 +156,8 @@ def restyle(out):
     for page in pages.rglob("*.html"):
         back = "../" * (len(page.relative_to(out).parts) - 1)
         text = page.read_text()
+        # The docs' fonts, which the stylesheet names.
+        text = text.replace("</head>", f'<link rel="stylesheet" href="{FONTS}"></head>', 1)
         text = text.replace(
             "<body>",
             f'<body><nav class="docs"><a href="{DOCS}">smollerGraph</a> › '

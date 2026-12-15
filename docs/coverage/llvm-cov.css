@@ -1,37 +1,22 @@
 /*
- * The API docs' look for llvm-cov's pages, which tools/coverage_report.py
- * adds after llvm-cov's own style.css, so these rules win: doxygen-awesome's
- * colours and fonts, light and dark, the counts in the docs' blue, and code
- * the tests never ran on a red ground.
+ * The docs' look for llvm-cov's pages, which tools/coverage_report.py adds
+ * after llvm-cov's own style.css, so these rules win: the docs' colours and
+ * fonts, the counts in lime, and code the tests never ran on a red ground.
  */
 :root {
-  --primary-color: #1779c4;
-  --page-background-color: #ffffff;
-  --page-foreground-color: #2f4153;
-  --page-secondary-foreground-color: #6f7e8e;
-  --separator-color: #dedede;
-  --tablehead-background: #f1f1f1;
-  --side-nav-background: #fbfbfb;
-  --missed: #fde2e1;
-  --missed-text: #c0392b;
-  --font-family-normal: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue",
-    sans-serif;
-  --font-family-monospace: ui-monospace, SFMono-Regular, "SF Mono", Menlo,
-    Consolas, "Liberation Mono", monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --primary-color: #1982d2;
-    --page-background-color: #1c1d1f;
-    --page-foreground-color: #d2dbde;
-    --page-secondary-foreground-color: #859399;
-    --separator-color: #38393b;
-    --tablehead-background: #2a2c2f;
-    --side-nav-background: #252628;
-    --missed: #4a2626;
-    --missed-text: #f28b82;
-  }
+  --primary-color: #c8f169;
+  --page-background-color: #0a0f0e;
+  --page-foreground-color: #e6ede2;
+  --page-secondary-foreground-color: #a3aea3;
+  --separator-color: #1f302b;
+  --tablehead-background: #0e1513;
+  --side-nav-background: #0e1513;
+  --missed: #3a1d1d;
+  --missed-text: #f28b82;
+  --font-family-normal: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", sans-serif;
+  --font-family-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular,
+    Menlo, Consolas, monospace;
 }
 body {
   margin: 0 auto;
@@ -44,6 +29,7 @@ body {
 }
 a { color: var(--primary-color); text-decoration: none; }
 a:hover { text-decoration: underline; }
+h2, nav.docs { font-family: var(--font-family-monospace); letter-spacing: -0.02em; }
 nav.docs {
   margin: 0 -20px 8px;
   padding: 14px 20px;
