@@ -1,14 +1,24 @@
 # smollerGraph
 
+A small graph database, built from scratch in C++ on the YouTube series
+[Building smollerGraph](https://smollergraph.nenuadrian.com). Each step of each episode is a tag
+in this repository, so you can check out the code at any point in a video.
+
+<p align="center">
+  <a href="#downloads">Download</a> ·
+  <a href="https://nenuadrian.github.io/smollerGraph/explorer/">Try it in your browser</a> ·
+  <a href="#building-and-running">Build locally</a> ·
+  <a href="docs/decisions/README.md">Read the decisions</a> ·
+  <a href="https://www.youtube.com/playlist?list=PLXdS55uOLqMw">Watch the series</a> ·
+  <a href="https://smollergraph.nenuadrian.com">Website</a> ·
+  <a href="https://nenuadrian.github.io/smollerGraph/">Documentation</a>
+</p>
+
 <div align="center">
   <a href="https://www.youtube.com/playlist?list=PLXdS55uOLqMw"><img src="https://img.shields.io/badge/YouTube-watch%20the%20series-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
   <a href="https://github.com/nenuadrian/smollergraph/actions/workflows/ci.yml"><img src="https://github.com/nenuadrian/smollergraph/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://nenuadrian.github.io/smollerGraph/coverage/"><img src="https://nenuadrian.github.io/smollerGraph/coverage/badge.svg" alt="Coverage"></a>
 </div>
-
-A small graph database, built from scratch in C++ on the YouTube series
-[Building smollerGraph](https://smollergraph.nenuadrian.com). Each step of each episode is a tag
-in this repository, so you can check out the code at any point in a video.
 
 It keeps a graph in a folder of fixed-size records, in pages of 4 KiB that a buffer pool keeps in
 memory, with a B+ tree that finds a node by its name, and each node's and relationship's properties
