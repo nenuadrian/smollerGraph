@@ -31,7 +31,14 @@
   color: #f1f5ee;
 }
 
+/* Tables run the full width of the page, the table and not just its box (Adrian, 2026-12-20). Material
+   draws both inline, as wide as their text, and its scroll box still lets a wide one scroll on a phone. */
+.md-typeset__table {
+  display: block;
+}
 .md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
   border: 1px solid #1f302b;
 }
 
