@@ -121,6 +121,8 @@ jobs:
       github.event_name == 'push' && github.ref_type == 'tag'
       && !github.event.repository.private
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     permissions:
       contents: write
       id-token: write
@@ -140,6 +142,7 @@ jobs:
       # The release's notes start with the tag's message, which checkout
       # doesn't fetch, as it fetches the commit alone.
       - name: Make the release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -152,3 +155,17 @@ jobs:
           EOF
           gh release create "$GITHUB_REF_NAME" dist/* \
             --title "smollerGraph ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+  # The container image of the version, as ghcr.io/nenuadrian/smollergraph:0.25.0.
+  image:
+    needs: release
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/image.yml
+    with:
+      tag: ${{ needs.release.outputs.version }}
+      publish: true

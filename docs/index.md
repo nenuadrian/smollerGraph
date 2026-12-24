@@ -16,7 +16,7 @@ browser.
 ## The guide
 
 - [Downloads](downloads.md): `sg` for Linux, macOS and Windows, and the explorer, from each release, with their
-  checksums and where they were built.
+  checksums and where they were built, and the Docker image.
 - [Building and running](building.md): `sg` built with CMake, its commands to load, walk, find paths, give nodes
   embeddings, export a graph and answer Cypher, and the same build and docs in Docker.
 - [The sample graphs](sample-graphs.md): the mammals and birds from Wikidata, and a made-up company's Active

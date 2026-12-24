@@ -48,6 +48,12 @@ cd smollergraph-0.24.0-linux-x86_64
 ./sg serve wikidata.sg 8474     # then open http://localhost:8474
 ```
 
+With Docker, the image serves the mammals and birds from Wikidata, which are already loaded in it.
+
+```bash
+docker run --rm -p 8474:8474 ghcr.io/nenuadrian/smollergraph     # then open http://localhost:8474
+```
+
 Or build it, with CMake 3.28 or newer, Ninja and a C++20 compiler:
 
 ```bash
@@ -64,7 +70,7 @@ comments in the headers.
 
 | Page | What it has |
 |---|---|
-| [Downloads](https://nenuadrian.github.io/smollerGraph/downloads/) | Each release's archives, their checksums and where they were built |
+| [Downloads](https://nenuadrian.github.io/smollerGraph/downloads/) | Each release's archives, their checksums and where they were built, and the Docker image |
 | [Building and running](https://nenuadrian.github.io/smollerGraph/building/) | `sg`'s commands, to load, walk, find paths, give nodes embeddings, export and answer Cypher, and the build in Docker |
 | [The sample graphs](https://nenuadrian.github.io/smollerGraph/sample-graphs/) | Mammals and birds from Wikidata, and a made-up company's Active Directory |
 | [The UI and the explorer](https://nenuadrian.github.io/smollerGraph/ui/) | The page `sg serve` serves, and the same page as WebAssembly, without a server |

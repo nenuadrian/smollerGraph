@@ -132,6 +132,7 @@ The records by what they're about, each group in the order they were written.
 | [0025](0025-release-downloads-from-a-tag.md) | Downloads for Linux, macOS, Windows and the web, built from a version's tag | Accepted | 21 |
 | [0028](0028-the-library-alone-unless-a-project-asks-for-sg.md) | The library alone for other projects, and sg when they ask for it | Accepted | 20, 24 |
 | [0029](0029-an-android-app-that-embeds-the-library.md) | An Android app that keeps its data in smollerGraph, through JNI, built without Gradle | Accepted | 24 |
+| [0031](0031-a-container-image-from-ci.md) | A container image on GitHub's registry, published by CI once the tests pass | Accepted | 24 |
 
 ### How the series works
 

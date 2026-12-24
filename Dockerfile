@@ -160,6 +160,34 @@ RUN cpack --config build-web/CPackConfig.cmake -B /packages
 FROM scratch AS web-package
 COPY --from=web-package-build /packages/*.zip /
 
+# The container image that .github/workflows/image.yml publishes as
+# ghcr.io/nenuadrian/smollergraph. sg, ui/ and data/ come from the Linux
+# archive above, and the Wikidata graph is loaded and embedded in the build,
+# which keeps the container's start down to sg serve:
+#   docker build --target image -t smollergraph .
+#   docker run --rm -p 8474:8474 smollergraph
+FROM linux-package-build AS image-files
+RUN mkdir /opt/smollergraph \
+ && tar -xzf /packages/*.tar.gz -C /opt/smollergraph --strip-components=1
+
+FROM ubuntu:24.04 AS image
+# sg has no SIGTERM handler, and Linux drops unhandled signals to PID 1.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends tini \
+ && rm -rf /var/lib/apt/lists/* \
+ && install -d -o ubuntu -g ubuntu /graphs
+COPY --from=image-files /opt/smollergraph /opt/smollergraph
+# Ahead of /usr/bin, where Ubuntu has another sg, which changes groups.
+ENV PATH=/opt/smollergraph:$PATH
+# uid 1000, the usual first user on a Linux host, for mounted folders.
+USER ubuntu
+WORKDIR /graphs
+RUN sg load wikidata.sg /opt/smollergraph/data/wikidata.txt \
+ && sg embed wikidata.sg PARENT_TAXON
+EXPOSE 8474
+ENTRYPOINT ["tini", "--", "sg"]
+CMD ["serve", "wikidata.sg", "8474", "0.0.0.0"]
+
 # The docs, the explorer at explorer/, and the coverage report at coverage/,
 # so GitHub Pages serves all three.
 FROM scratch AS docs
