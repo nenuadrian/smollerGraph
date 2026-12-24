@@ -274,8 +274,10 @@ sg_test(usage "^usage: sg load" FAILS)
 # under GDB, with the printers and a script from tests/gdb, through
 # tests/sg_test.cmake, and checks what they print, so a field a printer reads
 # that's renamed or moved fails a test, rather than a debugging session.
+# MSVC writes PDB files, which GDB doesn't read, and GitHub's Windows runner
+# has GDB on its path.
 find_program(GDB_EXECUTABLE gdb)
-if(GDB_EXECUTABLE)
+if(GDB_EXECUTABLE AND NOT MSVC)
   function(gdb_test name expect)
     cmake_parse_arguments(PARSE_ARGV 2 arg "" "" "RUN")
     add_test(NAME gdb.${name}
