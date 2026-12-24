@@ -59,6 +59,24 @@ jobs:
           cmake --preset android
           cmake --build --preset android
 
+  # The container image, built and tested for each pull request, and published
+  # as latest from the public repository's main, once the tests pass.
+  image:
+    if: ${{ !github.event.repository.private }}
+    needs: test
+    concurrency:
+      group: image-${{ github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/image.yml
+    with:
+      tag: latest
+      publish: ${{ github.ref == 'refs/heads/main' }}
+
   # Each push to the public repository's main publishes its API docs on GitHub
   # Pages, at https://nenuadrian.github.io/smollerGraph/, the explorer at
   # https://nenuadrian.github.io/smollerGraph/explorer/, and the coverage
