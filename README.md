@@ -32,6 +32,7 @@ browser.
 ## Contents
 
 - [Get started](#get-started)
+- [Architecture](#architecture)
 - [Documentation](#documentation)
 - [Decisions](#decisions)
 - [Licence](#licence)
@@ -56,6 +57,20 @@ cmake --build build
 ./build/sg load animals.sg examples/data/animals.txt
 ./build/sg query animals.sg "MATCH (a {name: 'Red fox'})-[:EATS*2]->(c) RETURN c.name"
 ```
+
+## Architecture
+
+Four programs use the library, namely `sg` with its commands, `sg serve`, the browser build and a project that
+fetches smollerGraph with CMake. A query is parsed, planned and run on the `Graph`, which keeps its nodes,
+relationships and properties in files of fixed-size records, with a B+ tree that finds a node by its name. Reads and
+writes of those files go through a buffer pool of 4 KiB pages.
+
+<p align="center">
+  <img src="docs/architecture.svg" alt="The programs, the library's parts from the API down to the pager, and the graph's files" width="884">
+</p>
+
+The diagram is written in Graphviz, in [docs/architecture.dot](docs/architecture.dot), with the command that renders
+it at the top of the file.
 
 ## Documentation
 

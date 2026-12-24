@@ -1,0 +1,75 @@
+// The README's architecture diagram. An arrow points from the caller to what
+// it calls, and one that stops at a group's border stands for several of the
+// group's parts. After a change, render it again:
+//   dot -Tsvg docs/architecture.dot -o docs/architecture.svg
+digraph smollergraph {
+  graph [rankdir=TB, compound=true, bgcolor="#0a0f0e", pad=0.3, nodesep=0.3,
+         ranksep=0.5, fontname="Helvetica", fontsize=13, fontcolor="#a3aea3",
+         labeljust=l]
+  node [shape=box, style="filled,rounded", color="#33463f", fillcolor="#13201c",
+        fontname="Helvetica", fontsize=12, fontcolor="#e6ede2",
+        margin="0.14,0.08"]
+  edge [color="#8b988e", fontname="Helvetica", fontsize=11,
+        fontcolor="#a3aea3", arrowsize=0.7]
+
+  page [label=<<b>UI page</b><br/>ui/, in a browser>]
+
+  {
+    rank=same
+    node [color="#c8f169"]
+    serve [label=<<b>sg serve</b><br/>cpp-httplib, src/server.cc>]
+    wasm [label=<<b>sg.js</b><br/>WebAssembly, src/web.cc>]
+    commands [label=<<b>sg</b><br/>load, query, path, embed ...>]
+    app [label=<<b>your program</b><br/>CMake, or JNI on Android>]
+    serve -> wasm -> commands -> app [style=invis]
+  }
+
+  subgraph cluster_library {
+    label="the library"
+    style="rounded"; color="#c8f169"
+    api [label=<<b>api</b><br/>answers as JSON>]
+
+    subgraph cluster_parts {
+      label=""; style="rounded"; color="#33463f"
+      {
+        rank=same
+        facts [label=<<b>facts</b><br/>loads a file of<br/>Cypher patterns>]
+        cypher [label=<<b>parser, plan</b><br/>Cypher to tokens,<br/>a query, steps, rows>]
+        query [label=<<b>query</b><br/>walks, shortest and<br/>cheapest paths>]
+        embed [label=<<b>embed</b><br/>FastRP vectors,<br/>similar nodes>]
+        export [label=<<b>export</b><br/>JSON lines<br/>and CSV>]
+        facts -> cypher -> query
+        query -> embed -> export [style=invis]
+      }
+    }
+
+    graph_ [label=<<b>Graph</b><br/>nodes, relationships, properties>]
+    {
+      rank=same
+      tokens [label=<<b>TokenStore</b><br/>labels and types as numbers>]
+      records [label=<<b>RecordFile</b><br/>fixed-size records by id>]
+      names [label=<<b>NameIndex</b><br/>B+ tree from names to nodes>]
+      tokens -> records
+      records -> names [style=invis]
+    }
+    pool [label=<<b>BufferPool</b><br/>4 KiB pages in memory, clock eviction>]
+    pager [label=<<b>Pager</b><br/>reads and writes whole pages>]
+  }
+
+  files [label=<<b>the graph's folder</b><br/>nodes, relationships, properties, embeddings, labels, types, names>,
+         shape=folder, style=filled]
+
+  page -> serve [label="  HTTP"]
+  page -> wasm [label="  no server"]
+  serve -> api
+  wasm -> api
+  wasm -> query [lhead=cluster_parts]
+  commands -> embed [lhead=cluster_parts]
+  app -> export [lhead=cluster_parts]
+  api -> cypher [lhead=cluster_parts]
+  query -> graph_ [ltail=cluster_parts]
+  graph_ -> {tokens records names}
+  records -> pool
+  names -> pool
+  pool -> pager -> files
+}
