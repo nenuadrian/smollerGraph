@@ -21,7 +21,7 @@ with a version's tag, and on 24 December 2026 the newest of those was 0.21.0, wh
   the page, a query and similar nodes, stops it with SIGTERM, and loads a graph into a mounted folder.
 - `ci.yml` calls it after the tests, and publishes `ghcr.io/nenuadrian/smollergraph:latest` from the public
   repository's `main`. On a pull request the image is built and tested, and stays on the runner.
-- `release.yml` calls it after the release, and publishes the version's tag, such as `0.25.0`.
+- `release.yml` calls it after the release, and publishes the version's tag, such as `0.24.0`.
 
 ## Alternatives considered
 

@@ -5,7 +5,7 @@ name: Image
 #
 #   ci.yml       main           ghcr.io/nenuadrian/smollergraph:latest
 #   ci.yml       pull request   built and tested, not pushed
-#   release.yml  tag v0.25.0    ghcr.io/nenuadrian/smollergraph:0.25.0
+#   release.yml  tag v0.24.0    ghcr.io/nenuadrian/smollergraph:0.24.0
 on:
   workflow_call:
     inputs:

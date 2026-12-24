@@ -63,7 +63,7 @@ lets it write to the folder.
 | Tag | What it is |
 |---|---|
 | `latest` | The newest commit of `main` that passed the tests |
-| `0.25.0` and later versions | The image of that release |
+| `0.24.0` and later versions | The image of that release |
 
 `.github/workflows/image.yml` builds the Dockerfile's `image` stage on a runner for each processor, runs the tests,
 then starts the container and asks it a query before it publishes the image. GitHub's attestation covers the image as
