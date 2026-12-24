@@ -111,8 +111,6 @@ jobs:
         id: join
         run: |
           docker buildx imagetools create --tag "$IMAGE:$TAG" \
-            --annotation "index:org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --annotation "index:org.opencontainers.image.description=A small graph database in C++, serving 21,834 mammals and birds from Wikidata on port 8474" \
             "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
           docker buildx imagetools inspect "$IMAGE:$TAG"
           digest=$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{json .Manifest}}' | jq -r .digest)
