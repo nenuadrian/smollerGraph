@@ -9,6 +9,7 @@ in this repository, so you can check out the code at any point in a video.
   <a href="https://nenuadrian.github.io/smollerGraph/explorer/">Try it in your browser</a> ·
   <a href="https://nenuadrian.github.io/smollerGraph/building/">Build locally</a> ·
   <a href="docs/decisions/README.md">Read the decisions</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a> ·
   <a href="https://www.youtube.com/playlist?list=PLXdS55uOLqMw">Watch the series</a> ·
   <a href="https://smollergraph.nenuadrian.com">Website</a> ·
   <a href="https://nenuadrian.github.io/smollerGraph/">Documentation</a>
@@ -35,6 +36,7 @@ browser.
 - [Architecture](#architecture)
 - [Documentation](#documentation)
 - [Decisions](#decisions)
+- [Contributing](#contributing)
 - [Licence](#licence)
 
 ## Get started
@@ -102,6 +104,11 @@ comments in the headers.
 Why smollerGraph is built the way it is, a short record for each choice that would be costly to
 undo, with what else was weighed and what it costs, is in
 [docs/decisions](docs/decisions/README.md), with how to propose one. The docs publish them too.
+
+## Contributing
+
+Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists where to find a small task, how to
+build and test the code, and which files a query goes through.
 
 ## Licence
 
