@@ -255,6 +255,24 @@ TEST_F(RunTest, ReturnsDistinctRows) {
             (std::vector<std::string>{"omnivore", "herbivore", "carnivore"}));
 }
 
+TEST_F(RunTest, LimitsReturnedRows) {
+  EXPECT_EQ(Explained("MATCH (a) RETURN DISTINCT a.name LIMIT 2"),
+            "AllNodesScan (a)\nReturn DISTINCT a.name\nLimit 2\n");
+  EXPECT_EQ(Answers(graph_, "MATCH (a:Animal) RETURN a.name limit 2"),
+            (std::vector<std::string>{"Red fox", "Rabbit"}));
+  // The first two EATS rows have the same diet. Duplicates don't use up LIMIT.
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH (a)-[:EATS]->(b) "
+                    "RETURN DISTINCT a.diet LIMIT 2"),
+            (std::vector<std::string>{"omnivore", "herbivore"}));
+  EXPECT_EQ(Answers(graph_, "MATCH (p:Plant) RETURN p.name LIMIT 99"),
+            (std::vector<std::string>{"Clover", "Wheat"}));
+  auto empty = Execute(graph_, "MATCH (a) RETURN a.name LIMIT 0");
+  ASSERT_TRUE(empty.ok()) << empty.status();
+  EXPECT_TRUE(empty->rows.empty());
+  EXPECT_EQ(empty->columns, std::vector<std::string>{"a.name"});
+}
+
 TEST_F(RunTest, MatchesLabels) {
   EXPECT_EQ(
       Answers(graph_,

@@ -1,6 +1,8 @@
 #ifndef SMOLLERGRAPH_PARSER_H_
 #define SMOLLERGRAPH_PARSER_H_
 
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -82,6 +84,8 @@ struct Query {
   bool distinct = false;
   // What it returns, in order.
   std::vector<ReturnItem> returns;
+  // At most this many result rows, after DISTINCT, if LIMIT was given.
+  std::optional<uint64_t> limit;
 };
 
 // Reads a query. Returns an error that says what's wrong and where, when it

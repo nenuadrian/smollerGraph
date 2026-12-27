@@ -158,6 +158,7 @@ bool Compare(const std::optional<Value>& property, const std::string& op,
 // plan, or an error for an item it can't return.
 absl::StatusOr<Plan> AddReturns(const Query& query, Plan plan) {
   plan.distinct = query.distinct;
+  plan.limit = query.limit;
   for (const ReturnItem& item : query.returns) {
     if (!query.path.empty() && item.variable == query.path) {
       // A path has no properties, so it's returned whole, or as a function
@@ -358,6 +359,7 @@ Result Run(const Plan& plan, const Graph& graph) {
   }
   std::set<std::vector<std::optional<Value>>> seen;
   for (const Row& row : rows) {
+    if (plan.limit && result.rows.size() >= *plan.limit) break;
     std::vector<Cell> cells;
     std::vector<std::optional<Value>> values;
     for (const Column& column : plan.returns) {
@@ -446,6 +448,7 @@ std::string Explain(const Plan& plan) {
   for (const Column& column : plan.returns) headings.push_back(column.heading);
   absl::StrAppend(&text, plan.distinct ? "Return DISTINCT " : "Return ",
                   absl::StrJoin(headings, ", "), "\n");
+  if (plan.limit) absl::StrAppend(&text, "Limit ", *plan.limit, "\n");
   return text;
 }
 
