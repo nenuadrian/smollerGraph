@@ -229,7 +229,7 @@ sg_test(load "^10 nodes, 15 relationships, in [0-9.]+ s" SETUP sg_graph
         NEEDS sg_clean RUN load ${sg_graph} ${data}/animals.txt)
 sg_test(load_missing_file "^sg: can't open .*nowhere.txt" FAILS
         RUN load ${sg_graph} ${test_data}/nowhere.txt)
-sg_test(load_broken_fact "^sg: can't read the fact \\(Red fox\\)" FAILS
+sg_test(load_broken_fact "^sg: line 1: expected '\\)': \\(Red fox\\)" FAILS
         RUN load ${sg_graph} ${test_data}/broken.txt)
 sg_test(load_into_a_file "^sg: can't open the graph in .*nodes: can't make" FAILS
         RUN load ${sg_graph}/nodes ${data}/animals.txt)

@@ -72,7 +72,7 @@ int Load(smollergraph::Graph& graph, const char* path) {
   Clock::time_point start = Clock::now();
   if (absl::Status status = smollergraph::LoadFacts(file, graph);
       !status.ok()) {
-    std::cerr << "sg: can't read the fact " << status.message() << '\n';
+    std::cerr << "sg: " << status.message() << '\n';
     return 1;
   }
   // The changed pages are written before the clock stops, so the time
