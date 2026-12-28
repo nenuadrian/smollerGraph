@@ -119,6 +119,12 @@ undo, with what else was weighed and what it costs, is in
 Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists where to find a small task, how to
 build and test the code, and which files a query goes through.
 
+### Contributors
+
+- [nenuadrian](https://github.com/nenuadrian) builds smollerGraph and the series.
+
+Your name goes here once your pull request is merged.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
