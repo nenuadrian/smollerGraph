@@ -41,6 +41,7 @@ const history = [];
 // few frames have been painted.
 let frameTimer = null;
 async function run(q) {
+  d3.select('#rows').text('');
   const explain = q.trim().toUpperCase().startsWith('EXPLAIN');
   const [answer, planned] = await Promise.all(
       [api.query(q), explain ? null : api.query(`EXPLAIN ${q}`)]);
@@ -71,6 +72,7 @@ async function run(q) {
       `${answer.ms.toFixed(2)} ms and ${count(answer.pages, 'page')} ` +
       api.where;
   status.text(summary);
+  d3.select('#rows').text(count(answer.count, 'row') + ' found.');
   frameTimer?.stop();
   frameTimer = d3.timeout(() => {
     status.text(`${summary} · ${view.frameMs.toFixed(1)} ms a frame`);
@@ -95,8 +97,13 @@ function remember(q) {
   history.unshift(q);
   d3.select('#history')
       .selectAll('li')
-      .data(history)
-      .join('li')
+      .data(history, (q) => q)
+      .join((enter) => {
+        const item = enter.append('li');
+        item.append('button');
+        return item;
+      })
+      .select('button')
       .text((d) => d)
       .on('click', (event, d) => {
         text.property('value', d);
@@ -137,20 +144,71 @@ function showTable(answer) {
 const search = d3.select('#search');
 const searchInput = search.select('input');
 const suggestions = search.select('ul');
+let request = 0;
+let active = -1;
+
+function mark(index) {
+  active = index;
+  searchInput.attr('aria-activedescendant', index < 0 ? null : 'name-' + index);
+  suggestions.selectAll('li').attr('aria-selected', (_, i) => i === index);
+  if (index >= 0) {
+    suggestions.selectAll('li').nodes()[index].scrollIntoView({block: 'nearest'});
+  }
+}
+
+function closeNames() {
+  ++request;  // Ignore any answer still on its way.
+  suggestions.selectAll('li').remove();
+  searchInput.attr('aria-expanded', false);
+  mark(-1);
+}
+
+function choose(name) {
+  closeNames();
+  searchInput.property('value', '');
+  const q = `MATCH (n {name: ${literal(name)}}) RETURN n.name`;
+  text.property('value', q);
+  run(q).then(() => inspect(view.nodes[0]));
+}
+
+search.on('submit', (event) => {
+  event.preventDefault();
+  if (active >= 0) choose(suggestions.selectAll('li').data()[active]);
+});
+
+searchInput.on('blur', closeNames).on('keydown', (event) => {
+  if (event.isComposing) return;
+  if (event.key === 'Escape') {
+    closeNames();
+    return;
+  }
+  const size = suggestions.selectAll('li').size();
+  if (!size || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+  event.preventDefault();
+  if (event.key === 'ArrowDown') {
+    mark((active + 1) % size);
+  } else {
+    mark(active <= 0 ? size - 1 : active - 1);
+  }
+});
+
 searchInput.on('input', async () => {
+  closeNames();
   const prefix = searchInput.property('value');
-  const answer = prefix ? await api.names(prefix) : {names: []};
+  if (!prefix) return;
+  const current = request;
+  const answer = await api.names(prefix);
+  if (current !== request) return;
   suggestions.selectAll('li')
       .data(answer.names)
       .join('li')
+      .attr('role', 'option')
+      .attr('id', (_, i) => 'name-' + i)
+      .attr('aria-selected', false)
       .text((d) => d)
-      .on('click', (event, d) => {
-        suggestions.selectAll('li').remove();
-        searchInput.property('value', '');
-        const q = `MATCH (n {name: ${literal(d)}}) RETURN n.name`;
-        text.property('value', q);
-        run(q).then(() => inspect(view.nodes[0]));
-      });
+      .on('mousedown', (event) => event.preventDefault())  // Keep input focus.
+      .on('click', (event, name) => choose(name));
+  searchInput.attr('aria-expanded', answer.names.length > 0);
 });
 
 // Double-clicking a node, or its inspector's button, draws the nodes at the

@@ -14,8 +14,10 @@
     <h1>(smollerGraph)</h1>
     <form id="search">
       <input name="name" placeholder="Find a node by its name"
+             aria-label="Find a node by its name" role="combobox"
+             aria-autocomplete="list" aria-controls="names" aria-expanded="false"
              autocomplete="off" spellcheck="false">
-      <ul></ul>
+      <ul id="names" role="listbox" aria-label="Matching nodes"></ul>
     </form>
     <nav id="graphs">
       <a href="?" data-graph="wikidata">Mammals and birds</a>
@@ -24,7 +26,7 @@
   </header>
   <aside id="queries">
     <form id="query">
-      <textarea name="q" spellcheck="false">MATCH (s:Species)-[:PARENT_TAXON]->(g:Genus)-[:PARENT_TAXON]->(f {name: 'Canidae'}) RETURN s.name, g.name, f.name</textarea>
+      <textarea name="q" aria-label="Cypher query" spellcheck="false">MATCH (s:Species)-[:PARENT_TAXON]->(g:Genus)-[:PARENT_TAXON]->(f {name: 'Canidae'}) RETURN s.name, g.name, f.name</textarea>
       <button>Run</button>
     </form>
     <h2>History</h2>
@@ -43,6 +45,7 @@
     <section id="table" class="tab"><table></table></section>
     <section id="plan" class="tab"><pre></pre></section>
     <p id="status"></p>
+    <span id="rows" role="status" aria-live="polite"></span>
   </main>
   <aside id="inspector">
     <h2></h2>
