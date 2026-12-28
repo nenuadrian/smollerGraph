@@ -19,6 +19,7 @@ You need CMake 3.28 or newer, Ninja and a C++20 compiler.
 cmake -S . -B build -G Ninja
 cmake --build build
 ./build/sg load animals.sg examples/data/animals.txt
+./build/sg query animals.sg "MATCH (a:Animal) WHERE a.name STARTS WITH 'R' RETURN a.name"
 ./build/sg walk animals.sg "Red fox" EATS 2
 ./build/sg path animals.sg "Tawny owl" Rabbit EATS
 ./build/sg query animals.sg "MATCH (a {name: 'Red fox'})-[:EATS*2]->(c) RETURN c.name"
@@ -69,6 +70,10 @@ finds a shortest path between two nodes, which `RETURN p` returns, and `length(p
 writes it, finds a cheapest path, and `cost(p)` returns what its weights add up to. The plan starts from the node that's cheapest to
 find, by its name in the index, then by its label, and expands from it both ways along the pattern,
 or for a shortest path, finds both its ends, and `EXPLAIN` in front shows it.
+
+`STARTS WITH` matches a case-sensitive prefix on a string property. In the animals example,
+the prefix `'R'` matches Red fox and Rabbit. An empty prefix matches every string; a number or
+a missing property does not match.
 
 ## With Docker
 
