@@ -275,6 +275,22 @@ TEST_F(RunTest, FiltersAndReturnsProperties) {
             std::vector<std::string>{"Clover, null"});
 }
 
+TEST_F(RunTest, FiltersStringPrefixes) {
+  auto matching = [this](const std::string& comparison) {
+    return Answers(graph_,
+                   "MATCH (a) WHERE a." + comparison + " RETURN a.name");
+  };
+  using Names = std::vector<std::string>;
+  EXPECT_EQ(matching("name STARTS WITH 'R'"), Names({"Red fox", "Rabbit"}));
+  EXPECT_EQ(matching("diet STARTS WITH 'om' AND a.weight_g < 100"),
+            Names({"Field mouse"}));
+  EXPECT_EQ(matching("name STARTS WITH 'r'"), Names());
+  EXPECT_EQ(matching("diet STARTS WITH ''"),
+            Names({"Red fox", "Rabbit", "Field mouse", "Tawny owl"}));
+  EXPECT_EQ(matching("weight_g STARTS WITH '2'"), Names());
+  EXPECT_EQ(matching("weight_g STARTS WITH 2"), Names());
+}
+
 TEST_F(RunTest, ComparesWithEachOperator) {
   // The animals weigh 6000, 2000, 25 and 500 grams, in the order they came.
   auto weighing = [this](const std::string& comparison) {

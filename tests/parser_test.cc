@@ -92,6 +92,20 @@ TEST(ParserTest, ReadsWhereAndProperties) {
   EXPECT_EQ(query->returns[1].key, "weight_g");
 }
 
+TEST(ParserTest, ReadsStartsWithAsOneComparison) {
+  absl::StatusOr<Query> query =
+      Parse("MATCH (a) WHERE a.name sTaRtS wItH 'Ra' RETURN a.name");
+  ASSERT_TRUE(query.ok()) << query.status();
+  ASSERT_EQ(query->where.size(), 1);
+  EXPECT_EQ(query->where[0].property.key, "name");
+  EXPECT_EQ(query->where[0].op, "STARTS WITH");
+  EXPECT_EQ(query->where[0].value, Value(std::string("Ra")));
+  EXPECT_EQ(Parse("MATCH (a) WHERE a.name STARTS 'Ra' RETURN a.name")
+                .status()
+                .message(),
+            "expected WITH at 30, not Ra");
+}
+
 TEST(ParserTest, ReadsKeywordsInAnyCase) {
   absl::StatusOr<Query> query =
       Parse("explain match (a)-[:IS_A]->() return a.name");

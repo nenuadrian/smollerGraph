@@ -20,7 +20,7 @@ namespace {
 
 // The most hops one relationship in a pattern can stand for.
 constexpr int kMaxHops = 10;
-// The operators a comparison in WHERE can have.
+// The symbolic operators a comparison in WHERE can have.
 constexpr std::string_view kOperators[] = {"=", "<>", "<", "<=", ">", ">="};
 
 bool EqualsIgnoringCase(std::string_view a, std::string_view b) {
@@ -188,6 +188,11 @@ class Parser {
   // comparison := lookup operator value
   bool ParseComparison(Comparison& comparison) {
     if (!ParseLookup(comparison.property)) return false;
+    if (Keyword("STARTS")) {
+      if (!ExpectKeyword("WITH")) return false;
+      comparison.op = "STARTS WITH";
+      return ParseValue(comparison.value);
+    }
     if (Peek().kind != TokenKind::kSymbol ||
         std::find(std::begin(kOperators), std::end(kOperators), Peek().text) ==
             std::end(kOperators)) {
