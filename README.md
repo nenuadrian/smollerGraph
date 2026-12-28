@@ -121,11 +121,9 @@ build and test the code, and which files a query goes through.
 
 ### Contributors
 
-- [4onv](https://github.com/4onv) made `sg load` report the line number and the reason for a fact that it can't read.
-- [GodBoii](https://github.com/GodBoii) added `LIMIT` and `STARTS WITH` to the queries.
-- [nenuadrian](https://github.com/nenuadrian) builds smollerGraph and the series.
-
-Your name goes here once your pull request is merged.
+- [4onv](https://github.com/4onv), [pull requests](https://github.com/nenuadrian/smollerGraph/pulls?q=is%3Apr+author%3A4onv)
+- [GodBoii](https://github.com/GodBoii), [pull requests](https://github.com/nenuadrian/smollerGraph/pulls?q=is%3Apr+author%3AGodBoii)
+- [nenuadrian](https://github.com/nenuadrian), [pull requests](https://github.com/nenuadrian/smollerGraph/pulls?q=is%3Apr+author%3Anenuadrian)
 
 ## Licence
 
