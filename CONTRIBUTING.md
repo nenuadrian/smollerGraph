@@ -15,6 +15,7 @@ evening, which makes it a good place to see how a graph database works from the 
 - A comment on the issue that you're taking it keeps two people from writing the same change.
 - For an idea that isn't in the list, open an issue first. A fix for a bug or a typo can go straight
   to a pull request.
+- For a question, join us on [Discord](https://discord.gg/76QJPm5XfZ).
 
 A new sample graph takes a text editor and the `sg` from
 [the latest release](https://github.com/nenuadrian/smollerGraph/releases/latest), without a compiler.
