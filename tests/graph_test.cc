@@ -161,6 +161,30 @@ TEST(FactsTest, ReadsALabelAndPropertiesInBraces) {
   EXPECT_EQ(graph.FindRelationshipProperty(0, "weight"), std::nullopt);
 }
 
+TEST(FactsTest, ReadsAByteOrderMarkAndWindowsLineEndings) {
+  std::istringstream facts(
+      "\xEF\xBB\xBF(Red fox:Animal)\r\n"
+      "\r\n"
+      "(Red fox)-[:EATS]->(Rabbit)  \r\n"
+      "(Clover) \t");
+  Graph graph;
+  ASSERT_EQ(LoadFacts(facts, graph), absl::OkStatus());
+  EXPECT_EQ(graph.node_count(), 3);
+  std::optional<NodeId> fox = graph.Find("Red fox");
+  ASSERT_TRUE(fox.has_value());
+  EXPECT_EQ(graph.label(*fox), "Animal");
+  EXPECT_EQ(Names(graph, graph.Neighbours(*fox, "EATS")),
+            std::vector<std::string>{"Rabbit"});
+}
+
+TEST(FactsTest, ReportsTheBadLineAfterAWindowsBlankLine) {
+  std::istringstream facts("\xEF\xBB\xBF# Animals\r\n\r\nRabbit \r\n");
+  Graph graph;
+  absl::Status status = LoadFacts(facts, graph);
+  EXPECT_TRUE(absl::IsInvalidArgument(status));
+  EXPECT_EQ(status.message(), "line 3: expected '(': Rabbit ");
+}
+
 TEST(FactsTest, StopsAtALineThatIsNotAFact) {
   // Not a pattern, a value that isn't a string or a number, and a name set
   // as a property.
