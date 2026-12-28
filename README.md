@@ -17,6 +17,7 @@ in this repository, so you can check out the code at any point in a video.
 
 <div align="center">
   <a href="https://www.youtube.com/playlist?list=PLXdS55uOLqMw"><img src="https://img.shields.io/badge/YouTube-watch%20the%20series-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://discord.gg/76QJPm5XfZ"><img src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?logo=discord&amp;logoColor=white" alt="Join the chat on Discord"></a>
   <a href="https://github.com/nenuadrian/smollergraph/actions/workflows/ci.yml"><img src="https://github.com/nenuadrian/smollergraph/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://nenuadrian.github.io/smollerGraph/coverage/"><img src="https://nenuadrian.github.io/smollerGraph/coverage/badge.svg" alt="Coverage"></a>
 </div>

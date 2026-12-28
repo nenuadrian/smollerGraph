@@ -70,6 +70,8 @@ extra:
       link: https://smollergraph.nenuadrian.com
     - icon: fontawesome/brands/youtube
       link: https://www.youtube.com/playlist?list=PLXdS55uOLqMw
+    - icon: fontawesome/brands/discord
+      link: https://discord.gg/76QJPm5XfZ
     - icon: fontawesome/brands/github
       link: https://github.com/nenuadrian/smollerGraph
 

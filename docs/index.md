@@ -37,3 +37,5 @@ The [decisions](decisions/README.md) say why smollerGraph is built the way it is
 [API reference](api/index.md) has the library's classes and functions, from the comments in its headers. The
 [explorer](https://nenuadrian.github.io/smollerGraph/explorer/) runs in your browser, and the
 [coverage report](https://nenuadrian.github.io/smollerGraph/coverage/) has what the tests run, episode by episode.
+
+Questions and ideas are welcome on [Discord](https://discord.gg/76QJPm5XfZ).
