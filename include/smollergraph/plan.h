@@ -1,6 +1,7 @@
 #ifndef SMOLLERGRAPH_PLAN_H_
 #define SMOLLERGRAPH_PLAN_H_
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -76,6 +77,7 @@ struct Plan {
   // What it returns, a column at a time, in order.
   std::vector<Column> returns;
   bool distinct = false;
+  std::optional<uint64_t> limit;
 };
 
 // Plans a query, starting from the node of its pattern that's cheapest to

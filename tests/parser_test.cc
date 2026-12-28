@@ -114,6 +114,18 @@ TEST(ParserTest, ReadsKeywordsInAnyCase) {
   EXPECT_EQ(query->nodes[1].variable, "");
 }
 
+TEST(ParserTest, ReportsWhereALimitIsMissingOrInvalid) {
+  EXPECT_EQ(Parse("MATCH (a) RETURN a.name LIMIT").status().message(),
+            "expected a non-negative row count at 29, not the end");
+  EXPECT_EQ(Parse("MATCH (a) RETURN a.name LIMIT -1").status().message(),
+            "expected a non-negative row count at 30, not -");
+  EXPECT_EQ(
+      Parse("MATCH (a) RETURN a.name LIMIT 18446744073709551616")
+          .status()
+          .message(),
+      "expected a non-negative row count at 30, not 18446744073709551616");
+}
+
 TEST(ParserTest, SaysWhatItExpected) {
   EXPECT_EQ(Parse("MATCH (a RETURN a.name").status().message(),
             "expected ) at 9, not RETURN");

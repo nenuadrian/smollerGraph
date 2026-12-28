@@ -64,7 +64,9 @@ label and properties to match, joined by relationships of a type, or of any of a
 between them, `-[:EATS|LIVES_IN]->`, that go right, `-[:EATS]->`,
 left, `<-[:EATS]-`, or either way, `-[:EATS]-`, for one hop or `*N`, then an optional `WHERE` of
 comparisons joined by `AND`, such as `b.weight_g < 1000`, and `RETURN [DISTINCT]` properties of its
-variables. `MATCH p = shortestPath((a {name: 'Red fox'})-[:PARENT_TAXON*]-(b {name: 'Lion'}))`
+variables. An optional `LIMIT n` after the returned columns caps the number of rows after duplicates
+are removed with `DISTINCT`; `LIMIT 0` returns the column headings but no rows.
+`MATCH p = shortestPath((a {name: 'Red fox'})-[:PARENT_TAXON*]-(b {name: 'Lion'}))`
 finds a shortest path between two nodes, which `RETURN p` returns, and `length(p)` its length.
 `MATCH p = (a {name: 'Person 1'})-[:KNOWS* WSHORTEST(weight)]-(b {name: 'Person 2'})`, as Kùzu
 writes it, finds a cheapest path, and `cost(p)` returns what its weights add up to. The plan starts from the node that's cheapest to

@@ -47,7 +47,7 @@ class Parser {
 
   // query := [EXPLAIN] MATCH [variable =] (pattern | shortestPath(pattern))
   //          [WHERE comparison (AND comparison)*]
-  //          RETURN [DISTINCT] item (, item)*
+  //          RETURN [DISTINCT] item (, item)* [LIMIT number]
   // pattern := node (relationship node)*
   bool ParseQuery(Query& query) {
     query.explain = Keyword("EXPLAIN");
@@ -83,6 +83,18 @@ class Parser {
       if (!ParseReturnItem(item)) return false;
       query.returns.push_back(std::move(item));
     } while (Symbol(","));
+    if (Keyword("LIMIT")) {
+      const std::string& text = Peek().text;
+      uint64_t limit = 0;
+      auto [end, failed] =
+          std::from_chars(text.data(), text.data() + text.size(), limit);
+      if (Peek().kind != TokenKind::kNumber || failed != std::errc() ||
+          end != text.data() + text.size()) {
+        return Fail("a non-negative row count");
+      }
+      query.limit = limit;
+      Next();
+    }
     if (Peek().kind != TokenKind::kEnd) return Fail("the end of the query");
     return true;
   }
