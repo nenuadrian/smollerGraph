@@ -16,18 +16,33 @@ FetchContent_MakeAvailable(smollergraph)
 target_link_libraries(your_target PRIVATE smollergraph::smollergraph)
 ```
 
-The headers are in `include/smollergraph`, and `Execute` runs a query in one call:
+The headers are in `include/smollergraph`, and `Execute` runs a query in one call. This program prints Rabbit.
 
 ```cpp
+#include <iostream>
+#include <sstream>
+
 #include "smollergraph/facts.h"
 #include "smollergraph/graph.h"
 #include "smollergraph/plan.h"
 
-smollergraph::Graph graph;  // in temporary files, which go with it
-std::istringstream facts("(Red fox)-[:EATS]->(Rabbit)\n");
-absl::Status loaded = smollergraph::LoadFacts(facts, graph);
-absl::StatusOr<smollergraph::Result> result = smollergraph::Execute(
-    graph, "MATCH (a {name: 'Red fox'})-[:EATS]->(b) RETURN b.name");
+int main() {
+  smollergraph::Graph graph;  // in temporary files, which go with it
+  std::istringstream facts("(Red fox)-[:EATS]->(Rabbit)\n");
+  if (absl::Status loaded = smollergraph::LoadFacts(facts, graph); !loaded.ok()) {
+    std::cerr << loaded << '\n';
+    return 1;
+  }
+  absl::StatusOr<smollergraph::Result> result = smollergraph::Execute(
+      graph, "MATCH (a {name: 'Red fox'})-[:EATS]->(b) RETURN b.name");
+  if (!result.ok()) {
+    std::cerr << result.status() << '\n';
+    return 1;
+  }
+  for (const auto& row : result->rows) {
+    std::cout << smollergraph::ValueText(*row[0].value) << '\n';  // Rabbit
+  }
+}
 ```
 
 smollerGraph declares Abseil as `abseil`, so a project that declares it first shares its copy.

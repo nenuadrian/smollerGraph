@@ -1,5 +1,30 @@
 # The sample graphs
 
+## The facts file
+
+`sg load` reads a text file with one fact a line, which is a node, or two nodes with a relationship between them. The
+file [`examples/data/animals.txt`](https://github.com/nenuadrian/smollerGraph/blob/main/examples/data/animals.txt) is a
+short one, and the archive of a release has it as `data/animals.txt`.
+
+```text
+# People and what they wrote
+(Ada:Person {born: 1815, field: 'maths'})
+(Ada)-[:WROTE {year: 1843}]->(Note G:Text)
+```
+
+| Part | Format | Limit |
+|---|---|---|
+| Name of a node | Text without brackets or braces, which stands for the same node in each fact | 47 bytes |
+| Label | After a colon, and optional | 31 bytes |
+| Relationship type | After `[:` | 31 bytes |
+| Properties | In braces, after a space, and optional | 15 bytes for a key |
+| Value of a property | A whole number from 0 up, or text in single or double quotes | 42 bytes for text |
+| Comment | A line that starts with `#` | |
+
+`sg load` stops at the first line that it can't read and prints it, while the facts before that line stay in the graph.
+Loading them again adds their relationships a second time. Remove the folder of the graph, or name a new one, after a
+failed load or a change to the file.
+
 ## Mammals and birds from Wikidata
 
 `examples/data/wikidata.txt` holds 21,834 taxa from [Wikidata](https://www.wikidata.org), which is
