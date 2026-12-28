@@ -41,6 +41,14 @@ browser.
 
 ## Get started
 
+A coding agent can take you through it, whether you want to try it, use it in a project or contribute, once you
+give it this prompt.
+
+```text
+Set up smollerGraph with me from https://github.com/nenuadrian/smollerGraph
+and read skills/smollergraph/SKILL.md first.
+```
+
 A release has `sg` for Linux, macOS and Windows, with the UI's page and the sample graphs, on
 [the releases page](https://github.com/nenuadrian/smollerGraph/releases/latest):
 

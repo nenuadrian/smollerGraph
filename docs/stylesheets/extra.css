@@ -93,3 +93,20 @@
   margin-top: 0.4em;
   margin-left: 0.8rem;
 }
+
+/* A link in the text sits on a patch of the site's color, which fills in under the pointer. Links with code or a
+   picture in them, headings and buttons stay as they are. */
+.md-typeset :is(p, li, td, th, dd, figcaption) a:not([class], :has(code, img, svg)) {
+  padding: 0.06em 0.3em 0.04em;
+  border-radius: 0.1em 0.3em 0.15em 0.35em / 0.35em 0.12em 0.3em 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: rgb(58 95 79 / 0.5);
+  color: #d3f58a;
+  text-decoration: none;
+  transition: background-color 125ms, color 125ms;
+}
+.md-typeset :is(p, li, td, th, dd, figcaption) a:not([class], :has(code, img, svg)):is(:hover, :focus-visible) {
+  background: #3a5f4f;
+  color: #eaffc4;
+}

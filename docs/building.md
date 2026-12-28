@@ -1,5 +1,16 @@
 # Building and running
 
+## With a coding agent
+
+An agent such as Claude Code or Codex can take you through this page. Give it the prompt below, and it asks if you want
+to try smollerGraph, use it in a project or contribute, then follows
+[`skills/smollergraph/SKILL.md`](https://github.com/nenuadrian/smollerGraph/blob/main/skills/smollergraph/SKILL.md).
+
+```text
+Set up smollerGraph with me from https://github.com/nenuadrian/smollerGraph
+and read skills/smollergraph/SKILL.md first.
+```
+
 ## Building and running
 
 You need CMake 3.28 or newer, Ninja and a C++20 compiler.
@@ -10,8 +21,10 @@ cmake --build build
 ./build/sg load animals.sg examples/data/animals.txt
 ./build/sg walk animals.sg "Red fox" EATS 2
 ./build/sg path animals.sg "Tawny owl" Rabbit EATS
-./build/sg path friends.sg "Person 1" "Person 2" KNOWS weight
 ./build/sg query animals.sg "MATCH (a {name: 'Red fox'})-[:EATS*2]->(c) RETURN c.name"
+./build/make_friends 1000 10 friends
+./build/sg load friends.sg friends/friends.txt
+./build/sg path friends.sg "Person 1" "Person 2" KNOWS weight
 ```
 
 `sg path` finds a shortest path between two nodes, along relationships of one type followed either
