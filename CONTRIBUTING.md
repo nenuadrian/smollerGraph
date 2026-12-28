@@ -17,6 +17,16 @@ evening, which makes it a good place to see how a graph database works from the 
   to a pull request.
 - For a question, join us on [Discord](https://discord.gg/76QJPm5XfZ).
 
+More labels say what a task takes.
+
+| Label | What to expect |
+|---|---|
+| [no compiler needed](https://github.com/nenuadrian/smollerGraph/issues?q=is%3Aissue+is%3Aopen+label%3A%22no+compiler+needed%22) | Text, a script or the page, with the `sg` of a release |
+| [intermediate](https://github.com/nenuadrian/smollerGraph/issues?q=is%3Aissue+is%3Aopen+label%3A%22intermediate%22) | Several files in one or two parts of the database |
+| [advanced](https://github.com/nenuadrian/smollerGraph/issues?q=is%3Aissue+is%3Aopen+label%3A%22advanced%22) | A design to agree on first, or a task that goes deep into one part |
+| [full stack](https://github.com/nenuadrian/smollerGraph/issues?q=is%3Aissue+is%3Aopen+label%3A%22full+stack%22) | A feature that goes from the parser and the plan to the JSON and the page |
+| [accessibility](https://github.com/nenuadrian/smollerGraph/issues?q=is%3Aissue+is%3Aopen+label%3A%22accessibility%22) | Makes the page easier to use for people with a disability |
+
 A new sample graph takes a text editor and the `sg` from
 [the latest release](https://github.com/nenuadrian/smollerGraph/releases/latest), without a compiler.
 
