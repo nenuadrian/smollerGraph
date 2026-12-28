@@ -170,8 +170,43 @@ TEST(FactsTest, StopsAtALineThatIsNotAFact) {
     Graph graph;
     absl::Status status = LoadFacts(facts, graph);
     EXPECT_TRUE(absl::IsInvalidArgument(status));
-    EXPECT_EQ(status.message(), line);
+    EXPECT_TRUE(status.message().starts_with("line 1: "));
+    EXPECT_TRUE(status.message().ends_with(line));
   }
+}
+
+TEST(FactsTest, CountsCommentsAndBlankLinesAndStopsBeforeTheBadFact) {
+  std::istringstream facts(
+      "# Animals\n(Rabbit)\n\n(Red fox)-[:EATS]->(Field mouse:)\n(Clover)\n");
+  Graph graph;
+  absl::Status status = LoadFacts(facts, graph);
+  EXPECT_TRUE(absl::IsInvalidArgument(status));
+  EXPECT_EQ(status.message(),
+            "line 4: empty label: (Red fox)-[:EATS]->(Field mouse:)");
+  EXPECT_TRUE(graph.Find("Rabbit").has_value());
+  EXPECT_EQ(graph.node_count(), 1);
+  EXPECT_EQ(graph.relationship_count(), 0);
+}
+
+TEST(FactsTest, NamesTheLimitThatWasExceeded) {
+  auto check = [](const std::string& prefix, size_t limit,
+                  const std::string& suffix, const std::string& field) {
+    Graph graph;
+    std::istringstream valid(prefix + std::string(limit, 'a') + suffix);
+    EXPECT_EQ(LoadFacts(valid, graph), absl::OkStatus());
+    std::string line = prefix + std::string(limit + 1, 'a') + suffix;
+    std::istringstream invalid(line);
+    absl::Status status = LoadFacts(invalid, graph);
+    EXPECT_TRUE(absl::IsInvalidArgument(status));
+    EXPECT_EQ(status.message(), "line 1: " + field + " exceeds " +
+                                    std::to_string(limit) + " bytes: " + line);
+  };
+  check("(", Graph::kMaxName, ")", "node name");
+  check("(Fox:", Graph::kMaxLabel, ")", "label");
+  check("(Fox)-[:", Graph::kMaxType, "]->(Rabbit)", "relationship type");
+  check("(Fox {", Graph::kMaxKey, ": 1})", "property key");
+  check("(Fox)-[:EATS {source: '", Graph::kMaxString, "'}]->(Rabbit)",
+        "string value");
 }
 
 }  // namespace

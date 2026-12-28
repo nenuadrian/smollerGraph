@@ -28,6 +28,10 @@ cmake --build build
 ./build/sg path friends.sg "Person 1" "Person 2" KNOWS weight
 ```
 
+`sg load` stops at the first fact it can't read. It prints the line number, the reason and the
+fact, for example `sg: line 4: expected ')': (Rabbit`. Comments and blank lines count towards the
+line number. Facts above that line have already been added to the graph.
+
 `sg path` finds a shortest path between two nodes, along relationships of one type followed either
 way, with a breadth-first search from both ends, which meet in the middle, and says how many nodes
 it reached and how many pages it read. Given a property's key, such as `weight`, it finds a cheapest

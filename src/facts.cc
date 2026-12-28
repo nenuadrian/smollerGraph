@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "absl/status/statusor.h"
+#include "absl/strings/str_cat.h"
 #include "smollergraph/parser.h"
 
 namespace smollergraph {
@@ -19,38 +20,51 @@ struct Part {
   std::vector<Property> properties;
 };
 
-// Reads a part of a fact, and returns false when it can't. Its braces are
-// written as in Cypher, so our parser reads them. The text has to be at most
-// `max` bytes, without brackets, a label has to fit in a node's record, and
-// the keys and strings in property records.
-bool ReadPart(std::string_view text, size_t max, Part& part) {
+absl::Status TooLong(std::string_view field, size_t limit) {
+  return absl::InvalidArgumentError(
+      absl::StrCat(field, " exceeds ", limit, " bytes"));
+}
+
+// The properties are written as in Cypher, so our parser reads them.
+absl::Status ReadPart(std::string_view text, std::string_view field, size_t max,
+                      Part& part) {
   part = {text, {}, {}};
   if (size_t open = text.find(" {"); open != std::string_view::npos) {
     absl::StatusOr<std::vector<Property>> properties =
         ParseProperties(text.substr(open + 1));
-    if (!properties.ok()) return false;
+    if (!properties.ok()) return properties.status();
     part = {text.substr(0, open), {}, *std::move(properties)};
   }
   if (size_t colon = part.text.find(':'); colon != std::string_view::npos) {
     part.label = part.text.substr(colon + 1);
     part.text = part.text.substr(0, colon);
-    if (part.label.empty() || part.label.size() > Graph::kMaxLabel) {
-      return false;
+    if (part.label.empty()) return absl::InvalidArgumentError("empty label");
+    if (part.label.size() > Graph::kMaxLabel) {
+      return TooLong("label", Graph::kMaxLabel);
     }
   }
-  if (part.text.empty() || part.text.size() > max ||
-      part.text.find_first_of("()[]{}") != std::string_view::npos) {
-    return false;
+  if (part.text.empty()) {
+    return absl::InvalidArgumentError(absl::StrCat("empty ", field));
+  }
+  if (part.text.size() > max) return TooLong(field, max);
+  if (part.text.find_first_of("()[]{}") != std::string_view::npos) {
+    return absl::InvalidArgumentError(
+        absl::StrCat("unexpected bracket in ", field));
   }
   for (const Property& property : part.properties) {
     const std::string* string = std::get_if<std::string>(&property.value);
     // A node's name is in its record, so it isn't a property to set.
-    if (property.key == "name" || property.key.size() > Graph::kMaxKey ||
-        (string != nullptr && string->size() > Graph::kMaxString)) {
-      return false;
+    if (property.key == "name") {
+      return absl::InvalidArgumentError("name cannot be set as a property");
+    }
+    if (property.key.size() > Graph::kMaxKey) {
+      return TooLong("property key", Graph::kMaxKey);
+    }
+    if (string != nullptr && string->size() > Graph::kMaxString) {
+      return TooLong("string value", Graph::kMaxString);
     }
   }
-  return true;
+  return absl::OkStatus();
 }
 
 NodeId AddWithProperties(Graph& graph, const Part& part) {
@@ -66,37 +80,47 @@ NodeId AddWithProperties(Graph& graph, const Part& part) {
 
 absl::Status LoadFacts(std::istream& in, Graph& graph) {
   std::string line;
+  size_t number = 0;
   while (std::getline(in, line)) {
+    ++number;
     if (line.empty() || line.starts_with('#')) continue;
-    if (!line.starts_with('(') || !line.ends_with(')')) {
-      return absl::InvalidArgumentError(line);
-    }
+    auto error = [&](std::string_view reason) {
+      return absl::InvalidArgumentError(
+          absl::StrCat("line ", number, ": ", reason, ": ", line));
+    };
+    if (!line.starts_with('(')) return error("expected '('");
+    if (!line.ends_with(')')) return error("expected ')'");
     // What's inside the first and the last bracket.
     std::string_view text = std::string_view(line).substr(1, line.size() - 2);
     size_t open = text.find(")-[:");
     size_t close = text.find("]->(");
     // A fact is a node on its own, or a node, a relationship and a node.
-    std::vector<Part> parts;
-    bool read = false;
-    if (open == std::string_view::npos && close == std::string_view::npos) {
-      parts.resize(1);
-      read = ReadPart(text, Graph::kMaxName, parts[0]);
-    } else if (open != std::string_view::npos &&
-               close != std::string_view::npos && open < close) {
-      parts.resize(3);
-      read = ReadPart(text.substr(0, open), Graph::kMaxName, parts[0]) &&
-             ReadPart(text.substr(open + 4, close - open - 4), Graph::kMaxType,
-                      parts[1]) &&
-             ReadPart(text.substr(close + 4), Graph::kMaxName, parts[2]);
+    bool single =
+        open == std::string_view::npos && close == std::string_view::npos;
+    if (!single && (close == std::string_view::npos || open >= close)) {
+      return error("expected (node)-[:type]->(node)");
     }
-    if (!read) return absl::InvalidArgumentError(line);
+    Part first;
+    absl::Status status =
+        ReadPart(text.substr(0, open), "node name", Graph::kMaxName, first);
+    if (!status.ok()) return error(status.message());
+    if (single) {
+      AddWithProperties(graph, first);
+      continue;
+    }
+    Part type;
+    status = ReadPart(text.substr(open + 4, close - open - 4),
+                      "relationship type", Graph::kMaxType, type);
+    if (!status.ok()) return error(status.message());
+    Part last;
+    status =
+        ReadPart(text.substr(close + 4), "node name", Graph::kMaxName, last);
+    if (!status.ok()) return error(status.message());
 
-    NodeId from = AddWithProperties(graph, parts[0]);
-    if (parts.size() == 1) continue;
-    NodeId to = AddWithProperties(graph, parts[2]);
-    RelationshipId relationship =
-        graph.AddRelationship(from, parts[1].text, to);
-    for (const Property& property : parts[1].properties) {
+    NodeId from = AddWithProperties(graph, first);
+    NodeId to = AddWithProperties(graph, last);
+    RelationshipId relationship = graph.AddRelationship(from, type.text, to);
+    for (const Property& property : type.properties) {
       graph.SetRelationshipProperty(relationship, property.key, property.value);
     }
   }
