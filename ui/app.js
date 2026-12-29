@@ -5,6 +5,14 @@
 import {api} from './api.js';
 import {colourOf, GraphView} from './view.js';
 
+// Greets a visitor who opens the browser console.
+console.log(
+    '%csmollerGraph%c Hello! smollerGraph is open source, and you can ' +
+        'contribute at\nhttps://github.com/smollerGraph/smollerGraph',
+    'padding: 2px 8px; border-radius: 4px; background: #24331b; ' +
+        'color: #c8f169; font-weight: bold',
+    '');
+
 const view =
     new GraphView(document.querySelector('#graph canvas'), inspect, expand);
 
