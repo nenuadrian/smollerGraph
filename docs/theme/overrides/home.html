@@ -47,7 +47,7 @@
           <div class="docs-start-panels">
             {% for way in page.meta.start %}
               <div class="docs-start-panel" role="tabpanel" id="start-{{ loop.index }}" aria-labelledby="start-tab-{{ loop.index }}"{% if loop.first %} data-open{% endif %}>
-                {% if way["copy"] %}
+                {% if "copy" in way %}
                   <div class="docs-start-line">
                     <code>{{ way["copy"] }}</code>
                     <button type="button" class="docs-start-act" data-copy aria-label="Copy" title="Copy">
