@@ -88,7 +88,11 @@ if((PROJECT_IS_TOP_LEVEL OR SMOLLERGRAPH_SG) AND NOT EMSCRIPTEN)
   target_link_libraries(sg PRIVATE smollergraph httplib::httplib)
   # On Windows, sg's manifest asks for UTF-8, which our names are written in,
   # for its arguments.
-  if(WIN32)
+  if(MINGW)
+    # MinGW's linker needs the manifest compiled as a resource.
+    enable_language(RC)
+    target_sources(sg PRIVATE src/sg.rc)
+  elseif(WIN32)
     target_sources(sg PRIVATE src/sg.manifest)
   endif()
   # On Linux, sg carries its own C++ standard library, as RHEL 9 has GCC 11's,
@@ -246,6 +250,9 @@ sg_test(query "^a.name . b.name.Rabbit . Clover.Field mouse . Wheat.2 rows"
             "MATCH (a:Animal)-[:EATS]->(b:Plant) RETURN a.name, b.name")
 sg_test(query_explain "^AllNodesScan \\(a\\).Expand"
         RUN query ${sg_graph} "EXPLAIN MATCH (a)-[:EATS]->(b) RETURN b.name")
+sg_test(query_utf8 "Réunion Kestrel"
+        RUN query ${sg_graph}
+            "EXPLAIN MATCH (a {name: 'Réunion Kestrel'}) RETURN a.name")
 sg_test(query_error "^sg: expected \\) at 9, not RETURN" FAILS
         RUN query ${sg_graph} "MATCH (a RETURN a.name")
 sg_test(query_no_graph "^sg: there's no graph in .*sg_test_missing.sg" FAILS
