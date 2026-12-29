@@ -4,8 +4,11 @@
 #endif
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#elif defined(__APPLE__)
+#else
+#include <unistd.h>
+#ifdef __APPLE__
 #include <mach-o/dyld.h>
+#endif
 #endif
 
 #include <algorithm>
@@ -51,6 +54,7 @@ int Usage() {
          "       sg export <graph folder> <folder>\n"
          "       sg bench <graph folder> <starts file> <query with $name>\n"
          "       sg serve <graph folder> <port> [address]\n"
+         "       sg shell <graph folder>\n"
          "       sg query <graph folder> <query>\n";
   return 1;
 }
@@ -318,7 +322,7 @@ int Serve(const smollergraph::Graph& graph, std::string_view text,
 
 // Runs a query in our subset of Cypher, and prints what it returns as a table,
 // or prints its plan, when it starts with EXPLAIN.
-int RunQuery(const smollergraph::Graph& graph, const char* text) {
+int RunQuery(const smollergraph::Graph& graph, std::string_view text) {
   Clock::time_point start = Clock::now();
   uint64_t reads = graph.page_reads();
   absl::StatusOr<smollergraph::Query> query = smollergraph::Parse(text);
@@ -356,6 +360,35 @@ int RunQuery(const smollergraph::Graph& graph, const char* text) {
   return 0;
 }
 
+// Keep the prompt out of pipes and redirected output.
+bool IsInteractive() {
+#ifdef _WIN32
+  DWORD mode;
+  return GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &mode) &&
+         GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &mode);
+#else
+  return isatty(STDIN_FILENO) && isatty(STDOUT_FILENO);
+#endif
+}
+
+// Keep the graph open so the next query can use pages already in memory.
+int Shell(const smollergraph::Graph& graph) {
+  const bool interactive = IsInteractive();
+  int status = 0;
+  std::string line;
+  for (;;) {
+    if (interactive) std::cout << "sg> " << std::flush;
+    if (!std::getline(std::cin, line)) break;
+    if (line.find_first_not_of(" \t\r") == std::string::npos) continue;
+    if (RunQuery(graph, line) != 0) status = 1;
+  }
+  if (std::cin.bad()) {
+    std::cerr << "sg: can't read the next query\n";
+    return 1;
+  }
+  return status;
+}
+
 #ifdef _WIN32
 // Windows' console shows what a program prints in its own code page, which
 // isn't UTF-8. While sg runs, the console is told that what it prints is
@@ -390,8 +423,9 @@ int main(int argc, char** argv) {
   bool bench = command == "bench" && argc == 5;
   bool serve = command == "serve" && (argc == 4 || argc == 5);
   bool query = command == "query" && argc == 4;
+  bool shell = command == "shell" && argc == 3;
   if (!load && !walk && !path && !embed && !similar && !to_folder && !bench &&
-      !serve && !query) {
+      !serve && !query && !shell) {
     return Usage();
   }
 
@@ -425,5 +459,6 @@ int main(int argc, char** argv) {
   if (to_folder) return ExportTo(graph, argv[3]);
   if (serve) return Serve(graph, argv[3], argc == 5 ? argv[4] : "127.0.0.1");
   if (query) return RunQuery(graph, argv[3]);
+  if (shell) return Shell(graph);
   return Bench(graph, argv[3], argv[4], opened.count());
 }

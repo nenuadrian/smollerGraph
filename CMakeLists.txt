@@ -213,13 +213,13 @@ add_test(NAME sg.clean
                  ${sg_missing})
 set_tests_properties(sg.clean PROPERTIES FIXTURES_SETUP sg_clean)
 function(sg_test name expect)
-  cmake_parse_arguments(PARSE_ARGV 2 arg "FAILS" "SETUP;NEEDS" "RUN")
+  cmake_parse_arguments(PARSE_ARGV 2 arg "FAILS" "SETUP;NEEDS;INPUT" "RUN")
   if(NOT arg_NEEDS)
     set(arg_NEEDS sg_graph)
   endif()
   add_test(NAME sg.${name}
            COMMAND ${CMAKE_COMMAND} "-DEXPECT=${expect}" -DFAILS=${arg_FAILS}
-                   -P ${PROJECT_SOURCE_DIR}/tests/sg_test.cmake
+                   "-DINPUT=${arg_INPUT}" -P ${PROJECT_SOURCE_DIR}/tests/sg_test.cmake
                    -- $<TARGET_FILE:sg> ${arg_RUN})
   set_tests_properties(sg.${name} PROPERTIES
     RESOURCE_LOCK sg_graph
@@ -248,6 +248,10 @@ sg_test(path_none "^No path, " RUN path ${sg_graph} Clover Meadow EATS)
 sg_test(query "^a.name . b.name.Rabbit . Clover.Field mouse . Wheat.2 rows"
         RUN query ${sg_graph}
             "MATCH (a:Animal)-[:EATS]->(b:Plant) RETURN a.name, b.name")
+# A bad query between the two good ones leaves the shell and its cached pages intact.
+set(shell_rows "a.name . b.name.Rabbit . Clover.Field mouse . Wheat.2 rows in [0-9.]+ ms, ")
+sg_test(shell "^${shell_rows}[1-9][0-9]* pages? read.sg: expected \\) at 9, not RETURN.${shell_rows}0 pages read.$"
+        FAILS INPUT ${test_data}/queries.txt RUN shell ${sg_graph})
 sg_test(query_explain "^AllNodesScan \\(a\\).Expand"
         RUN query ${sg_graph} "EXPLAIN MATCH (a)-[:EATS]->(b) RETURN b.name")
 sg_test(query_utf8 "Réunion Kestrel"

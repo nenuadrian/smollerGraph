@@ -1,0 +1,4 @@
+MATCH (a:Animal)-[:EATS]->(b:Plant) RETURN a.name, b.name
+
+MATCH (a RETURN a.name
+MATCH (a:Animal)-[:EATS]->(b:Plant) RETURN a.name, b.name
