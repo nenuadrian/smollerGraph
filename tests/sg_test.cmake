@@ -2,7 +2,7 @@
 # prints, its errors included, against a regular expression, in which a dot
 # matches a newline too:
 #
-#   cmake -DEXPECT=<regex> [-DFAILS=ON] -P tests/sg_test.cmake -- <sg> <arguments>
+#   cmake -DEXPECT=<regex> [-DFAILS=ON] [-DINPUT=<file>] -P tests/sg_test.cmake -- <sg> <arguments>
 #
 # sg should exit with 0, or with 1 when the test says it FAILS.
 
@@ -18,9 +18,15 @@ foreach(i RANGE ${last})
   endif()
 endforeach()
 
+set(input)
+if(INPUT)
+  set(input INPUT_FILE "${INPUT}")
+endif()
+
 # Naming one variable for both keeps what sg prints and its errors in the
 # order they came.
 execute_process(COMMAND ${command}
+                ${input}
                 ENCODING UTF-8
                 RESULT_VARIABLE code
                 OUTPUT_VARIABLE output

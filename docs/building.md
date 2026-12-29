@@ -109,6 +109,27 @@ name Field mouse contains `'mouse'` and Rabbit's diet ends with `'bivore'`. The 
 case, but the text is case-sensitive. An empty string matches every string. Numbers and missing
 properties never match.
 
+## Run several queries on one graph
+
+Start `./build/sg shell animals.sg` and enter one query per line. Try the same query twice.
+
+```text
+MATCH (a:Animal)-[:EATS]->(b:Plant) RETURN a.name, b.name
+MATCH (a:Animal)-[:EATS]->(b:Plant) RETURN a.name, b.name
+```
+
+The second query reads zero pages from disk because the first left them in memory. Blank
+lines are ignored. A mistake prints an error and you can try again. End the input with
+Ctrl+D on an empty line (Ctrl+Z then Enter on Windows).
+
+You can also pipe queries in or read them from a file. The prompt appears only at a terminal.
+The shell exits with status 1 if any query failed, even when later queries succeeded.
+
+```bash
+echo "MATCH (a:Animal) RETURN a.name" | ./build/sg shell animals.sg
+./build/sg shell animals.sg < queries.txt
+```
+
 ## With Docker
 
 The same build and tests on a clean Ubuntu, as CI runs them on each push:
