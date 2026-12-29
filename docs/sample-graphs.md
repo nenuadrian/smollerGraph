@@ -56,3 +56,34 @@ python3 tools/company.py examples/data/company.txt
 ./build/sg load company.sg examples/data/company.txt
 ./build/sg query company.sg "MATCH p = shortestPath((u:User)-[:MemberOf|AdminTo|HasSession|ForceChangePassword|GenericAll*]->(g:Group {name: 'Domain Admins'})) RETURN u.name, length(p)"
 ```
+
+## A campus clothing swap
+
+In [campus-swap.txt](https://github.com/smollerGraph/smollerGraph/blob/main/examples/data/campus-swap.txt)
+each of 13 students offers one item.
+Follow `WANTS` from a student to an item, then `OFFERED_BY` to the student who has it.
+For example, Bo wants Eva's blue cap and Eva wants Bo's red scarf. They can trade directly.
+
+```bash
+./build/sg load campus.sg examples/data/campus-swap.txt
+./build/sg query campus.sg "MATCH (s:Student)-[:WANTS]->(i:Item)-[:OFFERED_BY]->(t) RETURN s.name, i.name, t.name"
+```
+
+Maya wants Leo's sweater, but Leo doesn't want her hoodie. Can she trade anyway?
+Look for a way back to Maya in six hops, two for each student.
+
+```bash
+./build/sg query campus.sg "MATCH (a {name: 'Maya'})-[:WANTS]->(b)-[:OFFERED_BY]->(c)-[:WANTS]->(d)-[:OFFERED_BY]->(e)-[:WANTS]->(f)-[:OFFERED_BY]->(g {name: 'Maya'}) RETURN a.name, b.name, c.name, d.name, e.name, f.name, g.name"
+```
+
+The row reads `Maya | Cream sweater | Leo | Denim jacket | Noor | Green hoodie | Maya`.
+Noor wants Maya's hoodie, so the three can swap together.
+
+Now try Sam's cardigan. Who wants it?
+
+```bash
+./build/sg query campus.sg "MATCH (s:Student)-[:WANTS]->(i {name: 'Grey cardigan'}) RETURN s.name"
+```
+
+Ren and Inez both do. Sam can trade directly with Ren, or trade with Ana and Inez
+in a three-way swap. The two trades share the cardigan, so only one can go ahead.

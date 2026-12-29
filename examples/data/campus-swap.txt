@@ -1,0 +1,67 @@
+# Campus clothing swap. Original fictional listings for smollerGraph, released
+# under this repository's MIT license. Inspired by the matching problem in
+# CycleFashion (https://github.com/4onv/CycleFashion). No real user data.
+#
+# Each student offers one item. Follow WANTS, then OFFERED_BY, to find the
+# student who has it. A walk that comes back to its start can make a swap.
+
+(Maya:Student)
+(Leo:Student)
+(Noor:Student)
+(Bo:Student)
+(Eva:Student)
+(Sam:Student)
+(Ren:Student)
+(Ana:Student)
+(Inez:Student)
+(Tao:Student)
+(Nia:Student)
+(Jo:Student)
+(Dev:Student)
+
+# A two-person trade.
+(Red scarf:Item {fabric: 'wool'})
+(Blue cap:Item {fabric: 'cotton'})
+(Red scarf)-[:OFFERED_BY]->(Bo)
+(Blue cap)-[:OFFERED_BY]->(Eva)
+(Bo)-[:WANTS]->(Blue cap)
+(Eva)-[:WANTS]->(Red scarf)
+
+# No pair can trade, but all three can.
+(Green hoodie:Item {fabric: 'cotton'})
+(Cream sweater:Item {fabric: 'wool'})
+(Denim jacket:Item {fabric: 'cotton'})
+(Green hoodie)-[:OFFERED_BY]->(Maya)
+(Cream sweater)-[:OFFERED_BY]->(Leo)
+(Denim jacket)-[:OFFERED_BY]->(Noor)
+(Maya)-[:WANTS]->(Cream sweater)
+(Leo)-[:WANTS]->(Denim jacket)
+(Noor)-[:WANTS]->(Green hoodie)
+
+# Two possible swaps share a single cardigan.
+(Grey cardigan:Item {fabric: 'wool'})
+(Striped shirt:Item {fabric: 'linen'})
+(Black jeans:Item {fabric: 'cotton'})
+(Yellow vest:Item {fabric: 'linen'})
+(Grey cardigan)-[:OFFERED_BY]->(Sam)
+(Striped shirt)-[:OFFERED_BY]->(Ren)
+(Black jeans)-[:OFFERED_BY]->(Ana)
+(Yellow vest)-[:OFFERED_BY]->(Inez)
+(Sam)-[:WANTS]->(Striped shirt)
+(Sam)-[:WANTS]->(Black jeans)
+(Ren)-[:WANTS]->(Grey cardigan)
+(Ana)-[:WANTS]->(Yellow vest)
+(Inez)-[:WANTS]->(Grey cardigan)
+
+# An open chain. Dev has not picked anything yet.
+(Navy blazer:Item {fabric: 'wool'})
+(Olive coat:Item {fabric: 'cotton'})
+(White shirt:Item {fabric: 'linen'})
+(Tan trousers:Item {fabric: 'linen'})
+(Navy blazer)-[:OFFERED_BY]->(Tao)
+(Olive coat)-[:OFFERED_BY]->(Nia)
+(White shirt)-[:OFFERED_BY]->(Jo)
+(Tan trousers)-[:OFFERED_BY]->(Dev)
+(Tao)-[:WANTS]->(Olive coat)
+(Nia)-[:WANTS]->(White shirt)
+(Jo)-[:WANTS]->(Tan trousers)
