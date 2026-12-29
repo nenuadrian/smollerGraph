@@ -35,12 +35,13 @@ std::string NamesJson(const Graph& graph, std::string_view prefix);
 absl::StatusOr<std::string> NodeJson(const Graph& graph, std::string_view id);
 
 // Parses, plans and runs a query in our subset of Cypher, from a request. It
-// answers with the columns and up to kMaxRows of the rows, each value with the
-// id of its node, and the nodes the rows return, a path's nodes among them, up
-// to kMaxDrawn of them, with the relationships between them and their
-// properties, for the page to draw. It says how long the
-// query took on the server, and how many pages it read. After EXPLAIN, it
-// answers with the plan, and it says what's wrong with a query it can't run.
+// answers with the columns and up to kMaxRows rows. Each cell pairs its
+// `value` with the id of its source, `relationship` for a relationship
+// property and `id` for a node or the first node of a path. The page draws
+// up to kMaxDrawn nodes, including each node of a path and both ends of a
+// returned relationship, with the relationships between them and their
+// properties. The answer says how long the query took and how many pages it
+// read. After EXPLAIN, it gives the plan. A query it can't run gives an error.
 inline constexpr size_t kMaxRows = 1000;
 // How many of the most similar nodes the page draws.
 inline constexpr size_t kSimilar = 10;

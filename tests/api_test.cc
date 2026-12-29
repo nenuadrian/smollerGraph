@@ -108,6 +108,47 @@ TEST(QueryJsonTest, AnswersWithRowsOrAPlan) {
       QueryJson(graph, "MATCH (a RETURN a.name").status()));
 }
 
+TEST(QueryJsonTest, DrawsBothEndsWhenOnlyARelationshipIsReturned) {
+  Graph graph;
+  NodeId ann = graph.AddNode("Ann");
+  NodeId bob = graph.AddNode("Bob");
+  graph.AddRelationship(ann, "KNOWS", bob);
+  RelationshipId knows = graph.AddRelationship(ann, "KNOWS", bob);
+  graph.SetRelationshipProperty(knows, "weight", int64_t{3});
+  // The plan starts at Bob. Only one of the two relationships passes the
+  // filter, but the page draws both, in their direction from Ann to Bob.
+  absl::StatusOr<std::string> rows =
+      QueryJson(graph,
+                "MATCH (a)-[r:KNOWS]->(b {name: 'Bob'}) "
+                "WHERE r.weight < 5 RETURN r.weight");
+  ASSERT_TRUE(rows.ok()) << rows.status();
+  EXPECT_EQ(WithoutTime(*rows),
+            R"("pages": 0, "count": 1, "columns": ["r.weight"], )"
+            R"("rows": [[{"relationship": 1, "value": 3}]], )"
+            R"("nodes": [{"id": 0, "name": "Ann", "label": ""}, )"
+            R"({"id": 1, "name": "Bob", "label": ""}], )"
+            R"("relationships": [{"id": 1, "from": 0, "to": 1, )"
+            R"("type": "KNOWS", "properties": {"weight": 3}}, )"
+            R"({"id": 0, "from": 0, "to": 1, )"
+            R"("type": "KNOWS", "properties": {}}]})");
+}
+
+TEST(QueryJsonTest, TellsANodeAndARelationshipWithTheSameIdApart) {
+  Graph graph;
+  NodeId ann = graph.AddNode("Ann");
+  graph.AddRelationship(ann, "KNOWS", ann);
+  absl::StatusOr<std::string> rows =
+      QueryJson(graph, "MATCH (a)-[r:KNOWS]->(b) RETURN a.name, r.weight");
+  ASSERT_TRUE(rows.ok()) << rows.status();
+  EXPECT_EQ(WithoutTime(*rows),
+            R"("pages": 0, "count": 1, "columns": ["a.name", "r.weight"], )"
+            R"("rows": [[{"id": 0, "value": "Ann"}, )"
+            R"({"relationship": 0, "value": null}]], )"
+            R"("nodes": [{"id": 0, "name": "Ann", "label": ""}], )"
+            R"("relationships": [{"id": 0, "from": 0, "to": 0, )"
+            R"("type": "KNOWS", "properties": {}}]})");
+}
+
 TEST(QueryJsonTest, DrawsEachNodeOfAPath) {
   Graph graph;
   NodeId fox = graph.AddNode("Red fox");

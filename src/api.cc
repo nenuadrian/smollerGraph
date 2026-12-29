@@ -183,25 +183,38 @@ absl::StatusOr<std::string> QueryJson(const Graph& graph,
     json += "[";
     for (size_t j = 0; j < result.rows[i].size(); ++j) {
       const Cell& cell = result.rows[i][j];
-      absl::StrAppend(&json, j > 0 ? ", " : "", "{\"id\": ", cell.node,
-                      ", \"value\": ", ValueJson(cell.value), "}");
+      if (j > 0) json += ", ";
+      if (cell.relationship == kNoRelationship) {
+        absl::StrAppend(&json, "{\"id\": ", cell.node);
+      } else {
+        absl::StrAppend(&json, "{\"relationship\": ", cell.relationship);
+      }
+      absl::StrAppend(&json, ", \"value\": ", ValueJson(cell.value), "}");
     }
     json += "]";
   }
 
-  // The nodes the rows return, each once, in the order they come, for the page
-  // to draw, with the relationships from one of them to another. A path draws
-  // each of its nodes, so the relationships between them draw the path.
+  // Draw the nodes in order, each once, with the relationships between them.
+  // A path adds all its nodes. A relationship adds both its ends, even when
+  // the query returns only a property of the relationship.
   std::vector<NodeId> drawn;
   std::unordered_set<NodeId> seen;
+  auto draw = [&](NodeId node) {
+    if (drawn.size() < kMaxDrawn && seen.insert(node).second) {
+      drawn.push_back(node);
+    }
+  };
   for (const std::vector<Cell>& row : result.rows) {
+    if (drawn.size() == kMaxDrawn) break;
     for (const Cell& cell : row) {
-      std::vector<NodeId> nodes = cell.path.nodes;
-      if (nodes.empty()) nodes.push_back(cell.node);
-      for (NodeId node : nodes) {
-        if (drawn.size() < kMaxDrawn && seen.insert(node).second) {
-          drawn.push_back(node);
-        }
+      if (cell.relationship != kNoRelationship) {
+        RelationshipRecord relationship = graph.relationship(cell.relationship);
+        draw(relationship.from);
+        draw(relationship.to);
+      } else if (!cell.path.nodes.empty()) {
+        for (NodeId node : cell.path.nodes) draw(node);
+      } else {
+        draw(cell.node);
       }
     }
   }
