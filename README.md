@@ -122,6 +122,7 @@ build and test the code, and which files a query goes through.
 ### Contributors
 
 - [4onv](https://github.com/4onv), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3A4onv)
+- [facelessdevhack](https://github.com/facelessdevhack), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3Afacelessdevhack)
 - [GodBoii](https://github.com/GodBoii), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3AGodBoii)
 - [Hassantech-hub](https://github.com/Hassantech-hub), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3AHassantech-hub)
 - [nenuadrian](https://github.com/nenuadrian), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3Anenuadrian)
