@@ -21,6 +21,7 @@ endforeach()
 # Naming one variable for both keeps what sg prints and its errors in the
 # order they came.
 execute_process(COMMAND ${command}
+                ENCODING UTF-8
                 RESULT_VARIABLE code
                 OUTPUT_VARIABLE output
                 ERROR_VARIABLE output)
