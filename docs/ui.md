@@ -18,6 +18,24 @@ Then open http://localhost:8474. Or, with Docker, `docker compose up` loads the 
 gives them their embeddings and serves them there, and `docker compose -f compose.yaml -f compose.friends.yaml up` serves the
 friends from the benchmarks, with their weights, which the page draws on each relationship.
 
+### Relationship properties
+
+With the 1,000 people and ten friends each from [Building and running](building.md), start
+`./build/sg serve friends.sg 8474` and run this query on the page.
+
+```cypher
+MATCH (a {name: 'Person 1'})-[r:KNOWS]->(b)
+WHERE r.weight < 5
+RETURN b.name, r.weight
+```
+
+**Table** shows `Person 27` and `4`. In the JSON from `/api/query`, the first cell identifies
+the person with `{"id": 26, "value": "Person 27"}` and the second identifies the friendship
+with `{"relationship": 4, "value": 4}`. A missing property has a `null` value in either cell.
+
+Try `RETURN r.weight` alone. **Graph** still draws both people and the relationships
+between them, up to the same limit of 500 nodes.
+
 ## In a browser
 
 The UI also runs in a browser on its own, without a server. Built with
