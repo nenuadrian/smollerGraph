@@ -271,6 +271,16 @@ async function similar(node) {
       `${node.name}, by the cosines of their embeddings`);
 }
 
+// The inspector closes with its button or with Escape, which gives the
+// graph its width back, most of all in a small window.
+function closeInspector() {
+  d3.select('#inspector').classed('open', false);
+}
+d3.select('#inspector .close').on('click', closeInspector);
+d3.select(document).on('keydown.inspector', (event) => {
+  if (event.key === 'Escape') closeInspector();
+});
+
 // Clicking a node shows its record as sg keeps it on disk: its label, where
 // it is, its bytes, its chain of properties, and its chains of relationships,
 // out and in.
