@@ -55,5 +55,5 @@ python3 -m http.server -d build-web/explorer 8475
 
 Then open http://localhost:8475, or http://localhost:8475/?graph=company for the made-up company's
 Active Directory, which opens on its attack paths. CI publishes it with the docs, at
-[nenuadrian.github.io/smollerGraph/explorer](https://nenuadrian.github.io/smollerGraph/explorer/)
-and [the company's](https://nenuadrian.github.io/smollerGraph/explorer/?graph=company).
+[smollergraph.github.io/explorer](https://smollergraph.github.io/explorer/)
+and [the company's](https://smollergraph.github.io/explorer/?graph=company).

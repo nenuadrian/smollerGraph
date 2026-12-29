@@ -4,10 +4,10 @@
 
 An agent such as Claude Code or Codex can take you through this page. Give it the prompt below, and it asks if you want
 to try smollerGraph, use it in a project or contribute, then follows
-[`skills/smollergraph/SKILL.md`](https://github.com/nenuadrian/smollerGraph/blob/main/skills/smollergraph/SKILL.md).
+[`skills/smollergraph/SKILL.md`](https://github.com/smollerGraph/smollerGraph/blob/main/skills/smollergraph/SKILL.md).
 
 ```text
-Set up smollerGraph with me from https://github.com/nenuadrian/smollerGraph
+Set up smollerGraph with me from https://github.com/smollerGraph/smollerGraph
 and read skills/smollergraph/SKILL.md first.
 ```
 

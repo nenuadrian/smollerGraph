@@ -11,8 +11,8 @@ abstract: >-
 authors:
   - given-names: Adrian Mircea
     family-names: Nenu
-repository-code: "https://github.com/nenuadrian/smollerGraph"
-url: "https://smollergraph.nenuadrian.com"
+repository-code: "https://github.com/smollerGraph/smollerGraph"
+url: "https://smollergraph.github.io"
 license: MIT
 keywords:
   - graph database

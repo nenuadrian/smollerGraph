@@ -1,0 +1,31 @@
+{#- Each page has the sections as tabs in the header in place of a second row under
+    it, and the pager and the page's links at the end of the article, where the theme's footer would follow. -#}
+{% extends "base.html" %}
+
+{#- What search results and link previews show. -#}
+{% block htmltitle %}
+  {% set title = page.meta.title if page and page.is_homepage else (page.title | striptags ~ " | " ~ config.site_name if page and page.title else config.site_name) %}
+  <title>{{ title }}</title>
+{% endblock %}
+
+{% block extrahead %}
+  {% if page and page.canonical_url %}
+    <meta property="og:site_name" content="{{ config.site_name }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ page.meta.title if page.is_homepage else page.title | striptags }}">
+    <meta property="og:description" content="{{ page.meta.description or config.site_description }}">
+    <meta property="og:url" content="{{ page.canonical_url }}">
+    <meta property="og:image" content="{{ config.site_url }}assets/share.png">
+    <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
+  <link rel="alternate" type="application/rss+xml" title="{{ config.site_name }}" href="{{ config.extra.website }}rss.xml">
+{% endblock %}
+
+{% block tabs %}{% endblock %}
+
+{% block content %}
+  {{ super() }}
+  {% include "partials/page-foot.html" %}
+{% endblock %}
+
+{% block footer %}{% endblock %}

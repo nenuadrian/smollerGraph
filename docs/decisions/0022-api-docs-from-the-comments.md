@@ -25,7 +25,7 @@ own ways, such as with three slashes, or a slash and two stars, and leaves plain
   pages and nothing else, which `docker build --target docs --output site .` copies out.
   Configuring is enough, as the target reads the sources and compiles nothing.
 - In the public repository, CI builds the docs stage and hands the pages to GitHub Pages, and a
-  second job deploys them to nenuadrian.github.io/smollerGraph on each push to main, once the tests
+  second job deploys them to smollergraph.github.io on each push to main, once the tests
   pass. A private copy skips both, to save Actions minutes.
 
 ## Alternatives considered

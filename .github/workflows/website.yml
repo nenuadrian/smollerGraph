@@ -1,0 +1,44 @@
+name: Website
+
+# Pushes the docs, with the explorer and the coverage report, to the docs
+# branch of smollerGraph/smollergraph.github.io, whose own workflow joins them
+# with the pages of the episodes and deploys the website. The branch has a
+# single commit, since the docs can be built again from here.
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: website
+    environment:
+      name: website
+      url: https://smollergraph.github.io/
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: smollerGraph/smollergraph.github.io
+          ssh-key: ${{ secrets.WEBSITE_KEY }}
+          path: website
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs
+          path: docs
+
+      - name: Push them as the branch's only commit
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_INDEX_FILE: ${{ runner.temp }}/index
+        run: |
+          cp -R website/.github docs/
+          cd website
+          git --work-tree=../docs add --all --force
+          commit=$(git commit-tree "$(git write-tree)" -m "The docs of smollerGraph/smollerGraph@${GITHUB_SHA::7}")
+          git push --force origin "$commit:refs/heads/docs"

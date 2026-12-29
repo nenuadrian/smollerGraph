@@ -32,7 +32,7 @@ at each episode's end, the tests ran 64% of episode 1's 100 lines, about 56% at 
 - `tools/coverage_report.py` turns the report into a page in the API docs' look, with a bar for each
   file and the lines covered at the end of each episode, restyles llvm-cov's pages, and writes a
   badge, which the README shows. CI publishes it from the public repository, with the API docs, at
-  [nenuadrian.github.io/smollerGraph/coverage](https://nenuadrian.github.io/smollerGraph/coverage/),
+  [smollergraph.github.io/coverage](https://smollergraph.github.io/coverage/),
   and the docs' menu links it.
 - No coverage number fails CI.
 

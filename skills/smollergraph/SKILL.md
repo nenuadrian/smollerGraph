@@ -1,6 +1,6 @@
 ---
 name: smollergraph
-description: Try smollerGraph, load a graph and query it with Cypher, use the library in a C++ project, or change it and send a pull request. Use when someone wants to download, build, query, embed or contribute to smollerGraph, the small graph database in C++ at github.com/nenuadrian/smollerGraph.
+description: Try smollerGraph, load a graph and query it with Cypher, use the library in a C++ project, or change it and send a pull request. Use when someone wants to download, build, query, embed or contribute to smollerGraph, the small graph database in C++ at github.com/smollerGraph/smollerGraph.
 ---
 
 # smollerGraph
@@ -15,7 +15,7 @@ takes a person who is new to it to one of three places. If they haven't said whi
 | Change it | [Contribute](#contribute) |
 
 The links lead to files of the repository. Without a clone, read them at
-`https://raw.githubusercontent.com/nenuadrian/smollerGraph/main/<path>`. The docs have the commands and stay up to date
+`https://raw.githubusercontent.com/smollerGraph/smollerGraph/main/<path>`. The docs have the commands and stay up to date
 with the code, which is why this guide links to them in place of a copy.
 
 ## Working with the person
@@ -29,7 +29,7 @@ with the code, which is why this guide links to them in place of a copy.
 
 ## Try it
 
-The quickest way is [the explorer](https://nenuadrian.github.io/smollerGraph/explorer/), which runs in a browser with
+The quickest way is [the explorer](https://smollergraph.github.io/explorer/), which runs in a browser with
 the mammals and birds from Wikidata.
 
 With Docker, this serves the same graph at http://localhost:8474.
@@ -40,7 +40,7 @@ docker run --rm -p 8474:8474 ghcr.io/nenuadrian/smollergraph
 
 The download has `sg` for Linux, macOS and Windows. [Downloads](../../docs/downloads.md) lists the archives, how to
 check them and what macOS asks the first time. Find the newest version on
-[the page of the latest release](https://github.com/nenuadrian/smollerGraph/releases/latest), since the versions in the
+[the page of the latest release](https://github.com/smollerGraph/smollerGraph/releases/latest), since the versions in the
 docs are examples. From the folder of the archive, this loads a graph and asks it something.
 
 ```bash
@@ -68,8 +68,8 @@ place once their target builds and prints the row of a query.
 1. Clone the repository, and read [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md).
    `AGENTS.md` has the commands, the rules of the code and its known pitfalls.
 2. Ask what they would like to change. Without an idea, list
-   [the open tasks for a start](https://github.com/nenuadrian/smollerGraph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22),
-   look at the comments and at [the open pull requests](https://github.com/nenuadrian/smollerGraph/pulls) to see which
+   [the open tasks for a start](https://github.com/smollerGraph/smollerGraph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22),
+   look at the comments and at [the open pull requests](https://github.com/smollerGraph/smollerGraph/pulls) to see which
    ones are taken, and offer two or three that fit what they know.
 3. Once they pick one, offer to say so in a comment on the issue. An idea without an issue gets one first.
 4. Make the change on a branch from `main`, in one of two ways.

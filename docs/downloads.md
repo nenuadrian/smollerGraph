@@ -1,7 +1,7 @@
 # Downloads
 
 Each release, from 0.21.0 on, has `sg` built for Linux, macOS and Windows, and the explorer, on
-[the releases page](https://github.com/nenuadrian/smollerGraph/releases/latest):
+[the releases page](https://github.com/smollerGraph/smollerGraph/releases/latest):
 
 | File | For |
 |---|---|
@@ -29,8 +29,12 @@ from which commit:
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS     # shasum -a 256 on macOS
-gh attestation verify smollergraph-0.24.0-linux-x86_64.tar.gz --repo nenuadrian/smollerGraph
+gh attestation verify smollergraph-<version>-linux-x86_64.tar.gz --repo smollerGraph/smollerGraph
 ```
+
+The attestations start with the first release after 0.24.0. The repository moved to the smollerGraph organization after
+that one, and GitHub no longer finds the attestations made before the move, for which `gh attestation verify` answers
+with a 404. The checksums of those releases still hold.
 
 A version's tag, pushed here, makes the release: `.github/workflows/release.yml` builds each
 archive on GitHub's runner for its system, runs the tests there, and uploads them with their
@@ -70,5 +74,5 @@ then starts the container and asks it a query before it publishes the image. Git
 it does the archives.
 
 ```bash
-gh attestation verify oci://ghcr.io/nenuadrian/smollergraph:latest --repo nenuadrian/smollerGraph
+gh attestation verify oci://ghcr.io/nenuadrian/smollergraph:latest --repo smollerGraph/smollerGraph
 ```

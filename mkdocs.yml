@@ -1,15 +1,17 @@
 site_name: smollerGraph
 site_description: A small graph database, built from scratch in C++, with its guide, its decisions and its API
-site_url: https://nenuadrian.github.io/smollerGraph/
-repo_url: https://github.com/nenuadrian/smollerGraph
-repo_name: nenuadrian/smollerGraph
+site_url: https://smollergraph.github.io/
+repo_url: https://github.com/smollerGraph/smollerGraph
+repo_name: smollerGraph/smollerGraph
 edit_uri: edit/main/docs/
 
 # docs/theme/hooks.py fills the decisions in, in their index's groups, and adds the API reference after them,
 # from docs/theme/api.yml.
 nav:
   - Home: index.md
+  - About: about.md
   - Guide:
+      - How it works: how-it-works.md
       - Downloads: downloads.md
       - Building and running: building.md
       - The sample graphs: sample-graphs.md
@@ -28,6 +30,7 @@ nav:
 exclude_docs: |
   /theme/
   /coverage/
+  /architecture.*
   template.md
 
 hooks:
@@ -36,44 +39,72 @@ hooks:
 validation:
   anchors: warn
 
+# The theme is nanoMMO's (docs/theme in github.com/nanoMMO/nanoMMO), in this series' colors.
 theme:
   name: material
+  custom_dir: docs/theme/overrides
   language: en
-  palette:
-    scheme: slate
-    primary: custom
-    accent: custom
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
   font:
     text: Inter
     code: JetBrains Mono
   icon:
-    repo: fontawesome/brands/github
+    search: docs/search
   features:
-    - navigation.instant
-    - navigation.tracking
     - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
     - navigation.sections
-    - navigation.top
-    - navigation.footer
     - toc.follow
-    - content.code.copy
     - search.suggest
     - search.highlight
-
-extra_css:
-  - stylesheets/extra.css
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: docs/moon
+        name: Switch to dark
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: docs/sun
+        name: Switch to light
 
 extra:
   generator: false
-  social:
-    - icon: fontawesome/solid/globe
-      link: https://smollergraph.nenuadrian.com
-    - icon: fontawesome/brands/youtube
-      link: https://www.youtube.com/playlist?list=PLXdS55uOLqMw
-    - icon: fontawesome/brands/discord
-      link: https://discord.gg/76QJPm5XfZ
-    - icon: fontawesome/brands/github
-      link: https://github.com/nenuadrian/smollerGraph
+  # Where the pages beside the docs are, such as the episodes.
+  website: https://smollergraph.github.io/
+  links:
+    - label: GitHub
+      url: https://github.com/smollerGraph/smollerGraph
+    - label: Discord
+      url: https://discord.gg/76QJPm5XfZ
+    - label: Test coverage
+      url: https://smollergraph.github.io/coverage/
+    - label: The series on YouTube
+      url: https://www.youtube.com/playlist?list=PLXdS55uOLqMw
+    - label: nanoMMO
+      url: https://nanommo.github.io
+    - label: mvGPT
+      url: https://mvgpt.nenuadrian.com
+
+extra_css:
+  - assets/stylesheets/theme.css
+
+extra_javascript:
+  - assets/javascripts/search-key.js
+  - assets/javascripts/zoom.js
+  - assets/javascripts/diagrams.js
+  - assets/javascripts/home.js
 
 markdown_extensions:
   - admonition
@@ -83,8 +114,13 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      title: On this page
   - pymdownx.details
   - pymdownx.highlight:
       anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true

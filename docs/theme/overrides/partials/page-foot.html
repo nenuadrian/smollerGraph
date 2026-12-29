@@ -1,0 +1,27 @@
+{#- The end of a page, with the previous and the next page, then where to edit this one and the series'
+    links. The home page and those beside it, such as About, aren't steps in the sequence. -#}
+{% set previous = page.previous_page if page.previous_page and page.previous_page.parent %}
+<footer class="docs-foot">
+  {% if (previous or page.next_page) and page.parent %}
+    <nav class="docs-pager" aria-label="Previous and next page">
+      {% if previous %}
+        <a href="{{ page.previous_page.url | url }}" rel="prev">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>{{ page.previous_page.title }}</span>
+        </a>
+      {% endif %}
+      {% if page.next_page %}
+        <a href="{{ page.next_page.url | url }}" rel="next">
+          <span>{{ page.next_page.title }}</span>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      {% endif %}
+    </nav>
+  {% endif %}
+  <div class="docs-links">
+    {% if page.edit_url and not page.is_homepage %}<a href="{{ page.edit_url }}">Edit this page</a>{% endif %}
+    {% for link in config.extra.links %}
+      <a{% if loop.first %} class="docs-push"{% endif %} href="{{ link.url }}">{{ link.label }}</a>
+    {% endfor %}
+  </div>
+</footer>

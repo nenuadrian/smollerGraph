@@ -29,7 +29,7 @@ of a second on the Mac.
   isn't, and the status line says which.
 - `build-web/explorer` holds the whole explorer, served by any static file server. The Dockerfile's
   `explorer` stage builds it in Emscripten's image, 7.0.0, and runs the module's test in Node, and
-  CI publishes it with the API docs, at nenuadrian.github.io/smollerGraph/explorer.
+  CI publishes it with the API docs, at smollergraph.github.io/explorer.
 
 ## Alternatives considered
 

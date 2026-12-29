@@ -1,0 +1,143 @@
+{#- The home page. Its front matter has the pitch, the badges, the buttons, the ways to start, the screens, the ways in,
+    the diagram and the episodes, and its text is the lead. The pages of the docs come from the navigation, a group of
+    pages inside a section as a single link to its first. -#}
+{% extends "main.html" %}
+
+{% macro first_page(item) -%}
+  {%- set first = item.children | first -%}
+  {%- if first.children -%}{{ first_page(first) }}{%- else -%}{{ first.url | url }}{%- endif -%}
+{%- endmacro %}
+{% macro pages(item) -%}
+  {%- for child in item.children -%}
+    <li><a href="{{ first_page(child) if child.children else child.url | url }}">{{ child.title }}</a></li>
+  {%- endfor -%}
+{%- endmacro %}
+
+{#- Where a link leads, to a page of the docs, named by its file with a heading's `anchor` if it has one, or to an address. -#}
+{% macro href(action) -%}
+  {%- if action.page -%}
+    {%- for p in nav.pages if p.file.src_uri == action.page -%}{{ p.url | url }}{%- endfor -%}
+    {%- if action.anchor -%}#{{ action.anchor }}{%- endif -%}
+  {%- else -%}{{ action.url }}{%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+  <div class="docs-home">
+    <header class="docs-hero">
+      <canvas class="docs-field" aria-hidden="true"></canvas>
+      <div data-calm>
+        <h1 class="docs-pitch">{{ page.meta.pitch[0] }} <span>{{ page.meta.pitch[1] }}</span></h1>
+        <div class="docs-home-lead">{{ page.content }}</div>
+        <div class="docs-badges">
+          {% for badge in page.meta.badges %}
+            <a href="{{ badge.url }}"><img src="{{ badge.image }}" alt="{{ badge.label }}" height="20"></a>
+          {% endfor %}
+        </div>
+        <div class="docs-home-actions">
+          {% for action in page.meta.actions %}
+            <a{% if loop.first %} class="docs-primary"{% endif %} href="{{ href(action) }}">{{ action.label }}</a>
+          {% endfor %}
+        </div>
+        <div class="docs-start" data-start>
+          <div class="docs-start-tabs" role="tablist" aria-label="The ways to start with smollerGraph">
+            {% for way in page.meta.start %}
+              <button type="button" role="tab" id="start-tab-{{ loop.index }}" aria-controls="start-{{ loop.index }}" aria-selected="{{ 'true' if loop.first else 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ way.name }}</button>
+            {% endfor %}
+          </div>
+          <div class="docs-start-panels">
+            {% for way in page.meta.start %}
+              <div class="docs-start-panel" role="tabpanel" id="start-{{ loop.index }}" aria-labelledby="start-tab-{{ loop.index }}"{% if loop.first %} data-open{% endif %}>
+                {% if way["copy"] %}
+                  <div class="docs-start-line">
+                    <code>{{ way["copy"] }}</code>
+                    <button type="button" class="docs-start-act" data-copy aria-label="Copy" title="Copy">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="sheets" d="M9 9h11v11H9zM15 9V4H4v11h5"/><path class="done" d="M4.5 12.5l5 5 10-11"/></svg>
+                    </button>
+                  </div>
+                {% else %}
+                  <a class="docs-start-line" href="{{ way.open }}">
+                    <code>{{ way.open | replace("https://", "") }}</code>
+                    <span class="docs-start-act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8.5 7H17v8.5"/></svg></span>
+                  </a>
+                {% endif %}
+                <p>{{ way.note }} <a href="{{ href(way.more) }}">{{ way.more.label }}</a></p>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div>
+        <figure class="docs-query" aria-label="A Cypher query and its result">
+          <figcaption>Down the food chain, two hops from the red fox</figcaption>
+          <pre><code><span class="kw">MATCH</span> <span class="node">(:Animal {name: <span class="str">'Red fox'</span>})</span>
+      <span class="rel">-[:EATS*2]-&gt;</span><span class="node">(food)</span>
+<span class="kw">RETURN</span> food.name</code></pre>
+          <ol><li>food.name</li><li>"Clover"</li><li>"Wheat"</li></ol>
+        </figure>
+      </div>
+    </header>
+
+    <section class="docs-screens" aria-label="Screens from smollerGraph">
+      <div class="docs-deck" data-deck data-stacked tabindex="0" role="region" aria-roledescription="carousel" aria-label="Screens from smollerGraph. Drag it, or use the arrow keys.">
+        {% for screen in page.meta.screens %}
+          {% set k = loop.index0 if loop.index0 <= loop.length // 2 else loop.index0 - loop.length %}
+          {% set a = k | abs %}
+          <button type="button" class="docs-screen"{% if k == 0 %} data-front{% endif %}{% if a > 3 %} data-far{% endif %}{% if k %} tabindex="-1"{% endif %} style="--k: {{ k }}; --a: {{ a }}; --c: {{ 1 if k == 0 else 0 }}; --z: {{ 100 - 10 * a }}" aria-label="{{ screen.caption }}. Open it bigger." data-caption="{{ screen.caption }}" data-episode="{{ screen.episode }}">
+            <img src="{{ ('assets/screens/' ~ screen.image ~ '.webp') | url }}" alt="" width="1440" height="810" loading="{{ 'eager' if a <= 2 else 'lazy' }}" decoding="async" draggable="false">
+          </button>
+        {% endfor %}
+      </div>
+      <noscript><style>.docs-deck { --fan: 1 !important }</style></noscript>
+      <dialog class="docs-viewer" data-website="{{ config.extra.website }}" aria-label="A screen from smollerGraph">
+        <figure>
+          <img alt="" width="1440" height="810">
+          <figcaption><span></span> <a class="docs-from" href="{{ config.extra.website }}episodes/">Episodes</a></figcaption>
+        </figure>
+        <button type="button" data-before aria-label="The screen before">‹</button>
+        <button type="button" data-after aria-label="The screen after">›</button>
+        <button type="button" data-close aria-label="Close">×</button>
+      </dialog>
+    </section>
+
+    <h2 id="find-your-way">Find your way</h2>
+    <div class="docs-home-columns">
+      {% for path in page.meta.paths %}
+        <section>
+          <h3>{{ path.title }}</h3>
+          <p>{{ path.summary }}</p>
+          <ul>
+            {% for link in path.links %}
+              <li><a href="{{ href(link) }}">{{ link.label }}</a></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+    </div>
+
+    <section class="docs-home-band">
+      <h2 id="architecture">Architecture</h2>
+      {{ page.meta.drawing }}
+    </section>
+
+    <h2 id="latest-episodes">Episodes</h2>
+    <div class="docs-home-episodes">
+      <!-- episodes -->
+      {% for episode in page.meta.episodes %}
+        <a href="{{ config.extra.website }}{{ episode.id }}/"><img src="{{ config.extra.website }}thumbs/{{ episode.id }}.webp" alt="" width="1280" height="720" loading="lazy">{{ episode.title }}</a>
+      {% endfor %}
+      <!-- /episodes -->
+    </div>
+    <p class="docs-home-more"><a href="{{ config.extra.website }}episodes/">All episodes, by topic</a></p>
+
+    <h2 id="documentation">Browse the documentation</h2>
+    <div class="docs-home-columns docs-home-pages">
+      {% for item in nav.items if item.children %}
+        <section>
+          <h3><a href="{{ first_page(item) }}">{{ item.title }}</a></h3>
+          <ul>{{ pages(item) }}</ul>
+        </section>
+      {% endfor %}
+    </div>
+  </div>
+  {% include "partials/page-foot.html" %}
+{% endblock %}

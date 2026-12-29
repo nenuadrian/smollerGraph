@@ -91,6 +91,10 @@ Load a graph to try a change on, and put `EXPLAIN` in front of a query to see it
 
 - A change in what a query or a command does goes on its page in `docs/` in the same pull request.
 - Pages are technical and in the present tense, with commands that a reader can run as they are.
+- The website, https://smollergraph.github.io, is these docs. The content of the home page is the front matter of
+  `docs/index.md`, its layout is `docs/theme/overrides/home.html`, and the look is `docs/assets/stylesheets/theme.css`,
+  in a dark and a light palette. Look at a change to them in both, and at the width of a phone.
+- `docs/theme/diagrams.py` draws the diagrams, and a box that links to a page or heading that is gone fails the build.
 
 ## Pull requests
 

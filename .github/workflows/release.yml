@@ -150,8 +150,8 @@ jobs:
           git tag --list --format='%(contents)' "$GITHUB_REF_NAME" > notes.md
           cat >> notes.md <<'EOF'
 
-          Which file to download, and how to check it, is in the README's
-          [Downloads](https://github.com/nenuadrian/smollerGraph#downloads).
+          Which file to download, and how to check it, is on
+          [the downloads page](https://smollergraph.github.io/downloads/) of the docs.
           EOF
           gh release create "$GITHUB_REF_NAME" dist/* \
             --title "smollerGraph ${GITHUB_REF_NAME#v}" --notes-file notes.md
