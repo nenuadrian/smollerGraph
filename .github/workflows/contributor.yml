@@ -1,19 +1,16 @@
 name: Contributor role
 
-# Tells the author of a merged pull request, once, how to get the contributor role on Discord. It has the token of
-# this repository because the comment needs it, which is why it runs none of the pull request's code.
+# Tells the author of a merged pull request, once, how to get the contributor role on Discord. It starts from the
+# push that a merge makes on main, since GitHub blocks pull_request_target in public repositories.
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main]
 
 permissions: {}
 
 jobs:
   comment:
-    if: >-
-      github.event.pull_request.merged && github.event.pull_request.user.type == 'User' &&
-      github.event.pull_request.user.id != github.event.repository.owner.id &&
-      github.event.pull_request.user.login != 'nenuadrian'
+    if: github.repository == 'nenuadrian/smollerGraph'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -21,8 +18,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
-      NUMBER: ${{ github.event.number }}
-      AUTHOR: ${{ github.event.pull_request.user.login }}
+      COMMIT: ${{ github.sha }}
       # Pull requests merged before this workflow existed got no comment.
       SINCE: "2026-12-29T09:35:07Z"
       TEXT: |
@@ -35,10 +31,17 @@ jobs:
         Your merged pull requests are counted when you pick the role, and GitHub can take a few minutes to list a new one.
     steps:
       - run: |
-          earlier=$(gh api "repos/$REPO/issues?state=closed&creator=$AUTHOR&per_page=100" --paginate --jq \
-            ".[] | select(.pull_request.merged_at != null and .pull_request.merged_at > \"$SINCE\" and .number != $NUMBER) | .number")
-          if [ -n "$earlier" ]; then
-            echo "$AUTHOR had the comment on an earlier pull request."
+          found=$(gh api "repos/$REPO/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=50" --jq \
+            '.[] | select(.merged_at != null and .merge_commit_sha == env.COMMIT) | "\(.number) \(.user.login) \(.user.type)"')
+          read -r number author type <<< "$found"
+          if [ -z "$number" ] || [ "$type" != User ] || [ "$author" = nenuadrian ]; then
+            echo "No pull request of a contributor (${number:-none} ${author:-})."
             exit 0
           fi
-          gh api "repos/$REPO/issues/$NUMBER/comments" -f body="$TEXT" --jq .html_url
+          earlier=$(gh api "repos/$REPO/issues?state=closed&creator=$author&per_page=100" --paginate --jq \
+            ".[] | select(.pull_request.merged_at != null and .pull_request.merged_at > \"$SINCE\" and .number != $number) | .number")
+          if [ -n "$earlier" ]; then
+            echo "$author had the comment on an earlier pull request."
+            exit 0
+          fi
+          gh api "repos/$REPO/issues/$number/comments" -f body="$TEXT" --jq .html_url
