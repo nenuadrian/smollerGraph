@@ -84,6 +84,18 @@ else the animals that eat a field mouse eat.
 The only row is `Red fox | Rabbit`. Going back to the field mouse would use the same relationship
 twice.
 
+Give a relationship a name before the colon to use its properties in `WHERE` and `RETURN`.
+In the animals graph, only one of the fox's meals has a source.
+
+```bash
+./build/sg query animals.sg "MATCH (a {name: 'Red fox'})-[r:EATS]->(b) RETURN b.name, r.source"
+./build/sg query friends.sg "MATCH (a {name: 'Person 1'})-[r:KNOWS]->(b) WHERE r.weight < 5 RETURN b.name, r.weight"
+```
+
+The first query gives `Rabbit | Wikipedia` and `Field mouse | null`. A missing property gives
+`null` in a result and passes no comparison. Each variable names one node or one relationship.
+Leave a relationship with a star unnamed, as the query language here has no lists yet.
+
 `MATCH p = shortestPath((a {name: 'Red fox'})-[:PARENT_TAXON*]-(b {name: 'Lion'}))`
 finds a shortest path between two nodes, which `RETURN p` returns, and `length(p)` its length.
 `MATCH p = (a {name: 'Person 1'})-[:KNOWS* WSHORTEST(weight)]-(b {name: 'Person 2'})`, as Kùzu
