@@ -1266,6 +1266,22 @@ body {
   padding: 0 1rem;
   border-bottom: 1px solid var(--docs-hairline);
 }
+/* On a small phone the switch at the end of the header and the Docker
+   tab both need room. Keep the buttons the same size and narrow the gaps. */
+@media screen and (max-width: 25em) {
+  .md-header__inner {
+    gap: 0.8rem;
+    padding-inline: 0.6rem;
+  }
+  .docs-tools {
+    gap: 0;
+  }
+  .docs-start-tabs {
+    gap: 0.4rem;
+    padding-inline: 0.4rem;
+    justify-content: space-between;
+  }
+}
 .docs-start-tabs button {
   margin-bottom: -1px;
   padding: 0.6rem 0 0.5rem;
