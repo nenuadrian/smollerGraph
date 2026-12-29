@@ -48,7 +48,8 @@ struct PropertyLookup {
 };
 
 // A comparison in WHERE, such as b.weight_g < 1000: a property, an operator,
-// which is one of = <> < <= > >= or STARTS WITH, and a value.
+// which is one of =, <>, <, <=, >, >=, STARTS WITH, ENDS WITH or CONTAINS,
+// and a value.
 struct Comparison {
   PropertyLookup property;
   std::string op;

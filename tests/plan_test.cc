@@ -71,6 +71,15 @@ TEST(PlanTest, FiltersANodeAsSoonAsItHasASlot) {
             "Return b.name\n");
 }
 
+TEST(PlanTest, ExplainsStringComparisons) {
+  EXPECT_EQ(Explained("MATCH (a) WHERE a.name CONTAINS 'ed' AND "
+                      "a.diet ENDS WITH 'vore' RETURN a.name"),
+            "AllNodesScan (a)\n"
+            "Filter a.name CONTAINS 'ed'\n"
+            "Filter a.diet ENDS WITH 'vore'\n"
+            "Return a.name\n");
+}
+
 TEST(PlanTest, ScansALabelOrFiltersOnIt) {
   EXPECT_EQ(Explained("MATCH (a:Animal)-[:EATS]->(b:Plant) RETURN a.name"),
             "NodeByLabelScan (a:Animal)\n"
@@ -293,7 +302,7 @@ TEST_F(RunTest, FiltersAndReturnsProperties) {
             std::vector<std::string>{"Clover, null"});
 }
 
-TEST_F(RunTest, FiltersStringPrefixes) {
+TEST_F(RunTest, FiltersStrings) {
   auto matching = [this](const std::string& comparison) {
     return Answers(graph_,
                    "MATCH (a) WHERE a." + comparison + " RETURN a.name");
@@ -307,6 +316,20 @@ TEST_F(RunTest, FiltersStringPrefixes) {
             Names({"Red fox", "Rabbit", "Field mouse", "Tawny owl"}));
   EXPECT_EQ(matching("weight_g STARTS WITH '2'"), Names());
   EXPECT_EQ(matching("weight_g STARTS WITH 2"), Names());
+
+  EXPECT_EQ(matching("name CONTAINS 'ed f'"), Names({"Red fox"}));
+  EXPECT_EQ(matching("name CONTAINS 'Ed f'"), Names());
+  EXPECT_EQ(matching("diet CONTAINS 'mni'"), Names({"Red fox", "Field mouse"}));
+  EXPECT_EQ(matching("weight_g CONTAINS 2"), Names());
+  EXPECT_EQ(matching("name ENDS WITH 'mouse'"), Names({"Field mouse"}));
+  EXPECT_EQ(matching("name ENDS WITH 'Mouse'"), Names());
+  EXPECT_EQ(matching("name ENDS WITH 'mou'"), Names());
+  EXPECT_EQ(matching("diet ENDS WITH 'bivore'"), Names({"Rabbit"}));
+  EXPECT_EQ(matching("weight_g ENDS WITH 0"), Names());
+  for (const std::string op : {"CONTAINS", "ENDS WITH"}) {
+    EXPECT_EQ(matching("diet " + op + " ''"),
+              Names({"Red fox", "Rabbit", "Field mouse", "Tawny owl"}));
+  }
 }
 
 TEST_F(RunTest, ComparesWithEachOperator) {
