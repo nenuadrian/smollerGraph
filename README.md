@@ -123,8 +123,10 @@ build and test the code, and which files a query goes through.
 
 - [4onv](https://github.com/4onv), [pull requests](https://github.com/nenuadrian/smollerGraph/pulls?q=is%3Apr+author%3A4onv)
 - [GodBoii](https://github.com/GodBoii), [pull requests](https://github.com/nenuadrian/smollerGraph/pulls?q=is%3Apr+author%3AGodBoii)
+- [Hassantech-hub](https://github.com/Hassantech-hub), [pull requests](https://github.com/nenuadrian/smollerGraph/pulls?q=is%3Apr+author%3AHassantech-hub)
 - [nenuadrian](https://github.com/nenuadrian), [pull requests](https://github.com/nenuadrian/smollerGraph/pulls?q=is%3Apr+author%3Anenuadrian)
 - [Pybsama](https://github.com/Pybsama), [pull requests](https://github.com/nenuadrian/smollerGraph/pulls?q=is%3Apr+author%3APybsama)
+- [sarthakshetty94](https://github.com/sarthakshetty94), [pull requests](https://github.com/nenuadrian/smollerGraph/pulls?q=is%3Apr+author%3Asarthakshetty94)
 - [zzylos](https://github.com/zzylos), [pull requests](https://github.com/nenuadrian/smollerGraph/pulls?q=is%3Apr+author%3Azzylos)
 
 ## Licence
