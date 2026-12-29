@@ -77,7 +77,8 @@ class Parser {
       } while (Keyword("AND"));
     }
     if (!ExpectKeyword("RETURN")) return false;
-    query.distinct = Keyword("DISTINCT");
+    // In RETURN distinct.weight, distinct is the variable.
+    query.distinct = !IsSymbolAt(1, ".") && Keyword("DISTINCT");
     do {
       ReturnItem item;
       if (!ParseReturnItem(item)) return false;
@@ -122,20 +123,23 @@ class Parser {
     return ExpectSymbol(")");
   }
 
-  // relationship := - [ : types [* [hops | WSHORTEST(key)]] ] - [>]
-  //               | < - [ : types [* [hops | WSHORTEST(key)]] ] -
+  // relationship := - [ details ] - [>] | < - [ details ] -
+  // details := variable : types | : types [* [hops | WSHORTEST(key)]]
   // types := type (| type)*
   bool ParseRelationship(RelationshipPattern& relationship) {
     if (Symbol("<")) relationship.direction = Direction::kIn;
-    if (!ExpectSymbol("-") || !ExpectSymbol("[") || !ExpectSymbol(":")) {
-      return false;
-    }
+    if (!ExpectSymbol("-") || !ExpectSymbol("[")) return false;
+    if (Peek().kind == TokenKind::kWord) relationship.variable = Next().text;
+    if (!ExpectSymbol(":")) return false;
     // A bar between two types, as in -[:MemberOf|AdminTo]->, matches a
     // relationship of either.
     do {
       if (Peek().kind != TokenKind::kWord) return Fail("a relationship type");
       relationship.types.push_back(Next().text);
     } while (Symbol("|"));
+    if (!relationship.variable.empty() && IsSymbol("*")) {
+      return Fail("] (a variable can't name a list of relationships yet)");
+    }
     if (Symbol("*")) {
       const std::string& text = Peek().text;
       auto [end, failed] = std::from_chars(

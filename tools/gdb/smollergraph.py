@@ -94,12 +94,12 @@ class TokenPrinter:
         return f"{kind} {word} at {at}"
 
 
-def arrow(direction, types):
+def arrow(direction, types, variable=""):
     """A relationship as Cypher writes it, pointing the way it's followed, as
     the planner's Arrow does."""
-    left = "<-[:" if direction == "kIn" else "-[:"
+    left = "<-[" if direction == "kIn" else "-["
     right = "]->" if direction == "kOut" else "]-"
-    return left + types + right
+    return left + variable + ":" + types + right
 
 
 def step_line(step, slots):
@@ -108,6 +108,7 @@ def step_line(step, slots):
     kind = enumerator(step["kind"])[1:]
     source, to = slots(int(step["from"])), slots(int(step["to"]))
     name = text(step["text"])
+    relationship = text(step["relationship"])
     types = "|".join(text(t) for t in items(step["types"]))
     direction = enumerator(step["direction"])
     if kind == "NodeIndexSeek":
@@ -117,10 +118,10 @@ def step_line(step, slots):
     if kind == "NodeByLabelScan":
         return f"NodeByLabelScan ({to}:{name})"
     if kind == "Expand":
-        return f"Expand ({source}){arrow(direction, types)}({to})"
+        return f"Expand ({source}){arrow(direction, types, relationship)}({to})"
     if kind == "Filter":
         op = text(step["op"])
-        return f"Filter {source}.{name} {op} {literal(step['value'])}"
+        return f"Filter {relationship or source}.{name} {op} {literal(step['value'])}"
     if kind == "HasLabel":
         return f"Filter {source}:{name}"
     if kind == "ShortestPath":

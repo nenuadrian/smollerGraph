@@ -44,6 +44,24 @@ std::optional<std::string> NameOf(const NodePattern& node) {
   return std::nullopt;
 }
 
+// A slot holds both the node and the relationship followed to it. Apply
+// their WHERE comparisons as soon as the slot has been filled.
+void AddWhere(const Query& query, int slot, const std::string& relationship,
+              Plan& plan) {
+  const std::string& variable =
+      relationship.empty() ? plan.slots[slot] : relationship;
+  if (variable.empty()) return;
+  for (const Comparison& comparison : query.where) {
+    if (comparison.property.variable != variable) continue;
+    plan.steps.push_back({.kind = Step::Kind::kFilter,
+                          .from = slot,
+                          .text = comparison.property.key,
+                          .op = comparison.op,
+                          .value = comparison.value,
+                          .relationship = relationship});
+  }
+}
+
 // Adds the filters on a node of the pattern, once the step `found` has put it
 // in a slot: one for its label, one for each of its properties, and one for
 // each comparison in WHERE on its variable. They come as early as they can, so
@@ -61,13 +79,7 @@ void AddFilters(const Query& query, const NodePattern& node, int slot,
     plan.steps.push_back(
         {Step::Kind::kFilter, slot, -1, property.key, "=", property.value});
   }
-  if (node.variable.empty()) return;
-  for (const Comparison& comparison : query.where) {
-    if (comparison.property.variable != node.variable) continue;
-    plan.steps.push_back({Step::Kind::kFilter, slot, -1,
-                          comparison.property.key, comparison.op,
-                          comparison.value});
-  }
+  AddWhere(query, slot, {}, plan);
 }
 
 // How costly a node of the pattern is to find, when the plan starts from it:
@@ -103,9 +115,10 @@ std::string Types(const Step& step) { return absl::StrJoin(step.types, "|"); }
 
 // A relationship as Cypher writes it, with its arrow pointing the way it's
 // followed, or with no arrow when it's followed both ways.
-std::string Arrow(Direction direction, std::string_view type) {
-  return absl::StrCat(direction == Direction::kIn ? "<-[:" : "-[:", type,
-                      direction == Direction::kOut ? "]->" : "]-");
+std::string Arrow(Direction direction, std::string_view type,
+                  std::string_view variable = {}) {
+  return absl::StrCat(direction == Direction::kIn ? "<-[" : "-[", variable, ":",
+                      type, direction == Direction::kOut ? "]->" : "]-");
 }
 
 // Each slot holds the node and the relationship that led to it. A seek
@@ -114,6 +127,14 @@ struct Row {
   std::vector<Hop> slots;
   Path path;
 };
+
+std::optional<Value> Lookup(const Graph& graph, Hop hop, std::string_view key,
+                            bool on_relationship) {
+  if (on_relationship) {
+    return graph.FindRelationshipProperty(hop.relationship, key);
+  }
+  return graph.FindProperty(hop.node, key);
+}
 
 // Adds the expands from the node in `slot` to the pattern's `node`, along
 // `relationship` in `direction`, then the filters on `node`, and returns the
@@ -131,8 +152,12 @@ int AddExpands(const Query& query, const RelationshipPattern& relationship,
                           .from = slot,
                           .to = to,
                           .direction = direction,
-                          .types = relationship.types});
+                          .types = relationship.types,
+                          .relationship = relationship.variable});
     slot = to;
+  }
+  if (!relationship.variable.empty()) {
+    AddWhere(query, slot, relationship.variable, plan);
   }
   AddFilters(query, node, slot, Step::Kind::kExpand, plan);
   return slot;
@@ -187,21 +212,30 @@ absl::StatusOr<Plan> AddReturns(const Query& query, Plan plan) {
                               .function = item.function});
       continue;
     }
-    auto found = std::find(plan.slots.begin(), plan.slots.end(), item.variable);
-    if (found == plan.slots.end()) {
+    // An expand can bind two variables in its destination slot, the node
+    // and the relationship it followed, even when it went backwards.
+    auto found = std::find_if(
+        plan.steps.begin(), plan.steps.end(), [&](const Step& step) {
+          return step.to >= 0 && (plan.slots[step.to] == item.variable ||
+                                  step.relationship == item.variable);
+        });
+    if (found == plan.steps.end()) {
       return absl::InvalidArgumentError(
           absl::StrCat("there's no variable called ", item.variable));
     }
+    bool on_relationship = found->relationship == item.variable;
     if (item.key.empty() || !item.function.empty()) {
       return absl::InvalidArgumentError(
-          absl::StrCat("a node is returned by its properties, such as ",
-                       item.variable, ".name"));
+          absl::StrCat(on_relationship ? "a relationship" : "a node",
+                       " is returned by its properties, such as ",
+                       item.variable, on_relationship ? ".weight" : ".name"));
     }
     plan.returns.push_back(
         {.heading = absl::StrCat(item.variable, ".", item.key),
-         .slot = static_cast<int>(found - plan.slots.begin()),
+         .slot = found->to,
          .key = item.key,
-         .function = {}});
+         .function = {},
+         .on_relationship = on_relationship});
   }
   return plan;
 }
@@ -217,31 +251,42 @@ std::string ValueText(const Value& value) {
 
 absl::StatusOr<Plan> PlanQuery(const Query& query) {
   Plan plan;
-  for (size_t i = 0; i < query.nodes.size(); ++i) {
-    const std::string& variable = query.nodes[i].variable;
-    for (size_t j = 0; j < i; ++j) {
-      if (!variable.empty() && query.nodes[j].variable == variable) {
+  std::set<std::string_view> nodes;
+  for (const NodePattern& node : query.nodes) {
+    if (!node.variable.empty() && !nodes.insert(node.variable).second) {
+      return absl::InvalidArgumentError(
+          absl::StrCat("the variable ", node.variable, " is on two nodes"));
+    }
+  }
+
+  std::set<std::string_view> relationships;
+  for (const RelationshipPattern& relationship : query.relationships) {
+    const std::string& variable = relationship.variable;
+    if (!variable.empty()) {
+      if (relationship.hops != 1) {
         return absl::InvalidArgumentError(
-            absl::StrCat("the variable ", variable, " is on two nodes"));
+            "a variable can't name a list of relationships yet");
       }
+      if (nodes.contains(variable)) {
+        return absl::InvalidArgumentError(absl::StrCat(
+            "the variable ", variable, " is on a node and a relationship"));
+      }
+      if (!relationships.insert(variable).second) {
+        return absl::InvalidArgumentError(absl::StrCat(
+            "the variable ", variable, " is on two relationships"));
+      }
+    }
+    if (relationship.hops == kAnyHops && query.path.empty()) {
+      return absl::InvalidArgumentError(
+          "a relationship with any number of hops needs shortestPath");
     }
   }
 
   for (const Comparison& comparison : query.where) {
     const std::string& variable = comparison.property.variable;
-    if (std::none_of(query.nodes.begin(), query.nodes.end(),
-                     [&](const NodePattern& node) {
-                       return node.variable == variable;
-                     })) {
+    if (!nodes.contains(variable) && !relationships.contains(variable)) {
       return absl::InvalidArgumentError(
           absl::StrCat("there's no variable called ", variable));
-    }
-  }
-
-  for (const RelationshipPattern& relationship : query.relationships) {
-    if (relationship.hops == kAnyHops && query.path.empty()) {
-      return absl::InvalidArgumentError(
-          "a relationship with any number of hops needs shortestPath");
     }
   }
 
@@ -340,7 +385,8 @@ Result Run(const Plan& plan, const Graph& graph) {
           }
           break;
         case Step::Kind::kFilter:
-          if (Compare(graph.FindProperty(row.slots[step.from].node, step.text),
+          if (Compare(Lookup(graph, row.slots[step.from], step.text,
+                             !step.relationship.empty()),
                       step.op, step.value)) {
             next.push_back(row);
           }
@@ -382,10 +428,13 @@ Result Run(const Plan& plan, const Graph& graph) {
     std::vector<std::optional<Value>> values;
     for (const Column& column : plan.returns) {
       if (column.slot >= 0) {
-        NodeId node = row.slots[column.slot].node;
-        cells.push_back({.node = node,
-                         .value = graph.FindProperty(node, column.key),
-                         .path = {}});
+        Hop hop = row.slots[column.slot];
+        cells.push_back(
+            {.node = hop.node,
+             .value = Lookup(graph, hop, column.key, column.on_relationship),
+             .path = {},
+             .relationship =
+                 column.on_relationship ? hop.relationship : kNoRelationship});
       } else if (column.function == "length") {
         int64_t length = row.path.relationships.size();
         cells.push_back({row.path.nodes[0], length, row.path});
@@ -434,12 +483,14 @@ std::string Explain(const Plan& plan) {
         break;
       case Step::Kind::kExpand:
         absl::StrAppend(&text, "Expand (", SlotName(plan, step.from), ")",
-                        Arrow(step.direction, Types(step)), "(",
-                        SlotName(plan, step.to), ")\n");
+                        Arrow(step.direction, Types(step), step.relationship),
+                        "(", SlotName(plan, step.to), ")\n");
         break;
       case Step::Kind::kFilter:
-        absl::StrAppend(&text, "Filter ", SlotName(plan, step.from), ".",
-                        step.text, " ", step.op, " ", Literal(step.value),
+        absl::StrAppend(&text, "Filter ",
+                        step.relationship.empty() ? SlotName(plan, step.from)
+                                                  : step.relationship,
+                        ".", step.text, " ", step.op, " ", Literal(step.value),
                         "\n");
         break;
       case Step::Kind::kHasLabel:

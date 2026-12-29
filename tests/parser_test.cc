@@ -39,6 +39,39 @@ TEST(ParserTest, ReadsARelationshipThatPointsLeft) {
   EXPECT_EQ(query->nodes[1].variable, "a");
 }
 
+TEST(ParserTest, ReadsANamedRelationship) {
+  absl::StatusOr<Query> query = Parse(
+      "MATCH (a)<-[r:KNOWS|LIKES]-(b)-[:KNOWS]-(c) "
+      "WHERE r.weight < 5 RETURN r.weight");
+  ASSERT_TRUE(query.ok()) << query.status();
+  ASSERT_EQ(query->relationships.size(), 2);
+  EXPECT_EQ(query->relationships[0].variable, "r");
+  EXPECT_EQ(query->relationships[0].direction, Direction::kIn);
+  EXPECT_EQ(query->relationships[0].types,
+            (std::vector<std::string>{"KNOWS", "LIKES"}));
+  EXPECT_TRUE(query->relationships[1].variable.empty());
+}
+
+TEST(ParserTest, RefusesANamedListOfRelationships) {
+  // Even *1 binds a list in Cypher.
+  for (std::string hops : {"*", "*1", "*2"}) {
+    auto query = Parse("MATCH (a)-[r:KNOWS" + hops + "]-(b) RETURN r.weight");
+    EXPECT_EQ(query.status().message(),
+              "expected ] (a variable can't name a list of relationships yet) "
+              "at 18, not *");
+  }
+}
+
+TEST(ParserTest, TellsAVariableNamedDistinctFromTheKeyword) {
+  auto query = Parse("MATCH ()-[distinct:EATS]->() RETURN distinct.source");
+  ASSERT_TRUE(query.ok()) << query.status();
+  EXPECT_FALSE(query->distinct);
+  EXPECT_EQ(query->returns[0].variable, "distinct");
+  query = Parse("MATCH ()-[distinct:EATS]->() RETURN DISTINCT distinct.source");
+  ASSERT_TRUE(query.ok()) << query.status();
+  EXPECT_TRUE(query->distinct);
+}
+
 TEST(ParserTest, ReadsAShortestPath) {
   absl::StatusOr<Query> query = Parse(
       "MATCH p = shortestPath((a {name: 'Tawny owl'})-[:EATS*]-(b {name: "

@@ -39,9 +39,11 @@ struct RelationshipPattern {
   // The property a cheapest path adds up, as in -[:KNOWS* WSHORTEST(weight)]-,
   // which is how Kùzu writes it.
   std::string weight;
+  // The name of a single relationship, such as r in -[r:KNOWS]->.
+  std::string variable{};
 };
 
-// A variable's property, such as a.name or b.weight_g.
+// A node's or relationship's property, such as a.name or r.weight.
 struct PropertyLookup {
   std::string variable;
   std::string key;

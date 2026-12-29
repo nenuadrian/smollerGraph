@@ -30,8 +30,8 @@ struct Step {
     // `types` goes to from the node in slot `from`, in slot `to`, or comes
     // from, when its direction is in.
     kExpand,
-    // The rows whose node in slot `from` has a property `text` that compares
-    // with `value` as `op` says.
+    // The rows whose node or relationship in slot `from` has a property
+    // `text` that compares with `value` as `op` says.
     kFilter,
     // The rows whose node in slot `from` has the label `text`.
     kHasLabel,
@@ -56,16 +56,20 @@ struct Step {
   std::string weight{};
   // The relationship types an expand or a path follows.
   std::vector<std::string> types{};
+  // The variable of the relationship an expand finds or a filter tests.
+  std::string relationship{};
 };
 
 // A column of what a plan returns: its heading, such as b.name, p or
-// length(p), and the property of the node in a slot that it returns, or with
-// no slot, the row's path, or a function of it, its length or its cost.
+// length(p), and the property of a node or relationship in a slot. With no
+// slot it returns the row's path, its length or its cost.
 struct Column {
   std::string heading;
   int slot = -1;
   std::string key;
   std::string function;
+  // Read the relationship an expand followed to this slot.
+  bool on_relationship = false;
 };
 
 // How to answer a query: where to start, and where to go from there.
@@ -83,19 +87,20 @@ struct Plan {
 // Plans a query, starting from the node of its pattern that's cheapest to
 // find, or for a shortest path, finding both its nodes, and then the path.
 // Returns an error when the query compares or returns a variable its pattern
-// doesn't have, gives two nodes one variable, or has a pattern it can't plan.
+// doesn't have, reuses a variable, or has a pattern it can't plan.
 absl::StatusOr<Plan> PlanQuery(const Query& query);
 
 // The plan's steps, a line each, in the order they run, as EXPLAIN shows them.
 std::string Explain(const Plan& plan);
 
-// A value a query returns, and the node it's a property of. A node without
-// the property returns Cypher's null, which is no value. A path, or a function
-// of it, comes with the path, and its first node.
+// A property and the node it belongs to, or for a relationship property,
+// the relationship and the node reached along it. A missing property gives
+// Cypher's null. A path or a function of it comes with its first node.
 struct Cell {
   NodeId node;
   std::optional<Value> value;
   Path path;
+  RelationshipId relationship = kNoRelationship;
 };
 
 // What a query returns: a row for each match of its pattern, with a cell for

@@ -146,6 +146,26 @@ TEST(PlanTest, RefusesWhatItCannotReturn) {
             "hops between them, such as (a)-[:KNOWS*]-(b)");
 }
 
+TEST(PlanTest, NamesTheRelationshipEvenWhenExpandingBackwards) {
+  EXPECT_EQ(Explained("MATCH (a)-[r:KNOWS|LIKES]->(b {name: 'Bob'}) "
+                      "WHERE r.weight < 5 AND a.name = 'Ada' "
+                      "RETURN a.name, r.weight"),
+            "NodeIndexSeek (b {name: 'Bob'})\n"
+            "Expand (b)<-[r:KNOWS|LIKES]-(a)\n"
+            "Filter r.weight < 5\n"
+            "Filter a.name = 'Ada'\n"
+            "Return a.name, r.weight\n");
+}
+
+TEST(PlanTest, RefusesAmbiguousRelationshipNamesAndBareRelationships) {
+  EXPECT_EQ(Explained("MATCH (a)-[r:KNOWS]-(r) RETURN r.name"),
+            "the variable r is on a node and a relationship");
+  EXPECT_EQ(Explained("MATCH (a)-[r:KNOWS]-(b)-[r:LIKES]-(c) RETURN r.weight"),
+            "the variable r is on two relationships");
+  EXPECT_EQ(Explained("MATCH (a)-[r:KNOWS]-(b) RETURN r"),
+            "a relationship is returned by its properties, such as r.weight");
+}
+
 // The values a query returns, a row to a string, with commas between columns.
 std::vector<std::string> Answers(const Graph& graph, const std::string& text) {
   absl::StatusOr<Result> result = Execute(graph, text);
@@ -408,6 +428,55 @@ TEST(WeightedRunTest, AddsUpTheWeightsOfACheapestPath) {
             std::vector<std::string>{
                 "(Ada)-[:KNOWS {weight: 2}]->(Cy)-[:KNOWS {weight: 3}]->(Dee), "
                 "2, 5"});
+}
+
+TEST(WeightedRunTest, FiltersAndReturnsPropertiesOfTheMatchedRelationship) {
+  std::istringstream facts(
+      "(Ada)-[:KNOWS {weight: 2, source: 'Book'}]->(Bob)\n"
+      "(Ada)-[:KNOWS {weight: 7}]->(Bob)\n"
+      "(Ada)-[:KNOWS]->(Cy)\n");
+  Graph graph;
+  ASSERT_EQ(LoadFacts(facts, graph), absl::OkStatus());
+  using Rows = std::vector<std::string>;
+  EXPECT_EQ(Answers(graph,
+                    "MATCH (a {name: 'Ada'})-[r:KNOWS]->(b) "
+                    "RETURN b.name, r.weight"),
+            Rows({"Bob, 2", "Bob, 7", "Cy, null"}));
+  EXPECT_EQ(Answers(graph,
+                    "MATCH (a)-[r:KNOWS]->(b) "
+                    "WHERE r.weight < 5 AND r.source STARTS WITH 'Bo' "
+                    "RETURN r.source, r.weight"),
+            Rows({"Book, 2"}));
+  EXPECT_EQ(Answers(graph, "MATCH (a)-[r:KNOWS]->(b) RETURN DISTINCT r.source"),
+            Rows({"Book", "null"}));
+  // An absent weight fails even the not-equal comparison.
+  EXPECT_EQ(Answers(graph,
+                    "MATCH (a)-[r:KNOWS]->(b) "
+                    "WHERE r.weight <> 2 RETURN b.name, r.weight"),
+            Rows({"Bob, 7"}));
+  // Both expands start at Bob. Each has to remember which of the two
+  // relationships to Ada it followed.
+  EXPECT_EQ(Answers(graph,
+                    "MATCH (a)-[r:KNOWS]->(b {name: 'Bob'})<-[s:KNOWS]-(c) "
+                    "WHERE r.weight < 5 AND s.weight > 5 "
+                    "RETURN r.weight, s.weight"),
+            Rows({"2, 7"}));
+}
+
+TEST(WeightedRunTest, KeepsTheRelationshipIdEvenForAMissingProperty) {
+  Graph graph;
+  NodeId ada = graph.AddNode("Ada");
+  NodeId bob = graph.AddNode("Bob");
+  RelationshipId follows = graph.AddRelationship(ada, "FOLLOWS", bob);
+  auto result =
+      Execute(graph, "MATCH (a)-[r:FOLLOWS]->(b) RETURN b.name, r.weight");
+  ASSERT_TRUE(result.ok()) << result.status();
+  ASSERT_EQ(result->rows.size(), 1);
+  ASSERT_EQ(result->rows[0].size(), 2);
+  EXPECT_EQ(result->rows[0][0].node, bob);
+  EXPECT_EQ(result->rows[0][0].relationship, kNoRelationship);
+  EXPECT_EQ(result->rows[0][1].relationship, follows);
+  EXPECT_FALSE(result->rows[0][1].value);
 }
 
 }  // namespace
