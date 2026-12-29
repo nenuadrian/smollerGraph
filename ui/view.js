@@ -35,6 +35,15 @@ export function layout() {
       .force('y', d3.forceY());
 }
 
+// A drag's mouse event has its own coordinates. On a touch screen the
+// coordinates belong to the finger D3 is following.
+function dragPointer(event) {
+  const source = event.sourceEvent;
+  if (!source.changedTouches) return source;
+  return Array.from(source.changedTouches)
+      .find((touch) => touch.identifier === event.identifier);
+}
+
 export class GraphView {
   // Draws on `canvas`, and calls onSelect with a node when it's clicked, and
   // onExpand with a node when it's double-clicked.
@@ -69,7 +78,7 @@ export class GraphView {
       this.draw();
     });
     const drag = d3.drag()
-                     .subject((event) => this.nodeAt(event.sourceEvent))
+                     .subject((event) => this.nodeAt(dragPointer(event)))
                      .on('start',
                          (event) => {
                            this.simulation.alphaTarget(0.3).restart();
@@ -79,12 +88,12 @@ export class GraphView {
                      .on('drag',
                          (event) => {
                            const [x, y] = this.transform.invert(
-                               d3.pointer(event.sourceEvent, canvas));
+                               d3.pointer(dragPointer(event), canvas));
                            event.subject.fx = x - canvas.clientWidth / 2;
                            event.subject.fy = y - canvas.clientHeight / 2;
                          })
                      .on('end', (event) => {
-                       this.simulation.alphaTarget(0);
+                       if (!event.active) this.simulation.alphaTarget(0);
                        event.subject.fx = null;
                        event.subject.fy = null;
                      });
