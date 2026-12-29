@@ -65,6 +65,7 @@ propose one.
 ## Open the pull request
 
 - Push your branch to your fork and open the pull request against `main`, with one change in it.
+- You don't need to ask for a review, since GitHub requests mine when you open the pull request.
 - CI builds the project and runs the tests, the style checks and clang-tidy. GitHub holds it on your
   first pull request until I approve it. These two do most of the same on your machine, with Docker.
 
