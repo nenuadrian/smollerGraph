@@ -101,6 +101,7 @@ extra_css:
   - assets/stylesheets/theme.css
 
 extra_javascript:
+  - assets/javascripts/hello.js
   - assets/javascripts/search-key.js
   - assets/javascripts/zoom.js
   - assets/javascripts/diagrams.js
