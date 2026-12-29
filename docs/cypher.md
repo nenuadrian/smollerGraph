@@ -1,0 +1,196 @@
+# Query the animals with Cypher
+
+What does a red fox eat? Which plants feed those animals? In Cypher you draw the part
+of the graph you want to find. A pair of parentheses stands for a node, and an arrow
+between two nodes stands for a relationship.
+
+## Load the animals
+
+From the root of a [source build](building.md), load the
+[animal facts](sample-graphs.md#the-facts-file) once into a new graph.
+
+```bash
+./build/sg load animals.sg examples/data/animals.txt
+```
+
+Run a query with `./build/sg query animals.sg "…"`, putting the query between the quotes.
+For the examples below, open the shell instead and paste one line at a time.
+
+```bash
+./build/sg shell animals.sg
+```
+
+Leave the shell with Ctrl+D on a blank line (Ctrl+Z then Enter on Windows).
+The examples show the column headings and rows. The time and page counts vary.
+With the [0.24.0 download](downloads.md), use `./sg`, `data/animals.txt` and one
+`./sg query` per example. The shell, string comparisons such as `STARTS WITH`,
+named relationships and `LIMIT` came later.
+
+## Find nodes with MATCH
+
+`MATCH` finds the nodes that fit the pattern. In `(a:Animal)`, `a` is a name you give
+the node for this query, and `Animal` is a label in the graph. `RETURN` picks the
+columns. A dot reads a property of the node.
+
+```cypher
+MATCH (a:Animal) RETURN a.name, a.legs
+```
+
+```text
+a.name | a.legs
+Red fox | 4
+Rabbit | 4
+Field mouse | 4
+Tawny owl | 2
+```
+
+## Filter with WHERE
+
+Which four-legged animals weigh less than a kilogram? The file gives weights in grams.
+With `AND`, both comparisons must hold for a row to pass.
+
+```cypher
+MATCH (a:Animal) WHERE a.legs = 4 AND a.weight_g < 1000 RETURN a.name, a.weight_g
+```
+
+```text
+a.name | a.weight_g
+Field mouse | 25
+```
+
+The comparison operators are `=`, `<>`, `<`, `<=`, `>` and `>=`. For text,
+`STARTS WITH`, `ENDS WITH` and `CONTAINS` match a prefix, a suffix and a substring.
+The letters in the text are case-sensitive.
+
+```cypher
+MATCH (a:Animal) WHERE a.name STARTS WITH 'R' RETURN a.name
+```
+
+```text
+a.name
+Red fox
+Rabbit
+```
+
+## Follow a relationship
+
+The fox is a single starting point. Put its name in braces, and follow each outgoing
+`EATS` arrow. Give the relationship a name, `r`, to read a property of the arrow itself.
+Only one of these facts has a source. The other gives `null`.
+
+```cypher
+MATCH (a {name: 'Red fox'})-[r:EATS]->(b) RETURN b.name, r.source
+```
+
+```text
+b.name | r.source
+Rabbit | Wikipedia
+Field mouse | null
+```
+
+Who eats the field mouse? Start at the mouse and point the arrow back at it.
+
+```cypher
+MATCH (m {name: 'Field mouse'})<-[:EATS]-(a) RETURN a.name
+```
+
+```text
+a.name
+Red fox
+Tawny owl
+```
+
+Leave the arrowhead off to follow a relationship either way. A bar lets the same step
+follow either of two types. Here the owl belongs to a class and lives in a habitat.
+
+```cypher
+MATCH (a:Animal)-[:IS_A|LIVES_IN]->(b) WHERE a.legs = 2 RETURN b.name
+```
+
+```text
+b.name
+Bird
+Forest
+```
+
+## Remove duplicates and limit the rows
+
+Two animals live in each habitat. Returning the name of the habitat alone gives four
+rows. `DISTINCT` keeps one row for each different set of returned values.
+
+```cypher
+MATCH (a:Animal)-[:LIVES_IN]->(h) RETURN DISTINCT h.name
+```
+
+```text
+h.name
+Forest
+Meadow
+```
+
+`LIMIT` caps the rows after `DISTINCT`. The habitat you get depends on the order the
+query finds them in. A limit of zero keeps just the column heading.
+
+```cypher
+MATCH (a:Animal)-[:LIVES_IN]->(h) RETURN DISTINCT h.name LIMIT 1
+```
+
+```text
+h.name
+Forest
+```
+
+## Walk two hops or find a shortest path
+
+Which plants feed the animals the fox eats? `*2` follows exactly two `EATS` arrows.
+The middle node can be either the rabbit or the field mouse.
+
+```cypher
+MATCH (a {name: 'Red fox'})-[:EATS*2]->(p:Plant) RETURN p.name
+```
+
+```text
+p.name
+Clover
+Wheat
+```
+
+To see how the fox reaches wheat, name the path `p` and use `shortestPath` with a
+star in place of a fixed hop count. `p` shows the route. `length(p)` counts its
+relationships.
+
+```cypher
+MATCH p = shortestPath((a {name: 'Red fox'})-[:EATS*]->(b {name: 'Wheat'})) RETURN p, length(p)
+```
+
+```text
+p | length(p)
+(Red fox)-[:EATS]->(Field mouse)-[:EATS]->(Wheat) | 2
+```
+
+## Read the plan
+
+Put `EXPLAIN` before a query to see how it would run. Here the database looks up
+the fox by name, follows its outgoing `EATS` relationships and reads each food's name.
+
+```cypher
+EXPLAIN MATCH (a {name: 'Red fox'})-[:EATS]->(b) RETURN b.name
+```
+
+```text
+NodeIndexSeek (a {name: 'Red fox'})
+Expand (a)-[:EATS]->(b)
+Return b.name
+```
+
+## What is missing?
+
+smollerGraph reads [a subset of Cypher](decisions/0013-a-subset-of-cypher.md).
+These are some differences you may notice coming from Neo4j.
+
+| Feature | What you can do today |
+|---|---|
+| `OR` in `WHERE` | Run separate queries. The bar between relationship types only applies to that step. |
+| [`count()`](https://github.com/smollerGraph/smollerGraph/issues/9) | Read the row count that `sg` prints after the results. |
+| [`ORDER BY`](https://github.com/smollerGraph/smollerGraph/issues/8) | Sort the returned rows outside `sg`. Applying `LIMIT` first can leave out a row you wanted. |
+| Writes such as `CREATE` and `SET` | Edit the [facts file](sample-graphs.md#the-facts-file) and load it into a fresh graph. |

@@ -15,6 +15,7 @@ nav:
       - Downloads: downloads.md
       - Building and running: building.md
       - The sample graphs: sample-graphs.md
+      - Query the animals with Cypher: cypher.md
       - The UI and the explorer: ui.md
       - In another project: library.md
       - On a phone: phone.md
