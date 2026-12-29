@@ -152,7 +152,8 @@ function mark(index) {
   searchInput.attr('aria-activedescendant', index < 0 ? null : 'name-' + index);
   suggestions.selectAll('li').attr('aria-selected', (_, i) => i === index);
   if (index >= 0) {
-    suggestions.selectAll('li').nodes()[index].scrollIntoView({block: 'nearest'});
+    suggestions.selectAll('li').nodes()[index].scrollIntoView(
+        {block: 'nearest'});
   }
 }
 
