@@ -79,19 +79,27 @@ NodeId AddWithProperties(Graph& graph, const Part& part) {
 }  // namespace
 
 absl::Status LoadFacts(std::istream& in, Graph& graph) {
+  constexpr std::string_view kUtf8Bom = "\xEF\xBB\xBF";
   std::string line;
   size_t number = 0;
   while (std::getline(in, line)) {
     ++number;
-    if (line.empty() || line.starts_with('#')) continue;
+    if (number == 1 && line.starts_with(kUtf8Bom)) {
+      line.erase(0, kUtf8Bom.size());
+    }
+    if (line.ends_with('\r')) line.pop_back();
+    // Keep the original spacing in the error message.
+    std::string_view fact = line;
+    while (fact.ends_with(' ') || fact.ends_with('\t')) fact.remove_suffix(1);
+    if (fact.empty() || fact.starts_with('#')) continue;
     auto error = [&](std::string_view reason) {
       return absl::InvalidArgumentError(
           absl::StrCat("line ", number, ": ", reason, ": ", line));
     };
-    if (!line.starts_with('(')) return error("expected '('");
-    if (!line.ends_with(')')) return error("expected ')'");
+    if (!fact.starts_with('(')) return error("expected '('");
+    if (!fact.ends_with(')')) return error("expected ')'");
     // What's inside the first and the last bracket.
-    std::string_view text = std::string_view(line).substr(1, line.size() - 2);
+    std::string_view text = fact.substr(1, fact.size() - 2);
     size_t open = text.find(")-[:");
     size_t close = text.find("]->(");
     // A fact is a node on its own, or a node, a relationship and a node.

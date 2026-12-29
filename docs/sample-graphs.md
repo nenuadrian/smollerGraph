@@ -6,6 +6,9 @@
 file [`examples/data/animals.txt`](https://github.com/nenuadrian/smollerGraph/blob/main/examples/data/animals.txt) is a
 short one, and the archive of a release has it as `data/animals.txt`.
 
+`sg load` accepts both LF and CRLF line endings and an optional UTF-8 byte order mark at the start of the file.
+It skips blank lines and ignores spaces and tabs after a fact.
+
 ```text
 # People and what they wrote
 (Ada:Person {born: 1815, field: 'maths'})
