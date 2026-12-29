@@ -145,9 +145,13 @@ bool Compare(const std::optional<Value>& property, const std::string& op,
              const Value& value) {
   if (!property) return false;
   if (property->index() != value.index()) return op == "<>";
-  if (op == "STARTS WITH") {
+  if (op == "STARTS WITH" || op == "ENDS WITH" || op == "CONTAINS") {
     const auto* text = std::get_if<std::string>(&*property);
-    return text != nullptr && text->starts_with(std::get<std::string>(value));
+    if (text == nullptr) return false;
+    const auto& part = std::get<std::string>(value);
+    if (op == "STARTS WITH") return text->starts_with(part);
+    if (op == "ENDS WITH") return text->ends_with(part);
+    return text->find(part) != std::string::npos;
   }
   std::strong_ordering order = *property <=> value;
   if (op == "=") return order == 0;

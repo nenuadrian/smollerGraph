@@ -106,6 +106,20 @@ TEST(ParserTest, ReadsStartsWithAsOneComparison) {
             "expected WITH at 30, not Ra");
 }
 
+TEST(ParserTest, ReadsContainsAndEndsWith) {
+  absl::StatusOr<Query> query = Parse(
+      "MATCH (a) WHERE a.name cOnTaInS 'ed' AND a.name eNdS wItH 'fox' "
+      "RETURN a.name");
+  ASSERT_TRUE(query.ok()) << query.status();
+  ASSERT_EQ(query->where.size(), 2);
+  EXPECT_EQ(query->where[0].op, "CONTAINS");
+  EXPECT_EQ(query->where[1].op, "ENDS WITH");
+  EXPECT_EQ(Parse("MATCH (a) WHERE a.name ENDS 'fox' RETURN a.name")
+                .status()
+                .message(),
+            "expected WITH at 28, not fox");
+}
+
 TEST(ParserTest, ReadsKeywordsInAnyCase) {
   absl::StatusOr<Query> query =
       Parse("explain match (a)-[:IS_A]->() return a.name");
