@@ -1,0 +1,44 @@
+name: Contributor role
+
+# Tells the author of a merged pull request, once, how to get the contributor role on Discord. It has the token of
+# this repository because the comment needs it, which is why it runs none of the pull request's code.
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  comment:
+    if: >-
+      github.event.pull_request.merged && github.event.pull_request.user.type == 'User' &&
+      github.event.pull_request.user.id != github.event.repository.owner.id &&
+      github.event.pull_request.user.login != 'nenuadrian'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.number }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
+      # Pull requests merged before this workflow existed got no comment.
+      SINCE: "2026-12-29T09:35:07Z"
+      TEXT: |
+        This is merged, which means you can have the **smollerGraph contributor** role on our Discord if you like. It opens a private channel for contributors.
+
+        1. Join us at https://discord.gg/76QJPm5XfZ.
+        2. In Discord, open User Settings, then Connections, and add your GitHub account.
+        3. Open the menu under the server's name, choose Linked Roles, and pick "smollerGraph contributor". The "Contributor" role there covers nanoMMO, mvGPT and smollerGraph together.
+
+        Your merged pull requests are counted when you pick the role, and GitHub can take a few minutes to list a new one.
+    steps:
+      - run: |
+          earlier=$(gh api "repos/$REPO/issues?state=closed&creator=$AUTHOR&per_page=100" --paginate --jq \
+            ".[] | select(.pull_request.merged_at != null and .pull_request.merged_at > \"$SINCE\" and .number != $NUMBER) | .number")
+          if [ -n "$earlier" ]; then
+            echo "$AUTHOR had the comment on an earlier pull request."
+            exit 0
+          fi
+          gh api "repos/$REPO/issues/$NUMBER/comments" -f body="$TEXT" --jq .html_url
