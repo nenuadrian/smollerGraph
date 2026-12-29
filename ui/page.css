@@ -286,7 +286,8 @@ main {
 
 #inspector {
   display: none;
-  width: 420px;
+  box-sizing: border-box;
+  width: min(420px, 100vw);
   padding: 16px 22px;
   border-left: 1px solid var(--line);
   background: var(--panel);
@@ -329,4 +330,52 @@ main {
   padding: 8px 0;
   border-top: 1px solid var(--line);
   white-space: pre-line;
+}
+
+#inspector .close {
+  float: right;
+}
+
+/* In a phone or a small window the three columns stack: the query first,
+   then the graph and the table, and the inspector under them when a node
+   is picked, so nothing needs scrolling sideways. */
+@media (max-width: 900px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(60vh, 1fr) auto;
+  }
+
+  header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  #search {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  #search input {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  #queries {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    overflow-y: visible;
+  }
+
+  main {
+    min-height: 60vh;
+  }
+
+  #inspector {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--line);
+    overflow-y: visible;
+  }
 }
