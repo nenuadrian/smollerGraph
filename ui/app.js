@@ -187,11 +187,13 @@ search.on('submit', (event) => {
 
 searchInput.on('blur', closeNames).on('keydown', (event) => {
   if (event.isComposing) return;
+  const size = suggestions.selectAll('li').size();
   if (event.key === 'Escape') {
+    // With no names to dismiss, let Escape reach the inspector.
+    if (size) event.stopPropagation();
     closeNames();
     return;
   }
-  const size = suggestions.selectAll('li').size();
   if (!size || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
   event.preventDefault();
   if (event.key === 'ArrowDown') {
