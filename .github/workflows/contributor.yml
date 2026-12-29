@@ -10,7 +10,7 @@ permissions: {}
 
 jobs:
   comment:
-    if: github.repository == 'nenuadrian/smollerGraph'
+    if: github.repository == 'smollerGraph/smollerGraph'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
