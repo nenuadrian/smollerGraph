@@ -189,7 +189,7 @@ ENTRYPOINT ["tini", "--", "sg"]
 CMD ["serve", "wikidata.sg", "8474", "0.0.0.0"]
 
 # The docs, the explorer at explorer/, and the coverage report at coverage/,
-# so GitHub Pages serves all three.
+# as https://smollergraph.github.io has them.
 FROM scratch AS docs
 COPY --from=docs-site /site /
 COPY --from=explorer /src/build-web/explorer /explorer

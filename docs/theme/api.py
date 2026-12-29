@@ -19,7 +19,7 @@ from pathlib import Path
 
 import yaml
 
-GITHUB = "https://github.com/nenuadrian/smollerGraph/blob/main/"
+GITHUB = "https://github.com/smollerGraph/smollerGraph/blob/main/"
 # The code that the reference covers, from the root of the repository: the library's headers.
 SOURCES = ["include"]
 # The namespace all of it is in, which the reference leaves off names.
@@ -477,7 +477,7 @@ def index_page(api):
     lines = [
         "# API reference",
         "",
-        "The C++ API of the servers, the client and the tools, made from the comments in their headers "
+        "The C++ API of the library and the server that sg runs, made from the comments in their headers "
         "each time the docs are built, with what each header declares and a link to its line on GitHub. "
         "It covers what has a comment, while the guide pages explain how the parts fit together, and "
         "a guide page's In the code section links back to the headers here.",

@@ -27,18 +27,27 @@ jobs:
       - name: Check GDB's printers for our types
         run: docker build --target debug .
 
-      # The API docs, with the explorer, built as WebAssembly, and the test
-      # coverage report, go up from the public repository, where each episode
-      # arrives once it's out. The private one, which spends Actions minutes,
-      # doesn't build them.
-      - name: Build the API docs, the explorer and the coverage report
-        if: ${{ !github.event.repository.private }}
-        run: docker build --target docs --output site .
+  # The docs, with the explorer, built as WebAssembly, and the test coverage
+  # report. The private repository, which spends Actions minutes, doesn't
+  # build them.
+  docs:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
 
-      - if: ${{ !github.event.repository.private }}
-        uses: actions/upload-pages-artifact@v5
+      # The docs link the paths they name to GitHub, and the build has no git.
+      - name: Build the docs, the explorer and the coverage report
+        run: |
+          git ls-files > docs/theme/files.txt
+          docker build --target docs --output site .
+
+      - uses: actions/upload-artifact@v7
         with:
+          name: docs
           path: site
+          retention-days: 3
 
   # The Android app in examples/android-friends, on the code in hand, with the
   # SDK, the newest NDK and the Java that GitHub's Ubuntu runners have, so a
@@ -77,20 +86,10 @@ jobs:
       tag: latest
       publish: ${{ github.ref == 'refs/heads/main' }}
 
-  # Each push to the public repository's main publishes its API docs on GitHub
-  # Pages, at https://nenuadrian.github.io/smollerGraph/, the explorer at
-  # https://nenuadrian.github.io/smollerGraph/explorer/, and the coverage
-  # report at https://nenuadrian.github.io/smollerGraph/coverage/.
-  docs:
-    if: github.ref == 'refs/heads/main' && !github.event.repository.private
-    needs: test
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v5
+  # Each push to main updates https://smollergraph.github.io, once the tests
+  # pass.
+  website:
+    if: github.ref == 'refs/heads/main' && github.repository == 'smollerGraph/smollerGraph'
+    needs: [test, docs]
+    uses: ./.github/workflows/website.yml
+    secrets: inherit

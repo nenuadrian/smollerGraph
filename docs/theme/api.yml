@@ -12,7 +12,7 @@ sections:
     areas:
       - page: storage
         title: Storage
-        guide: index.md
+        guide: how-it-works.md
         intro: How a graph is kept in a folder of files, in pages of 4 KiB that a buffer pool keeps in memory, with its nodes, relationships and properties in fixed-size records, its names in a B+ tree and its labels and types as tokens.
         headers:
           - include/smollergraph/pager

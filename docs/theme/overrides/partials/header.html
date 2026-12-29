@@ -1,0 +1,43 @@
+{#- The header, dark in both schemes, with the name as a Cypher node, the sections as tabs, the explorer,
+    the episodes and the pages about the project beside them, then search and the switch between light and dark.
+
+    The name and the tabs carry the theme's "logo" and "tabs" component names, as their links are
+    relative to the page, and instant navigation keeps the header and swaps those two for the new page's. -#}
+{% macro first_page(item) -%}
+  {%- set first = item.children | first -%}
+  {%- if first.children -%}{{ first_page(first) }}{%- else -%}{{ first.url | url }}{%- endif -%}
+{%- endmacro %}
+<header class="md-header" data-md-component="header">
+  <div class="md-header__inner">
+    <label class="md-header__button md-icon docs-menu" for="__drawer">
+      {% set icon = config.theme.icon.menu or "material/menu" %}
+      {% include ".icons/" ~ icon ~ ".svg" %}
+    </label>
+    <a class="docs-brand" href="{{ nav.homepage.url | url }}" data-md-component="logo">
+      <span translate="no"><i>(</i>{{ config.site_name }}<i>)</i></span>
+    </a>
+    <nav class="docs-sections" aria-label="Sections" data-md-component="tabs">
+      {% for item in nav.items if item.children %}
+        <a href="{{ first_page(item) }}"{% if item.active %} aria-current="true"{% endif %}>{{ item.title }}</a>
+      {% endfor %}
+      <a class="docs-elsewhere" href="{{ config.extra.website }}explorer/">Explorer</a>
+      <a class="docs-elsewhere" href="{{ config.extra.website }}episodes/">Episodes</a>
+      {% for item in nav.items if item.is_page and not item.is_homepage %}
+        <a class="docs-elsewhere" href="{{ item.url | url }}"{% if item.active %} aria-current="true"{% endif %}>{{ item.title }}</a>
+      {% endfor %}
+    </nav>
+    <div class="docs-tools">
+      {#- A plain link to the repository, without the theme's widget that asks GitHub for its stars. -#}
+      <a class="docs-repo" href="{{ config.repo_url }}" title="smollerGraph on GitHub">
+        {% include ".icons/fontawesome/brands/github.svg" %}
+        <span>GitHub</span>
+      </a>
+      <label class="md-header__button md-icon docs-search-button" for="__search">
+        {% include ".icons/docs/search.svg" %}
+      </label>
+      {% include "partials/search.html" %}
+      {% include "partials/palette.html" %}
+      {% include "partials/javascripts/palette.html" %}
+    </div>
+  </div>
+</header>

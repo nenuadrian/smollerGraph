@@ -10,7 +10,7 @@ cpp-httplib for `sg serve`, which that project builds by naming it. Each release
 include(FetchContent)
 FetchContent_Declare(
   smollergraph
-  URL https://github.com/nenuadrian/smollerGraph/archive/refs/tags/v0.24.0.tar.gz
+  URL https://github.com/smollerGraph/smollerGraph/archive/refs/tags/v0.24.0.tar.gz
 )
 FetchContent_MakeAvailable(smollergraph)
 target_link_libraries(your_target PRIVATE smollergraph::smollergraph)

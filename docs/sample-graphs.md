@@ -3,7 +3,7 @@
 ## The facts file
 
 `sg load` reads a text file with one fact a line, which is a node, or two nodes with a relationship between them. The
-file [`examples/data/animals.txt`](https://github.com/nenuadrian/smollerGraph/blob/main/examples/data/animals.txt) is a
+file [`examples/data/animals.txt`](https://github.com/smollerGraph/smollerGraph/blob/main/examples/data/animals.txt) is a
 short one, and the archive of a release has it as `data/animals.txt`.
 
 `sg load` accepts both LF and CRLF line endings and an optional UTF-8 byte order mark at the start of the file.

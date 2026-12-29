@@ -1,7 +1,8 @@
 """Turns llvm-cov's report, as tools/coverage.sh writes it, into pages that
 look like the docs: a summary, index.html, with the totals, a line for
 each episode's coverage, and a bar for each file, which links to llvm-cov's
-page for it, restyled, and a badge, badge.svg, for the README.
+page for it, restyled, and a badge, as badge.svg for the README and as
+badge.json for the website, where shields.io draws it.
 
     python3 tools/coverage_report.py coverage
 
@@ -18,10 +19,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = "https://nenuadrian.github.io/smollerGraph/"
+DOCS = "https://smollergraph.github.io/"
 FONTS = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;600"
          "&family=JetBrains+Mono:wght@500;700&display=swap")
-CODE = "https://github.com/nenuadrian/smollerGraph"
+CODE = "https://github.com/smollerGraph/smollerGraph"
 
 
 def percent(part):
@@ -148,6 +149,13 @@ def badge(value):
 """
 
 
+def badge_data(value):
+    """The badge's text and color, for shields.io's endpoint badge."""
+    color = "c8f169" if value >= 90 else "yellow" if value >= 75 else "red"
+    return json.dumps({"schemaVersion": 1, "label": "coverage",
+                       "message": f"{value:.0f}%", "color": color}) + "\n"
+
+
 def restyle(out):
     """Gives llvm-cov's pages the docs' look, and a way back to the summary."""
     pages = out / "llvm-cov"
@@ -197,6 +205,7 @@ def main():
         page = page.replace("{{" + key + "}}", value)
     (out / "index.html").write_text(page)
     (out / "badge.svg").write_text(badge(percent(totals["lines"])))
+    (out / "badge.json").write_text(badge_data(percent(totals["lines"])))
     restyle(out)
 
 

@@ -26,7 +26,7 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 include(FetchContent)
 FetchContent_Declare(
   smollergraph
-  URL https://github.com/nenuadrian/smollerGraph/archive/refs/tags/v0.24.0.tar.gz
+  URL https://github.com/smollerGraph/smollerGraph/archive/refs/tags/v0.24.0.tar.gz
 )
 FetchContent_MakeAvailable(smollergraph)
 

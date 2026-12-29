@@ -23,6 +23,6 @@ open coverage/index.html
 `coverage/index.html` has the totals, the lines covered at the end of each episode, and a bar for
 each file, which links to llvm-cov's page for it, with the times the tests ran each line. CI
 publishes it with the docs, at
-[nenuadrian.github.io/smollerGraph/coverage](https://nenuadrian.github.io/smollerGraph/coverage/).
+[smollergraph.github.io/coverage](https://smollergraph.github.io/coverage/).
 Each episode's numbers are in `docs/coverage/history.csv`, which `tools/coverage_history.sh`
 measured, each episode's code built as it was. A release adds its own row.

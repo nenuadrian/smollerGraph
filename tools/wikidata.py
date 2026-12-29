@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 
 ENDPOINT = "https://query.wikidata.org/sparql"
-AGENT = "smollerGraph (https://smollergraph.nenuadrian.com)"
+AGENT = "smollerGraph (https://smollergraph.github.io)"
 # The two classes, Mammalia and Aves, and the ranks we keep, by their ids.
 CLASSES = ["Q7377", "Q5113"]
 RANKS = {
