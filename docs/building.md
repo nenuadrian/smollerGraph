@@ -72,6 +72,18 @@ left, `<-[:EATS]-`, or either way, `-[:EATS]-`, for one hop or `*N`, then an opt
 comparisons joined by `AND`, such as `b.weight_g < 1000`, and `RETURN [DISTINCT]` properties of its
 variables. An optional `LIMIT n` after the returned columns caps the number of rows after duplicates
 are removed with `DISTINCT`; `LIMIT 0` returns the column headings but no rows.
+
+A match can visit a node again, but it can use each relationship only once, even when following
+it the other way. Two relationships between the same nodes count separately. This query asks what
+else the animals that eat a field mouse eat.
+
+```bash
+./build/sg query animals.sg "MATCH (m {name: 'Field mouse'})<-[:EATS]-(a)-[:EATS]->(b) RETURN a.name, b.name"
+```
+
+The only row is `Red fox | Rabbit`. Going back to the field mouse would use the same relationship
+twice.
+
 `MATCH p = shortestPath((a {name: 'Red fox'})-[:PARENT_TAXON*]-(b {name: 'Lion'}))`
 finds a shortest path between two nodes, which `RETURN p` returns, and `length(p)` its length.
 `MATCH p = (a {name: 'Person 1'})-[:KNOWS* WSHORTEST(weight)]-(b {name: 'Person 2'})`, as Kùzu

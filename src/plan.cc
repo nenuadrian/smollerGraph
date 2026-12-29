@@ -108,10 +108,10 @@ std::string Arrow(Direction direction, std::string_view type) {
                       direction == Direction::kOut ? "]->" : "]-");
 }
 
-// A row: a node in each of the plan's slots, and the path the plan found, for
-// a plan that finds one.
+// Each slot holds the node and the relationship that led to it. A seek
+// or a scan finds its node without following a relationship.
 struct Row {
-  std::vector<NodeId> nodes;
+  std::vector<Hop> slots;
   Path path;
 };
 
@@ -299,7 +299,9 @@ absl::StatusOr<Plan> PlanQuery(const Query& query) {
 
 Result Run(const Plan& plan, const Graph& graph) {
   // A single row to begin with, with its slots still to fill.
-  std::vector<Row> rows = {{std::vector<NodeId>(plan.slots.size()), {}}};
+  std::vector<Row> rows(1);
+  rows.front().slots.resize(plan.slots.size(), {kNoRelationship, 0});
+  bool expanded = false;
   for (const Step& step : plan.steps) {
     std::vector<Row> next;
     for (const Row& row : rows) {
@@ -307,44 +309,51 @@ Result Run(const Plan& plan, const Graph& graph) {
         case Step::Kind::kNodeIndexSeek:
           if (std::optional<NodeId> node = graph.Find(step.text)) {
             next.push_back(row);
-            next.back().nodes[step.to] = *node;
+            next.back().slots[step.to] = {kNoRelationship, *node};
           }
           break;
         case Step::Kind::kAllNodesScan:
           for (NodeId node = 0; node < graph.node_count(); ++node) {
             next.push_back(row);
-            next.back().nodes[step.to] = node;
+            next.back().slots[step.to] = {kNoRelationship, node};
           }
           break;
         case Step::Kind::kNodeByLabelScan:
           for (NodeId node = 0; node < graph.node_count(); ++node) {
             if (graph.label(node) != step.text) continue;
             next.push_back(row);
-            next.back().nodes[step.to] = node;
+            next.back().slots[step.to] = {kNoRelationship, node};
           }
           break;
         case Step::Kind::kExpand:
-          for (Hop hop :
-               graph.Hops(row.nodes[step.from], step.types, step.direction)) {
+          for (Hop hop : graph.Hops(row.slots[step.from].node, step.types,
+                                    step.direction)) {
+            // The first expand has nothing to check. Later ones can revisit
+            // a node, but can't reuse a relationship, even in reverse.
+            if (expanded &&
+                std::ranges::find(row.slots, hop.relationship,
+                                  &Hop::relationship) != row.slots.end()) {
+              continue;
+            }
             next.push_back(row);
-            next.back().nodes[step.to] = hop.node;
+            next.back().slots[step.to] = hop;
           }
           break;
         case Step::Kind::kFilter:
-          if (Compare(graph.FindProperty(row.nodes[step.from], step.text),
+          if (Compare(graph.FindProperty(row.slots[step.from].node, step.text),
                       step.op, step.value)) {
             next.push_back(row);
           }
           break;
         case Step::Kind::kHasLabel:
-          if (graph.label(row.nodes[step.from]) == step.text) {
+          if (graph.label(row.slots[step.from].node) == step.text) {
             next.push_back(row);
           }
           break;
         case Step::Kind::kShortestPath:
         case Step::Kind::kCheapestPath: {
-          NodeId from = row.nodes[step.from];
-          NodeId to = row.nodes[step.to];
+          NodeId from = row.slots[step.from].node;
+          NodeId to = row.slots[step.to].node;
           PathSearch search =
               step.kind == Step::Kind::kShortestPath
                   ? ShortestPath(graph, from, to, step.types, step.direction)
@@ -358,6 +367,7 @@ Result Run(const Plan& plan, const Graph& graph) {
         }
       }
     }
+    if (step.kind == Step::Kind::kExpand) expanded = true;
     rows = std::move(next);
   }
 
@@ -372,7 +382,7 @@ Result Run(const Plan& plan, const Graph& graph) {
     std::vector<std::optional<Value>> values;
     for (const Column& column : plan.returns) {
       if (column.slot >= 0) {
-        NodeId node = row.nodes[column.slot];
+        NodeId node = row.slots[column.slot].node;
         cells.push_back({.node = node,
                          .value = graph.FindProperty(node, column.key),
                          .path = {}});

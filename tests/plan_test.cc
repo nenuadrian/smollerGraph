@@ -222,6 +222,38 @@ TEST_F(RunTest, FollowsARelationshipEitherWay) {
             (std::vector<std::string>{"Wheat", "Red fox", "Tawny owl"}));
 }
 
+TEST_F(RunTest, DoesNotComeBackAlongTheSameRelationship) {
+  // What else do the animals that eat a field mouse eat?
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH (m {name: 'Field mouse'})<-[:EATS]-(a)-[:EATS]->(b) "
+                    "RETURN a.name, b.name"),
+            std::vector<std::string>{"Red fox, Rabbit"});
+}
+
+TEST(RelationshipRunTest, UsesEachRelationshipOnceAcrossAllHops) {
+  Graph graph;
+  NodeId ada = graph.AddNode("Ada");
+  NodeId bob = graph.AddNode("Bob");
+  graph.AddRelationship(ada, "KNOWS", bob);
+  EXPECT_TRUE(Answers(graph,
+                      "MATCH (a {name: 'Ada'})-[:KNOWS*2]-(b) "
+                      "RETURN b.name")
+                  .empty());
+
+  // The plan starts at Bob, follows one relationship to Ada, filters on
+  // her name, then follows the other from Bob. Either order works.
+  graph.AddRelationship(ada, "KNOWS", bob);
+  EXPECT_EQ(Answers(graph,
+                    "MATCH (a)-[:KNOWS]-(b {name: 'Bob'})-[:KNOWS]-"
+                    "(c {name: 'Ada'}) RETURN a.name, c.name"),
+            (std::vector<std::string>{"Ada, Ada", "Ada, Ada"}));
+  // A third hop would have to reuse the first or second relationship.
+  EXPECT_TRUE(Answers(graph,
+                      "MATCH (a {name: 'Ada'})-[:KNOWS*3]-(b) "
+                      "RETURN b.name")
+                  .empty());
+}
+
 TEST_F(RunTest, FollowsAnyOfSeveralTypes) {
   // What the rabbit eats, and where it lives.
   EXPECT_EQ(Answers(graph_,
