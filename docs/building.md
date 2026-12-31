@@ -72,12 +72,25 @@ label and properties to match, joined by relationships of a type, or of any of a
 between them, `-[:EATS|LIVES_IN]->`, that go right, `-[:EATS]->`,
 left, `<-[:EATS]-`, or either way, `-[:EATS]-`, for one hop or `*N`, then an optional `WHERE` of
 comparisons joined by `AND`, such as `b.weight_g < 1000`, and `RETURN [DISTINCT]` properties of its
-variables. To sort rows, add `ORDER BY` and one or more returned properties or path functions
-(`length(p)` or `cost(p)`). Each key can have `ASC` (the default) or `DESC`. With `ASC`, text
+variables. Return `count(*)` or `count(a)` for the number of matches, or
+`count(a.diet)` to count only matches with that property. The other returned
+columns are the grouping keys (typed values, including one group for missing
+properties). Without a grouping key an empty match returns one count row of
+zero; with grouping keys it returns no rows. `count(DISTINCT ...)` is not
+supported. `EXPLAIN` names this step `EagerAggregation`.
+
+To sort rows, add `ORDER BY` and one or more returned properties or functions
+(`length(p)`, `cost(p)` or `count(a)`). Each key can have `ASC` (the default) or `DESC`. With `ASC`, text
 comes before numbers and missing properties come last; `DESC` reverses that order. Rows tied on
 every key keep their previous order.
-An optional `LIMIT n` takes the first n rows after `DISTINCT` and sorting; `LIMIT 0` returns
-the column headings but no rows.
+An optional `LIMIT n` takes the first n rows after aggregation, `DISTINCT` and sorting;
+`LIMIT 0` returns the column headings but no rows.
+
+To count the animals eating each node, with larger groups first:
+
+```bash
+./build/sg query animals.sg "MATCH (a)-[:EATS]->(b) RETURN b.name, count(a) ORDER BY count(a) DESC, b.name"
+```
 
 For the three heaviest animals, breaking ties by name:
 
@@ -122,8 +135,8 @@ The longest of the owl's shortest paths to the plants (using either direction of
 ```
 
 This returns `Clover | 4`. A weighted path can instead be sorted by a returned `cost(p)`.
-Only returned properties and these path functions are sort keys; aliases and general expressions
-are not supported.
+Only returned properties, these path functions and count expressions are sort keys; aliases
+and general expressions are not supported.
 
 `STARTS WITH`, `ENDS WITH` and `CONTAINS` look for text at the start, at the end or anywhere in
 a string property. In the animals example, the names Red fox and Rabbit start with `'R'`, the

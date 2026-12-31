@@ -205,6 +205,124 @@ class RunTest : public ::testing::Test {
   Graph graph_;
 };
 
+TEST(PlanTest, ExplainsAggregationBeforeDistinctSortAndLimit) {
+  EXPECT_EQ(Explained("MATCH (a)-[:EATS]->(b) RETURN DISTINCT b.name, "
+                      "count(a) ORDER BY count(a) DESC, b.name LIMIT 2"),
+            "AllNodesScan (a)\n"
+            "Expand (a)-[:EATS]->(b)\n"
+            "EagerAggregation\n"
+            "Return DISTINCT b.name, count(a)\n"
+            "Sort count(a) DESC, b.name ASC\n"
+            "Limit 2\n");
+  EXPECT_EQ(Explained("MATCH (a) RETURN count(b)"),
+            "there's no variable called b");
+  EXPECT_EQ(Explained("MATCH (a) RETURN count(*) ORDER BY count(a)"),
+            "ORDER BY needs a returned count expression, not count(a)");
+  EXPECT_EQ(Explained("MATCH p = shortestPath((a)-[:EATS*]-(b)) "
+                      "RETURN count(p.name)"),
+            "the path p has no properties");
+}
+
+TEST_F(RunTest, CountsRowsAndPresentProperties) {
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH (a) RETURN count(*), count(a), "
+                    "count(a.diet), count(a.missing)"),
+            (std::vector<std::string>{"7, 7, 4, 0"}));
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH (a:Unmatched) RETURN count(*), "
+                    "count(a), count(a.diet)"),
+            (std::vector<std::string>{"0, 0, 0"}));
+  EXPECT_TRUE(Answers(graph_,
+                      "MATCH (a:Unmatched) RETURN a.name, "
+                      "count(*)")
+                  .empty());
+  auto empty = Execute(graph_, "MATCH (a) RETURN count(*) LIMIT 0");
+  ASSERT_TRUE(empty.ok()) << empty.status();
+  EXPECT_EQ(empty->columns, (std::vector<std::string>{"count(*)"}));
+  EXPECT_TRUE(empty->rows.empty());
+}
+
+TEST_F(RunTest, GroupsBeforeDistinctSortAndLimit) {
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH (a)-[:EATS]->(b) RETURN DISTINCT b.name, "
+                    "count(a) ORDER BY count(a) DESC, b.name LIMIT 2"),
+            (std::vector<std::string>{"Field mouse, 2", "Clover, 1"}));
+  EXPECT_EQ(Answers(graph_, "MATCH (a)-[:EATS]->(b) RETURN count(*) LIMIT 1"),
+            (std::vector<std::string>{"5"}));
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH (a)-[:EATS]->(b) RETURN count(a.weight_g), "
+                    "b.name, count(b.weight_g) ORDER BY b.name"),
+            (std::vector<std::string>{"1, Clover, 0", "2, Field mouse, 2",
+                                      "1, Rabbit, 1", "1, Wheat, 0"}));
+}
+
+TEST(AggregationTest, TypedGroupingKeepsNullTogetherAndFirstOrigin) {
+  Graph graph;
+  NodeId a = graph.AddNode("A");
+  NodeId b = graph.AddNode("B");
+  NodeId c = graph.AddNode("C");
+  NodeId d = graph.AddNode("D");
+  graph.AddNode("E");
+  graph.SetProperty(a, "group", int64_t{7});
+  graph.SetProperty(b, "group", std::string("7"));
+  graph.SetProperty(c, "group", int64_t{7});
+  graph.SetProperty(a, "kind", std::string("one"));
+  graph.SetProperty(c, "kind", std::string("two"));
+  graph.SetProperty(b, "kind", std::string("one"));
+  auto groups = Execute(graph,
+                        "MATCH (a) RETURN a.group, count(a), "
+                        "count(a.kind)");
+  ASSERT_TRUE(groups.ok()) << groups.status();
+  ASSERT_EQ(groups->rows.size(), 3);
+  EXPECT_EQ(groups->rows[0][0].node, a);
+  EXPECT_EQ(groups->rows[0][0].value, Value(int64_t{7}));
+  EXPECT_EQ(groups->rows[0][1].value, Value(int64_t{2}));
+  EXPECT_EQ(groups->rows[0][2].value, Value(int64_t{2}));
+  EXPECT_EQ(groups->rows[1][0].node, b);
+  EXPECT_EQ(groups->rows[1][0].value, Value(std::string("7")));
+  EXPECT_EQ(groups->rows[1][1].value, Value(int64_t{1}));
+  EXPECT_EQ(groups->rows[2][0].node, d);
+  EXPECT_FALSE(groups->rows[2][0].value.has_value());
+  EXPECT_EQ(groups->rows[2][1].value, Value(int64_t{2}));
+  EXPECT_EQ(groups->rows[2][2].value, Value(int64_t{0}));
+  auto multiple = Execute(graph, "MATCH (a) RETURN a.group, a.kind, count(*)");
+  ASSERT_TRUE(multiple.ok()) << multiple.status();
+  EXPECT_EQ(multiple->rows.size(), 4);
+}
+
+TEST(AggregationTest, CountsRelationshipsFromEitherDirection) {
+  Graph graph;
+  NodeId a = graph.AddNode("A");
+  NodeId b = graph.AddNode("B");
+  RelationshipId weighted = graph.AddRelationship(a, "LINK", b);
+  graph.AddRelationship(a, "LINK", b);
+  graph.SetRelationshipProperty(weighted, "weight", int64_t{0});
+  EXPECT_EQ(Answers(graph,
+                    "MATCH (a)-[r:LINK]->(b {name: 'B'}) "
+                    "RETURN count(*), count(r), count(r.weight)"),
+            (std::vector<std::string>{"2, 2, 1"}));
+  EXPECT_EQ(Answers(graph,
+                    "MATCH (a)-[r:LINK]->(b {name: 'B'}) "
+                    "RETURN r.weight, count(r) ORDER BY r.weight"),
+            (std::vector<std::string>{"0, 1", "null, 1"}));
+}
+
+TEST_F(RunTest, CountsMatchedPathsAndGroupsByPathFunction) {
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH p = shortestPath((a {name: 'Tawny owl'})"
+                    "-[:EATS*]-(b:Plant)) RETURN count(p)"),
+            (std::vector<std::string>{"2"}));
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH p = shortestPath((a {name: 'Tawny owl'})"
+                    "-[:EATS*]-(b:Plant)) RETURN length(p), count(p) "
+                    "ORDER BY length(p)"),
+            (std::vector<std::string>{"2, 1", "4, 1"}));
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH p = shortestPath((a {name: 'Tawny owl'})"
+                    "-[:EATS*]-(b:Never)) RETURN count(p)"),
+            (std::vector<std::string>{"0"}));
+}
+
 TEST_F(RunTest, WalksDownTheFoodChain) {
   EXPECT_EQ(Answers(graph_,
                     "MATCH (a {name: 'Red fox'})-[:EATS*2]->(c) "

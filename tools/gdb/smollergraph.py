@@ -144,7 +144,7 @@ class StepPrinter:
 
 
 class PlanPrinter:
-    """A plan's steps, what it returns, how it sorts and its limit if present,
+    """A plan's steps, what it aggregates and returns, how it sorts and limits,
     as EXPLAIN shows them, with each slot named by its variable."""
 
     def __init__(self, value):
@@ -163,7 +163,10 @@ class PlanPrinter:
             return f"_{number}"
 
         lines = [step_line(step, slot) for step in items(self.value["steps"])]
-        headings = [text(column["heading"]) for column in items(self.value["returns"])]
+        columns = list(items(self.value["returns"]))
+        if any(text(column["function"]) == "count" for column in columns):
+            lines.append("EagerAggregation")
+        headings = [text(column["heading"]) for column in columns]
         distinct = bool(self.value["distinct"])
         lines.append(("Return DISTINCT " if distinct else "Return ") + ", ".join(headings))
         keys = []

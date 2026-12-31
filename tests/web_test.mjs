@@ -28,6 +28,17 @@ assert.deepEqual(source.nodes.map((node) => node.name), ['Red fox', 'Vulpes']);
 assert.deepEqual(
     source.rows, [[{relationship: source.relationships[0].id, value: null}]]);
 
+// An aggregate cell has no source node, and grouping retains the first one.
+const count = JSON.parse(sg.query(
+    'MATCH (s {name: \'Red fox\'})-[:PARENT_TAXON]->(g) RETURN count(g)'));
+assert.deepEqual(count.rows, [[{value: 1}]]);
+assert.deepEqual(count.nodes, []);
+assert.deepEqual(count.relationships, []);
+const grouped = JSON.parse(sg.query(
+    'MATCH (s {name: \'Red fox\'})-[:PARENT_TAXON]->(g) RETURN g.name, count(*)'));
+assert.deepEqual(grouped.rows, [[{id: genus, value: 'Vulpes'}, {value: 1}]]);
+assert.deepEqual(grouped.nodes.map((node) => node.id), [genus]);
+
 // A query it can't parse is an error, as sg serve sends it.
 assert.match(JSON.parse(sg.query('MATCH (n RETURN n')).error, /expected \)/);
 

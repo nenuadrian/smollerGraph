@@ -24,7 +24,7 @@ Leave the shell with Ctrl+D on a blank line (Ctrl+Z then Enter on Windows).
 The examples show the column headings and rows. The time and page counts vary.
 With the [0.24.0 download](downloads.md), use `./sg`, `data/animals.txt` and one
 `./sg query` per example. The shell, string comparisons such as `STARTS WITH`,
-named relationships, `ORDER BY` and `LIMIT` came later.
+named relationships, `count()`, `ORDER BY` and `LIMIT` came later.
 
 ## Find nodes with MATCH
 
@@ -128,7 +128,7 @@ Forest
 Meadow
 ```
 
-`LIMIT` caps the rows after `DISTINCT` and sorting. Without `ORDER BY`, the habitat
+`LIMIT` caps the rows after aggregation, `DISTINCT` and sorting. Without `ORDER BY`, the habitat
 you get depends on the order the query finds them in. A limit of zero keeps just
 the column heading.
 
@@ -141,7 +141,7 @@ h.name
 Forest
 ```
 
-Use `ORDER BY` to sort on returned properties and path functions. `ASC` (the
+Use `ORDER BY` to sort on returned properties, path functions and counts. `ASC` (the
 default) sorts in ascending order, and `DESC` sorts in descending order. Supply
 another returned key to break ties. To find the two heaviest animals, with names
 ascending when weights tie:
@@ -158,6 +158,27 @@ Rabbit | 2000
 
 Ascending order places text before numbers and missing values last; descending
 order reverses this. Rows tied on every key retain their previous order.
+
+## Count and group the matches
+
+`count(*)` counts every match of the pattern, as does `count(a)` for a
+bound variable. `count(a.diet)` counts only matches where that property is
+present. Other returned columns group the matches, with missing properties
+forming a single null group and numbers distinct from text.
+
+```cypher
+MATCH (a)-[:EATS]->(b) RETURN b.name, count(a) ORDER BY count(a) DESC, b.name LIMIT 2
+```
+
+```text
+b.name | count(a)
+Field mouse | 2
+Clover | 1
+```
+
+An empty match with only counts returns one row of zeros; with other returned
+columns it returns no groups. Aggregation runs before `DISTINCT`, sorting
+and limiting. `count(DISTINCT ...)` is not supported.
 
 ## Walk two hops or find a shortest path
 
@@ -226,5 +247,4 @@ These are some differences you may notice coming from Neo4j.
 | Feature | What you can do today |
 |---|---|
 | `OR` in `WHERE` | Run separate queries. The bar between relationship types only applies to that step. |
-| [`count()`](https://github.com/smollerGraph/smollerGraph/issues/9) | Read the row count that `sg` prints after the results. |
 | Writes such as `CREATE` and `SET` | Edit the [facts file](sample-graphs.md#the-facts-file) and load it into a fresh graph. |

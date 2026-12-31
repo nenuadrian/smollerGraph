@@ -49,7 +49,7 @@ class Parser {
   //          [WHERE comparison (AND comparison)*]
   //          RETURN [DISTINCT] item (, item)* [ORDER BY key (, key)*]
   //          [LIMIT number]
-  // key := (lookup | (length | cost) ( variable )) [ASC | DESC]
+  // key := (lookup | function) [ASC | DESC]
   // pattern := node (relationship node)*
   bool ParseQuery(Query& query) {
     query.explain = Keyword("EXPLAIN");
@@ -91,10 +91,11 @@ class Parser {
       do {
         OrderItem item;
         if (Peek().kind == TokenKind::kWord && IsSymbolAt(1, "(")) {
-          ReturnItem path;
-          if (!ParseReturnItem(path)) return false;
-          item.property.variable = std::move(path.variable);
-          item.function = std::move(path.function);
+          ReturnItem expression;
+          if (!ParseReturnItem(expression)) return false;
+          item.property.variable = std::move(expression.variable);
+          item.property.key = std::move(expression.key);
+          item.function = std::move(expression.function);
         } else if (!ParseLookup(item.property)) {
           return false;
         }
@@ -251,19 +252,40 @@ class Parser {
     return true;
   }
 
-  // item := variable [. key] | (length | cost) ( variable )
+  // item := variable [. key] | function
+  // function := (length | cost) ( variable ) | count ( * | variable [. key] )
   bool ParseReturnItem(ReturnItem& item) {
     if (Peek().kind == TokenKind::kWord && IsSymbolAt(1, "(")) {
       if (Keyword("length")) {
         item.function = "length";
       } else if (Keyword("cost")) {
         item.function = "cost";
+      } else if (Keyword("count")) {
+        item.function = "count";
       } else {
-        return Fail("length or cost");
+        return Fail("length, cost or count");
       }
       if (!ExpectSymbol("(")) return false;
+      if (item.function == "count") {
+        if (Symbol("*")) {
+          item.variable = "*";
+          return ExpectSymbol(")");
+        }
+        // DISTINCT can also be the variable name, as in count(distinct.name).
+        if (Peek().kind == TokenKind::kWord &&
+            EqualsIgnoringCase(Peek().text, "DISTINCT") &&
+            !IsSymbolAt(1, ".") && !IsSymbolAt(1, ")")) {
+          status_ = absl::InvalidArgumentError(absl::StrCat(
+              "count(DISTINCT ...) is not supported at ", Peek().at));
+          return false;
+        }
+      }
       if (Peek().kind != TokenKind::kWord) return Fail("a variable");
       item.variable = Next().text;
+      if (item.function == "count" && Symbol(".")) {
+        if (Peek().kind != TokenKind::kWord) return Fail("a key");
+        item.key = Next().text;
+      }
       return ExpectSymbol(")");
     }
     if (Peek().kind != TokenKind::kWord) return Fail("a variable");
