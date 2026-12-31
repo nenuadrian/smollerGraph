@@ -141,10 +141,10 @@ h.name
 Forest
 ```
 
-Use `ORDER BY` to sort on returned properties. `ASC` (the default) sorts in
-ascending order, and `DESC` sorts in descending order. Supply another returned
-property to break ties. To find the two heaviest animals, with names ascending
-when weights tie:
+Use `ORDER BY` to sort on returned properties and path functions. `ASC` (the
+default) sorts in ascending order, and `DESC` sorts in descending order. Supply
+another returned key to break ties. To find the two heaviest animals, with names
+ascending when weights tie:
 
 ```cypher
 MATCH (a:Animal) RETURN a.name, a.weight_g ORDER BY a.weight_g DESC, a.name LIMIT 2
@@ -186,6 +186,22 @@ MATCH p = shortestPath((a {name: 'Red fox'})-[:EATS*]->(b {name: 'Wheat'})) RETU
 p | length(p)
 (Red fox)-[:EATS]->(Field mouse)-[:EATS]->(Wheat) | 2
 ```
+
+How many relationships separate the owl from each plant? Follow `EATS` in either
+direction, return the path length and sort the longest first.
+
+```cypher
+MATCH p = shortestPath((a {name: 'Tawny owl'})-[:EATS*]-(b:Plant)) RETURN b.name, length(p) ORDER BY length(p) DESC
+```
+
+```text
+b.name | length(p)
+Clover | 4
+Wheat | 2
+```
+
+A cheapest path can also be sorted by `cost(p)`, the sum of its weights, when
+that column is returned.
 
 ## Read the plan
 

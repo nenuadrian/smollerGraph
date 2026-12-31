@@ -161,9 +161,33 @@ TEST(ParserTest, ReadsKeywordsInAnyCase) {
   EXPECT_EQ(query->nodes[1].variable, "");
 }
 
+TEST(ParserTest, ReadsPathFunctionsInSortKeys) {
+  auto query = Parse(
+      "MATCH p = (a)-[:LINK* WSHORTEST(weight)]-(b) "
+      "RETURN b.name, length(p), cost(p) "
+      "ORDER BY CoSt(p) DESC, b.name ASC, LENGTH(p) LIMIT 2");
+  ASSERT_TRUE(query.ok()) << query.status();
+  ASSERT_EQ(query->order_by.size(), 3);
+  EXPECT_EQ(query->order_by[0].function, "cost");
+  EXPECT_EQ(query->order_by[0].property.variable, "p");
+  EXPECT_TRUE(query->order_by[0].property.key.empty());
+  EXPECT_TRUE(query->order_by[0].descending);
+  EXPECT_TRUE(query->order_by[1].function.empty());
+  EXPECT_EQ(query->order_by[1].property.variable, "b");
+  EXPECT_EQ(query->order_by[1].property.key, "name");
+  EXPECT_FALSE(query->order_by[1].descending);
+  EXPECT_EQ(query->order_by[2].function, "length");
+  EXPECT_EQ(query->order_by[2].property.variable, "p");
+  EXPECT_FALSE(query->order_by[2].descending);
+  EXPECT_EQ(query->limit, 2u);
+}
+
 TEST(ParserTest, RejectsIncompleteSortKeys) {
-  for (const auto& suffix : {"ORDER", "ORDER BY", "ORDER BY a.",
-                             "ORDER BY a.name,", "ORDER BY a.name sideways"}) {
+  for (const auto& suffix :
+       {"ORDER", "ORDER BY", "ORDER BY a.", "ORDER BY a.name,",
+        "ORDER BY a.name sideways", "ORDER BY length(", "ORDER BY cost()",
+        "ORDER BY length(p.name)", "ORDER BY count(p)", "ORDER BY p",
+        "ORDER BY length(p) + 1"}) {
     const std::string input = std::string("MATCH (a) RETURN a.name ") + suffix;
     EXPECT_FALSE(Parse(input).ok()) << input;
   }

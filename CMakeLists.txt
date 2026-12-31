@@ -255,6 +255,9 @@ sg_test(shell "^${shell_rows}[1-9][0-9]* pages? read.sg: expected \\) at 9, not 
 sg_test(query_order "^a.name . a.weight_g.Field mouse . 25.Tawny owl . 500.2 rows"
         RUN query ${sg_graph}
             "MATCH (a:Animal) RETURN a.name, a.weight_g ORDER BY a.weight_g LIMIT 2")
+sg_test(query_order_path "^b.name . length\\(p\\).Clover . 4.1 row"
+        RUN query ${sg_graph}
+            "MATCH p = shortestPath((a {name: 'Tawny owl'})-[:EATS*]-(b:Plant)) RETURN b.name, length(p) ORDER BY length(p) DESC LIMIT 1")
 sg_test(query_explain "^AllNodesScan \\(a\\).Expand"
         RUN query ${sg_graph} "EXPLAIN MATCH (a)-[:EATS]->(b) RETURN b.name")
 sg_test(query_utf8 "Réunion Kestrel"
@@ -330,6 +333,9 @@ if(GDB_EXECUTABLE AND NOT MSVC)
     gdb_test(order_plan "${order}.Limit ${limit}" SUFFIX "_limit_${limit}"
              RUN query ${sg_graph} "${query} LIMIT ${limit}")
   endforeach()
+  gdb_test(order_plan "Return b\\.name, length\\(p\\).Sort length\\(p\\) DESC.Limit 1"
+           SUFFIX "_path_function" RUN query ${sg_graph}
+               "MATCH p = shortestPath((a {name: 'Tawny owl'})-[:EATS*]-(b:Plant)) RETURN b.name, length(p) ORDER BY length(p) DESC LIMIT 1")
   # The graph, the field mouse's record, two of its properties, a string and
   # a whole number, its newest relationship out, and the nodes' frames.
   string(CONCAT expect "\\$1 = 10 nodes, 15 relationships, 13 properties."
