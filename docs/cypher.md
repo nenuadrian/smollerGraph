@@ -224,6 +224,70 @@ Wheat | 2
 A cheapest path can also be sorted by `cost(p)`, the sum of its weights, when
 that column is returned.
 
+## What a match is
+
+The rules behind the examples can be stated on [the graph as a set of nodes and
+relationships](how-it-works.md#what-a-graph-is). A pattern has nodes with a relationship between
+neighbors, where `*N` stands for $N$ relationships with unnamed nodes in between. A match of a
+pattern with $k$ relationships assigns a node $v_i \in V$ to each node of the pattern and a
+relationship $e_i \in E$ to each relationship of the pattern.
+
+$$
+m = (v_0, e_1, v_1, e_2, \dots, e_k, v_k)
+$$
+
+It has to meet these conditions.
+
+| Condition | Formally |
+|---|---|
+| A relationship joins its two nodes the way its arrow points | $(\mathrm{from}(e_i), \mathrm{to}(e_i)) = (v_{i-1}, v_i)$ for `-->`, $(v_i, v_{i-1})$ for `<--`, and one of the two without an arrowhead |
+| It has one of the types $T_i$ in its brackets | $\tau(e_i) \in T_i$ |
+| No relationship is used twice, while a node can be | $e_i \ne e_j$ for $i \ne j$ |
+| A node has the label that the pattern gives it | $\lambda(v_i) = \ell_i$ |
+| Properties in braces and comparisons in `WHERE` hold | $\pi(x, \text{key})$ has a value, and it compares with the one in the query as the operator says |
+
+A number and a text are unequal, and neither is less than the other. A relationship from a node to
+itself fits a step without an arrowhead twice, once each way.
+
+`RETURN` turns each match in the set $M$ of all matches into a row, with a function per column. Two
+matches can give the same row, which makes the result a collection with repeats. `DISTINCT` keeps
+one row of each.
+
+$$
+\text{rows} = \big[\, (c_1(m), \dots, c_n(m)) : m \in M \,\big]
+$$
+
+`count` splits $M$ into groups $M_g$ by the values $g$ of the other columns.
+
+$$
+\text{count}(*) = \lvert M_g \rvert \qquad \text{count}(a.\text{key}) = \big\lvert \{\, m \in M_g : \pi(m(a), \text{key}) \text{ has a value} \,\} \big\rvert
+$$
+
+Here $m(a)$ is the node or the relationship that the match assigns to the variable `a`. The plan of
+a query decides the order in which rows are found and doesn't change the set $M$.
+
+## Shortest and cheapest paths
+
+A star without a number stands for $k \ge 0$ relationships of the given types, all followed the way
+the arrow says. Let $P(a, b)$ be the matches of `(a)-[:T*]-(b)` between two nodes, over all $k$. A
+shortest path is one with the fewest relationships, and `length(p)` is their number.
+
+$$
+\text{dist}(a, b) = \min_{p \in P(a, b)} k
+$$
+
+A cheapest path, written `-[:T* WSHORTEST(weight)]-`, has the lowest sum of the weights
+$w(e) = \pi(e, \text{weight})$ of its relationships, which `cost(p)` returns.
+
+$$
+\text{cost}(a, b) = \min_{p \in P(a, b)} \sum_{i=1}^{k} w(e_i)
+$$
+
+The weight has to be a whole number of 0 or more, and relationships without such a value aren't
+followed. A query returns one path for each pair of nodes, also where several are equally good, and
+no row for a pair without a path. From a node to itself the path has a length of 0.
+[Searching from both ends](how-it-works.md#searching-from-both-ends) says how the two are found.
+
 ## Read the plan
 
 Put `EXPLAIN` before a query to see how it would run. Here the database looks up

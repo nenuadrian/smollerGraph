@@ -43,7 +43,8 @@ path instead, whose weights add up to the least, with Dijkstra's algorithm, from
 graph, with FastRP, as Neo4j's Graph Data Science library computes them: a sparse random vector for
 each node, then rounds in which a node's vector becomes the sum of its neighbours' vectors. It keeps
 them in the graph's folder, a kibibyte for each node, and `sg similar` prints the nodes whose
-embeddings point most nearly the same way as a node's, by their cosine:
+embeddings point most nearly the same way as a node's, by their cosine
+([the formulas](how-it-works.md#embeddings)):
 
 ```bash
 ./build/sg embed wikidata.sg PARENT_TAXON
