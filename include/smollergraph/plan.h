@@ -63,7 +63,8 @@ struct Step {
 
 // A column of what a plan returns: its heading, such as b.name, p or
 // length(p), and the property of a node or relationship in a slot. With no
-// slot it returns the row's path, its length or its cost.
+// slot it returns the row's path, its length or its cost. A count column
+// counts each row or the rows whose property in its slot is present.
 struct Column {
   std::string heading;
   int slot = -1;
@@ -104,15 +105,16 @@ std::string Explain(const Plan& plan);
 // A property and the node it belongs to, or for a relationship property,
 // the relationship and the node reached along it. A missing property gives
 // Cypher's null. A path or a function of it comes with its first node.
+// An aggregate cell has no originating node or relationship.
 struct Cell {
-  NodeId node;
+  std::optional<NodeId> node;
   std::optional<Value> value;
   Path path;
   RelationshipId relationship = kNoRelationship;
 };
 
-// What a query returns: a row for each match of its pattern, with a cell for
-// each column.
+// What a query returns: a row for each match of its pattern, or each group
+// if it aggregates, with a cell for each column.
 struct Result {
   std::vector<std::string> columns;
   std::vector<std::vector<Cell>> rows;

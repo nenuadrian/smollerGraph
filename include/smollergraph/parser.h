@@ -61,20 +61,20 @@ struct Comparison {
 // What a query returns in a column: a variable's property, such as b.name,
 // or with no key, a path's variable, such as p, which returns the path, or a
 // function of the path: length(p), how many relationships it has, or cost(p),
-// what its weights add up to.
+// what its weights add up to. count() counts matching rows, or the rows
+// whose named property is present. Its variable is "*" for count(*).
 struct ReturnItem {
   std::string variable;
   std::string key;
   std::string function;
 };
 
-// A returned property or path function to sort by, as in
-// ORDER BY a.weight_g DESC or ORDER BY length(p).
+// A returned expression to sort by, such as a.weight_g, length(p) or count(a).
 struct OrderItem {
   PropertyLookup property;
   bool descending = false;
-  // For a path function, the lookup's variable names the path and its key
-  // is empty.
+  // The lookup names a path or count argument for a function. Its key may
+  // be a property of the argument to count().
   std::string function{};
 };
 
@@ -98,7 +98,7 @@ struct Query {
   // What it returns, in order.
   std::vector<ReturnItem> returns;
   std::vector<OrderItem> order_by;
-  // At most this many result rows, after DISTINCT and ORDER BY.
+  // At most this many result rows, after aggregation, DISTINCT and ORDER BY.
   std::optional<uint64_t> limit;
 };
 

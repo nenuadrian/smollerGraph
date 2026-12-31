@@ -108,6 +108,33 @@ TEST(QueryJsonTest, AnswersWithRowsOrAPlan) {
       QueryJson(graph, "MATCH (a RETURN a.name").status()));
 }
 
+TEST(QueryJsonTest, CountsHaveNoOriginOrFabricatedGraphNodes) {
+  Graph graph;
+  NodeId first = graph.AddNode("First");
+  NodeId second = graph.AddNode("Second");
+  graph.SetProperty(first, "group", std::string("same"));
+  graph.SetProperty(second, "group", std::string("same"));
+  auto count = QueryJson(graph, "MATCH (a) RETURN count(*)");
+  ASSERT_TRUE(count.ok()) << count.status();
+  EXPECT_EQ(WithoutTime(*count),
+            R"json("pages": 0, "count": 1, "columns": ["count(*)"], )json"
+            R"("rows": [[{"value": 2}]], "nodes": [], "relationships": []})");
+  auto grouped = QueryJson(graph, "MATCH (a) RETURN a.group, count(a)");
+  ASSERT_TRUE(grouped.ok()) << grouped.status();
+  EXPECT_EQ(
+      WithoutTime(*grouped),
+      R"json("pages": 0, "count": 1, "columns": ["a.group", "count(a)"], )json"
+      R"("rows": [[{"id": 0, "value": "same"}, {"value": 2}]], )"
+      R"("nodes": [{"id": 0, "name": "First", "label": ""}], )"
+      R"("relationships": []})");
+  auto empty = QueryJson(graph, "MATCH (a:Absent) RETURN count(a.missing)");
+  ASSERT_TRUE(empty.ok()) << empty.status();
+  EXPECT_EQ(
+      WithoutTime(*empty),
+      R"json("pages": 0, "count": 1, "columns": ["count(a.missing)"], )json"
+      R"("rows": [[{"value": 0}]], "nodes": [], "relationships": []})");
+}
+
 TEST(QueryJsonTest, DrawsBothEndsWhenOnlyARelationshipIsReturned) {
   Graph graph;
   NodeId ann = graph.AddNode("Ann");

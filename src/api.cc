@@ -184,12 +184,13 @@ absl::StatusOr<std::string> QueryJson(const Graph& graph,
     for (size_t j = 0; j < result.rows[i].size(); ++j) {
       const Cell& cell = result.rows[i][j];
       if (j > 0) json += ", ";
-      if (cell.relationship == kNoRelationship) {
-        absl::StrAppend(&json, "{\"id\": ", cell.node);
-      } else {
-        absl::StrAppend(&json, "{\"relationship\": ", cell.relationship);
+      json += "{";
+      if (cell.relationship != kNoRelationship) {
+        absl::StrAppend(&json, "\"relationship\": ", cell.relationship, ", ");
+      } else if (cell.node) {
+        absl::StrAppend(&json, "\"id\": ", *cell.node, ", ");
       }
-      absl::StrAppend(&json, ", \"value\": ", ValueJson(cell.value), "}");
+      absl::StrAppend(&json, "\"value\": ", ValueJson(cell.value), "}");
     }
     json += "]";
   }
@@ -213,8 +214,8 @@ absl::StatusOr<std::string> QueryJson(const Graph& graph,
         draw(relationship.to);
       } else if (!cell.path.nodes.empty()) {
         for (NodeId node : cell.path.nodes) draw(node);
-      } else {
-        draw(cell.node);
+      } else if (cell.node) {
+        draw(*cell.node);
       }
     }
   }

@@ -182,11 +182,48 @@ TEST(ParserTest, ReadsPathFunctionsInSortKeys) {
   EXPECT_EQ(query->limit, 2u);
 }
 
+TEST(ParserTest, ReadsCountsAndSortKeys) {
+  auto query = Parse(
+      "MATCH (a) RETURN CoUnT(*), count(a), count(a.legs) "
+      "ORDER BY count(a.legs) DESC, COUNT(*) ASC");
+  ASSERT_TRUE(query.ok()) << query.status();
+  ASSERT_EQ(query->returns.size(), 3);
+  EXPECT_EQ(query->returns[0].function, "count");
+  EXPECT_EQ(query->returns[0].variable, "*");
+  EXPECT_TRUE(query->returns[0].key.empty());
+  EXPECT_EQ(query->returns[1].variable, "a");
+  EXPECT_TRUE(query->returns[1].key.empty());
+  EXPECT_EQ(query->returns[2].variable, "a");
+  EXPECT_EQ(query->returns[2].key, "legs");
+  ASSERT_EQ(query->order_by.size(), 2);
+  EXPECT_EQ(query->order_by[0].function, "count");
+  EXPECT_EQ(query->order_by[0].property.key, "legs");
+  EXPECT_TRUE(query->order_by[0].descending);
+  EXPECT_EQ(query->order_by[1].property.variable, "*");
+  EXPECT_FALSE(query->order_by[1].descending);
+}
+
+TEST(ParserTest, RefusesDistinctCountExplicitly) {
+  EXPECT_EQ(Parse("MATCH (a) RETURN count(DISTINCT a)").status().message(),
+            "count(DISTINCT ...) is not supported at 23");
+  EXPECT_FALSE(Parse("MATCH (a) RETURN count()").ok());
+  EXPECT_FALSE(Parse("MATCH (a) RETURN count(*.name)").ok());
+  EXPECT_FALSE(Parse("MATCH (a) RETURN count(length(a))").ok());
+  EXPECT_FALSE(Parse("MATCH (a) RETURN count(a, a.name)").ok());
+  // DISTINCT can be the actual variable or a property qualifier.
+  auto query = Parse(
+      "MATCH (distinct) RETURN count(distinct), "
+      "count(distinct.name)");
+  ASSERT_TRUE(query.ok()) << query.status();
+  EXPECT_EQ(query->returns[0].variable, "distinct");
+  EXPECT_EQ(query->returns[1].key, "name");
+}
+
 TEST(ParserTest, RejectsIncompleteSortKeys) {
   for (const auto& suffix :
        {"ORDER", "ORDER BY", "ORDER BY a.", "ORDER BY a.name,",
         "ORDER BY a.name sideways", "ORDER BY length(", "ORDER BY cost()",
-        "ORDER BY length(p.name)", "ORDER BY count(p)", "ORDER BY p",
+        "ORDER BY length(p.name)", "ORDER BY count(", "ORDER BY p",
         "ORDER BY length(p) + 1"}) {
     const std::string input = std::string("MATCH (a) RETURN a.name ") + suffix;
     EXPECT_FALSE(Parse(input).ok()) << input;
@@ -227,7 +264,7 @@ TEST(ParserTest, SaysWhatItExpected) {
   EXPECT_EQ(Parse("MATCH p = shortestPath((a)-[:EATS*]-(b)) RETURN size(p)")
                 .status()
                 .message(),
-            "expected length or cost at 48, not size");
+            "expected length, cost or count at 48, not size");
 }
 
 }  // namespace

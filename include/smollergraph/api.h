@@ -37,7 +37,8 @@ absl::StatusOr<std::string> NodeJson(const Graph& graph, std::string_view id);
 // Parses, plans and runs a query in our subset of Cypher, from a request. It
 // answers with the columns and up to kMaxRows rows. Each cell pairs its
 // `value` with the id of its source, `relationship` for a relationship
-// property and `id` for a node or the first node of a path. The page draws
+// property and `id` for a node or the first node of a path. Aggregate cells
+// have only a value, with no origin to draw. The page draws
 // up to kMaxDrawn nodes, including each node of a path and both ends of a
 // returned relationship, with the relationships between them and their
 // properties. The answer says how long the query took and how many pages it

@@ -258,6 +258,11 @@ sg_test(query_order "^a.name . a.weight_g.Field mouse . 25.Tawny owl . 500.2 row
 sg_test(query_order_path "^b.name . length\\(p\\).Clover . 4.1 row"
         RUN query ${sg_graph}
             "MATCH p = shortestPath((a {name: 'Tawny owl'})-[:EATS*]-(b:Plant)) RETURN b.name, length(p) ORDER BY length(p) DESC LIMIT 1")
+sg_test(query_count "^b.name . count\\(a\\).Field mouse . 2.Clover . 1.2 rows"
+        RUN query ${sg_graph}
+            "MATCH (a)-[:EATS]->(b) RETURN b.name, count(a) ORDER BY count(a) DESC, b.name LIMIT 2")
+sg_test(query_count_empty "^count\\(\\*\\).0.1 row"
+        RUN query ${sg_graph} "MATCH (a:Absent) RETURN count(*)")
 sg_test(query_explain "^AllNodesScan \\(a\\).Expand"
         RUN query ${sg_graph} "EXPLAIN MATCH (a)-[:EATS]->(b) RETURN b.name")
 sg_test(query_utf8 "Réunion Kestrel"
@@ -336,6 +341,9 @@ if(GDB_EXECUTABLE AND NOT MSVC)
   gdb_test(order_plan "Return b\\.name, length\\(p\\).Sort length\\(p\\) DESC.Limit 1"
            SUFFIX "_path_function" RUN query ${sg_graph}
                "MATCH p = shortestPath((a {name: 'Tawny owl'})-[:EATS*]-(b:Plant)) RETURN b.name, length(p) ORDER BY length(p) DESC LIMIT 1")
+  gdb_test(order_plan "EagerAggregation.Return b\\.name, count\\(a\\).Sort count\\(a\\) DESC.Limit 2"
+           SUFFIX "_aggregate" RUN query ${sg_graph}
+               "MATCH (a)-[:EATS]->(b) RETURN b.name, count(a) ORDER BY count(a) DESC LIMIT 2")
   # The graph, the field mouse's record, two of its properties, a string and
   # a whole number, its newest relationship out, and the nodes' frames.
   string(CONCAT expect "\\$1 = 10 nodes, 15 relationships, 13 properties."

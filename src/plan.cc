@@ -4,6 +4,7 @@
 #include <compare>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -187,12 +188,33 @@ bool Compare(const std::optional<Value>& property, const std::string& op,
   return order >= 0;
 }
 
+// A projected expression's heading, also the name of a sort key.
+std::string Heading(std::string_view variable, std::string_view key,
+                    std::string_view function) {
+  std::string name =
+      key.empty() ? std::string(variable) : absl::StrCat(variable, ".", key);
+  return function.empty() ? name : absl::StrCat(function, "(", name, ")");
+}
+
+bool Aggregates(const Plan& plan) {
+  return std::ranges::any_of(plan.returns, [](const Column& column) {
+    return column.function == "count";
+  });
+}
+
 // Adds a column to the plan for each item the query returns, and returns the
 // plan, or an error for an item it can't return.
 absl::StatusOr<Plan> AddReturns(const Query& query, Plan plan) {
   plan.distinct = query.distinct;
   plan.limit = query.limit;
   for (const ReturnItem& item : query.returns) {
+    std::string heading = Heading(item.variable, item.key, item.function);
+    if (item.function == "count" && item.variable == "*") {
+      plan.returns.push_back({.heading = std::move(heading),
+                              .key = {},
+                              .function = item.function});
+      continue;
+    }
     if (!query.path.empty() && item.variable == query.path) {
       // A path has no properties, so it's returned whole, or as a function
       // of it, and a shortest path counts hops, so it has no cost.
@@ -204,10 +226,7 @@ absl::StatusOr<Plan> AddReturns(const Query& query, Plan plan) {
         return absl::InvalidArgumentError(
             "a shortest path has no cost, as it counts hops");
       }
-      plan.returns.push_back({.heading = item.function.empty()
-                                             ? item.variable
-                                             : absl::StrCat(item.function, "(",
-                                                            item.variable, ")"),
+      plan.returns.push_back({.heading = std::move(heading),
                               .key = {},
                               .function = item.function});
       continue;
@@ -224,30 +243,30 @@ absl::StatusOr<Plan> AddReturns(const Query& query, Plan plan) {
           absl::StrCat("there's no variable called ", item.variable));
     }
     bool on_relationship = found->relationship == item.variable;
-    if (item.key.empty() || !item.function.empty()) {
+    if (item.function != "count" &&
+        (item.key.empty() || !item.function.empty())) {
       return absl::InvalidArgumentError(
           absl::StrCat(on_relationship ? "a relationship" : "a node",
                        " is returned by its properties, such as ",
                        item.variable, on_relationship ? ".weight" : ".name"));
     }
-    plan.returns.push_back(
-        {.heading = absl::StrCat(item.variable, ".", item.key),
-         .slot = found->to,
-         .key = item.key,
-         .function = {},
-         .on_relationship = on_relationship});
+    plan.returns.push_back({.heading = std::move(heading),
+                            .slot = found->to,
+                            .key = item.key,
+                            .function = item.function,
+                            .on_relationship = on_relationship});
   }
   for (const OrderItem& item : query.order_by) {
     const std::string heading =
-        item.function.empty()
-            ? absl::StrCat(item.property.variable, ".", item.property.key)
-            : absl::StrCat(item.function, "(", item.property.variable, ")");
+        Heading(item.property.variable, item.property.key, item.function);
     const auto column =
         std::ranges::find(plan.returns, heading, &Column::heading);
     if (column == plan.returns.end()) {
       return absl::InvalidArgumentError(
           absl::StrCat("ORDER BY needs a returned ",
-                       item.function.empty() ? "property" : "path function",
+                       item.function.empty()      ? "property"
+                       : item.function == "count" ? "count expression"
+                                                  : "path function",
                        ", not ", heading));
     }
     plan.order_by.push_back(
@@ -266,6 +285,90 @@ std::strong_ordering SortOrder(const std::optional<Value>& a,
            std::holds_alternative<int64_t>(*b);
   }
   return *a <=> *b;
+}
+
+// The projected value of one row. The count of a bare variable or * is
+// one per match, because all variables in MATCH are bound. A property
+// contributes only when it is present.
+Cell ProjectCell(const Graph& graph, const Row& row, const Column& column) {
+  if (column.function == "count") {
+    bool present =
+        column.key.empty() || Lookup(graph, row.slots[column.slot], column.key,
+                                     column.on_relationship)
+                                  .has_value();
+    return {std::nullopt, int64_t{present ? 1 : 0}, {}};
+  }
+  if (column.slot >= 0) {
+    Hop hop = row.slots[column.slot];
+    return {.node = hop.node,
+            .value = Lookup(graph, hop, column.key, column.on_relationship),
+            .path = {},
+            .relationship =
+                column.on_relationship ? hop.relationship : kNoRelationship};
+  }
+  if (column.function == "length") {
+    int64_t length = row.path.relationships.size();
+    return {row.path.nodes[0], length, row.path};
+  }
+  if (column.function == "cost") {
+    return {row.path.nodes[0], row.path.cost, row.path};
+  }
+  return {row.path.nodes[0], PathText(graph, row.path), row.path};
+}
+
+std::vector<Cell> Project(const Graph& graph, const Plan& plan,
+                          const Row& row) {
+  std::vector<Cell> cells;
+  cells.reserve(plan.returns.size());
+  for (const Column& column : plan.returns) {
+    cells.push_back(ProjectCell(graph, row, column));
+  }
+  return cells;
+}
+
+std::vector<std::optional<Value>> Values(const std::vector<Cell>& cells) {
+  std::vector<std::optional<Value>> values;
+  values.reserve(cells.size());
+  for (const Cell& cell : cells) values.push_back(cell.value);
+  return values;
+}
+
+// Aggregate by the typed values of the other returned columns, in first
+// match order. As in DISTINCT, the first row supplies their origins, and a
+// missing property is one shared null key.
+std::vector<std::vector<Cell>> Aggregate(const Graph& graph, const Plan& plan,
+                                         const std::vector<Row>& rows) {
+  std::vector<size_t> keys;
+  std::vector<size_t> counts;
+  keys.reserve(plan.returns.size());
+  counts.reserve(plan.returns.size());
+  for (size_t i = 0; i < plan.returns.size(); ++i) {
+    (plan.returns[i].function == "count" ? counts : keys).push_back(i);
+  }
+  if (rows.empty() && keys.empty()) {
+    // With no grouping columns there is one count row even on empty input.
+    return {
+        std::vector<Cell>(counts.size(), Cell{std::nullopt, int64_t{0}, {}})};
+  }
+
+  std::map<std::vector<std::optional<Value>>, size_t> groups;
+  std::vector<std::vector<Cell>> result;
+  for (const Row& row : rows) {
+    std::vector<Cell> cells = Project(graph, plan, row);
+    std::vector<std::optional<Value>> key;
+    key.reserve(keys.size());
+    for (size_t index : keys) key.push_back(cells[index].value);
+    auto [found, added] = groups.try_emplace(std::move(key), result.size());
+    if (added) {
+      result.push_back(std::move(cells));
+    } else {
+      for (size_t index : counts) {
+        std::get<int64_t>(result[found->second][index].value.value()) +=
+            std::get<int64_t>(cells[index].value.value());
+      }
+    }
+  }
+  return result;
 }
 
 }  // namespace
@@ -451,36 +554,22 @@ Result Run(const Plan& plan, const Graph& graph) {
   }
   if (plan.limit == 0) return result;
   std::set<std::vector<std::optional<Value>>> seen;
-  for (const Row& row : rows) {
-    if (plan.order_by.empty() && plan.limit &&
-        result.rows.size() >= *plan.limit) {
-      break;
-    }
-    std::vector<Cell> cells;
-    std::vector<std::optional<Value>> values;
-    for (const Column& column : plan.returns) {
-      if (column.slot >= 0) {
-        Hop hop = row.slots[column.slot];
-        cells.push_back(
-            {.node = hop.node,
-             .value = Lookup(graph, hop, column.key, column.on_relationship),
-             .path = {},
-             .relationship =
-                 column.on_relationship ? hop.relationship : kNoRelationship});
-      } else if (column.function == "length") {
-        int64_t length = row.path.relationships.size();
-        cells.push_back({row.path.nodes[0], length, row.path});
-      } else if (column.function == "cost") {
-        cells.push_back({row.path.nodes[0], row.path.cost, row.path});
-      } else {
-        cells.push_back(
-            {row.path.nodes[0], PathText(graph, row.path), row.path});
-      }
-      values.push_back(cells.back().value);
-    }
+  auto add = [&](std::vector<Cell> cells) {
     // DISTINCT keeps the first of rows that return the same values.
-    if (plan.distinct && !seen.insert(std::move(values)).second) continue;
+    if (plan.distinct && !seen.insert(Values(cells)).second) return;
     result.rows.push_back(std::move(cells));
+  };
+  if (Aggregates(plan)) {
+    // All matching rows contribute before DISTINCT, sorting and LIMIT.
+    for (auto& cells : Aggregate(graph, plan, rows)) add(std::move(cells));
+  } else {
+    for (const Row& row : rows) {
+      if (plan.order_by.empty() && plan.limit &&
+          result.rows.size() >= *plan.limit) {
+        break;
+      }
+      add(Project(graph, plan, row));
+    }
   }
   if (!plan.order_by.empty()) {
     std::stable_sort(result.rows.begin(), result.rows.end(),
@@ -494,9 +583,9 @@ Result Run(const Plan& plan, const Graph& graph) {
                        }
                        return false;
                      });
-    if (plan.limit && *plan.limit < result.rows.size()) {
-      result.rows.resize(static_cast<size_t>(*plan.limit));
-    }
+  }
+  if (plan.limit && *plan.limit < result.rows.size()) {
+    result.rows.resize(static_cast<size_t>(*plan.limit));
   }
   return result;
 }
@@ -560,6 +649,7 @@ std::string Explain(const Plan& plan) {
         break;
     }
   }
+  if (Aggregates(plan)) absl::StrAppend(&text, "EagerAggregation\n");
   std::vector<std::string> headings;
   headings.reserve(plan.returns.size());
   for (const Column& column : plan.returns) headings.push_back(column.heading);
