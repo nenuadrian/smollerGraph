@@ -28,6 +28,41 @@ It skips blank lines and ignores spaces and tabs after a fact.
 Loading them again adds their relationships a second time. Remove the folder of the graph, or name a new one, after a
 failed load or a change to the file.
 
+## From two CSV files
+
+Write the nodes in `nodes.csv`. The `name` column identifies the node. The `label` column is optional.
+
+```csv
+name,label,born,topic
+Ada,Person,1815,
+Note G,Text,,Ada's notes
+```
+
+In `relationships.csv`, `from` and `to` are node names and `type` names the relationship.
+
+```csv
+from,type,to,year
+Ada,WROTE,Note G,1843
+```
+
+Run these commands from the repository with Python 3 and `sg` on your path.
+
+```bash
+python3 tools/csv_to_facts.py nodes.csv relationships.csv > people.txt
+sg load people.sg people.txt
+sg query people.sg "MATCH (a:Person)-[:WROTE]->(b) WHERE a.born > 1800 RETURN a.name, a.born, b.name, b.topic"
+```
+
+The row is `Ada | 1815 | Note G | Ada's notes`. The number in `born` lets the query compare years.
+
+Save both files as UTF-8. The other columns are properties. Their names start with a letter or underscore and can
+continue with digits too, all in ASCII. An empty cell leaves the property out. A value of only digits becomes a
+whole number, so leading zeros fall away. Other values are text. A text can have either kind of quote, but not
+both, and has to fit on one line.
+
+If a row does not fit the facts format, the script stops and prints the CSV file and line number. Fix the row and
+run the script again before loading the graph.
+
 ## Mammals and birds from Wikidata
 
 `examples/data/wikidata.txt` holds 21,834 taxa from [Wikidata](https://www.wikidata.org), which is
