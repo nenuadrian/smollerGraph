@@ -24,7 +24,7 @@ Leave the shell with Ctrl+D on a blank line (Ctrl+Z then Enter on Windows).
 The examples show the column headings and rows. The time and page counts vary.
 With the [0.24.0 download](downloads.md), use `./sg`, `data/animals.txt` and one
 `./sg query` per example. The shell, string comparisons such as `STARTS WITH`,
-named relationships and `LIMIT` came later.
+named relationships, `ORDER BY` and `LIMIT` came later.
 
 ## Find nodes with MATCH
 
@@ -113,7 +113,7 @@ Bird
 Forest
 ```
 
-## Remove duplicates and limit the rows
+## Remove duplicates, sort and limit the rows
 
 Two animals live in each habitat. Returning the name of the habitat alone gives four
 rows. `DISTINCT` keeps one row for each different set of returned values.
@@ -128,8 +128,9 @@ Forest
 Meadow
 ```
 
-`LIMIT` caps the rows after `DISTINCT`. The habitat you get depends on the order the
-query finds them in. A limit of zero keeps just the column heading.
+`LIMIT` caps the rows after `DISTINCT` and sorting. Without `ORDER BY`, the habitat
+you get depends on the order the query finds them in. A limit of zero keeps just
+the column heading.
 
 ```cypher
 MATCH (a:Animal)-[:LIVES_IN]->(h) RETURN DISTINCT h.name LIMIT 1
@@ -139,6 +140,24 @@ MATCH (a:Animal)-[:LIVES_IN]->(h) RETURN DISTINCT h.name LIMIT 1
 h.name
 Forest
 ```
+
+Use `ORDER BY` to sort on returned properties. `ASC` (the default) sorts in
+ascending order, and `DESC` sorts in descending order. Supply another returned
+property to break ties. To find the two heaviest animals, with names ascending
+when weights tie:
+
+```cypher
+MATCH (a:Animal) RETURN a.name, a.weight_g ORDER BY a.weight_g DESC, a.name LIMIT 2
+```
+
+```text
+a.name | a.weight_g
+Red fox | 6000
+Rabbit | 2000
+```
+
+Ascending order places text before numbers and missing values last; descending
+order reverses this. Rows tied on every key retain their previous order.
 
 ## Walk two hops or find a shortest path
 
@@ -192,5 +211,4 @@ These are some differences you may notice coming from Neo4j.
 |---|---|
 | `OR` in `WHERE` | Run separate queries. The bar between relationship types only applies to that step. |
 | [`count()`](https://github.com/smollerGraph/smollerGraph/issues/9) | Read the row count that `sg` prints after the results. |
-| [`ORDER BY`](https://github.com/smollerGraph/smollerGraph/issues/8) | Sort the returned rows outside `sg`. Applying `LIMIT` first can leave out a row you wanted. |
 | Writes such as `CREATE` and `SET` | Edit the [facts file](sample-graphs.md#the-facts-file) and load it into a fresh graph. |
