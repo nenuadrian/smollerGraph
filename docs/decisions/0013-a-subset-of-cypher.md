@@ -46,8 +46,9 @@ about". Until episode 7, `sg` answered one kind of question, a walk of one type 
   forty-five times less time (episode 11).
 - Each step holds all of its rows in memory, "which a bigger graph would run out of memory doing"
   (episode 7).
-- The expands don't check that a path uses each relationship once, as Cypher does, "which matters
-  once the graph has cycles" (episode 7).
+- The expands didn't check that a path uses each relationship once, as Cypher does, "which matters
+  once the graph has cycles" (episode 7). `Run` checks it since December 2026, in the conditions of
+  [a match](../cypher.md#what-a-match-is).
 - A label scan reads each node's record, as there's no index on labels (episode 10). And the rule
   goes by what the pattern says, where Neo4j and Kùzu "estimate how many rows each start gives,
   from statistics on the graph" (episode 11).

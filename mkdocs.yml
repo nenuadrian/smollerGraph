@@ -106,6 +106,7 @@ extra_javascript:
   - assets/javascripts/search-key.js
   - assets/javascripts/zoom.js
   - assets/javascripts/diagrams.js
+  - assets/javascripts/math.js
   - assets/javascripts/home.js
 
 markdown_extensions:
@@ -117,6 +118,8 @@ markdown_extensions:
   - toc:
       permalink: true
       title: On this page
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.details
   - pymdownx.highlight:
       anchor_linenums: true
