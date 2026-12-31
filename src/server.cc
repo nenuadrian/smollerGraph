@@ -2,20 +2,26 @@
 
 #include <httplib.h>
 
+#include <chrono>
 #include <memory>
+#include <semaphore>
 #include <string>
 
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
 #include "absl/strings/str_cat.h"
 #include "smollergraph/api.h"
+#include "smollergraph/plan.h"
 
 namespace smollergraph {
 namespace {
 
+// What a query over HTTP may use, 64 MB of rows and five seconds.
+constexpr RunLimits kQueryLimits = {64 << 20, std::chrono::seconds(5)};
+
 // Sends JSON, or an error as JSON, with the HTTP status that goes with the
 // error's code: 404 for something that isn't there, and 400 for a request
-// that's wrong.
+// that's wrong or asks for too much.
 void Send(const absl::StatusOr<std::string>& json,
           httplib::Response& response) {
   if (!json.ok()) {
@@ -26,6 +32,20 @@ void Send(const absl::StatusOr<std::string>& json,
   }
   response.set_content(*json, "application/json");
 }
+
+// Waits for a turn to run a query, and gives it back at the end.
+class Turn {
+ public:
+  explicit Turn(std::counting_semaphore<>& turns) : turns_(turns) {
+    turns_.acquire();
+  }
+  ~Turn() { turns_.release(); }
+  Turn(const Turn&) = delete;
+  Turn& operator=(const Turn&) = delete;
+
+ private:
+  std::counting_semaphore<>& turns_;
+};
 
 }  // namespace
 
@@ -52,9 +72,11 @@ Server::Server(const Graph& graph, const std::string& ui)
     response.set_content(NamesJson(graph, request.get_param_value("prefix")),
                          "application/json");
   });
-  server.Get("/api/query", [&graph](const httplib::Request& request,
-                                    httplib::Response& response) {
-    Send(QueryJson(graph, request.get_param_value("q")), response);
+  server.Get("/api/query", [this, &graph](const httplib::Request& request,
+                                          httplib::Response& response) {
+    Turn turn(queries_);
+    Send(QueryJson(graph, request.get_param_value("q"), kQueryLimits),
+         response);
   });
   server.Get(R"(/api/node/(\d+))", [&graph](const httplib::Request& request,
                                             httplib::Response& response) {

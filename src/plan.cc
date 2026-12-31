@@ -1,6 +1,7 @@
 #include "smollergraph/plan.h"
 
 #include <algorithm>
+#include <chrono>
 #include <compare>
 #include <cstddef>
 #include <cstdint>
@@ -127,6 +128,55 @@ std::string Arrow(Direction direction, std::string_view type,
 struct Row {
   std::vector<Hop> slots;
   Path path;
+};
+
+// About how many bytes a path, a row or a row of cells takes.
+size_t Bytes(const Path& path) {
+  return path.nodes.size() * sizeof(NodeId) +
+         path.relationships.size() * sizeof(RelationshipId);
+}
+
+size_t Bytes(const Row& row) {
+  return sizeof(Row) + row.slots.size() * sizeof(Hop) + Bytes(row.path);
+}
+
+// The memory and the time a run has used, against its limits.
+class Budget {
+ public:
+  explicit Budget(const RunLimits& limits) : limits_(limits) {
+    if (limits.time) deadline_ = Clock::now() + *limits.time;
+  }
+
+  void Take(size_t bytes) { held_ += bytes; }
+  void Release(size_t bytes) { held_ -= bytes; }
+
+  // Whether the run is within its limits. Each row asks, so that a step over
+  // many rows stops partway.
+  bool ok() const {
+    return (!limits_.bytes || held_ <= *limits_.bytes) &&
+           (!deadline_ || Clock::now() < *deadline_);
+  }
+
+  // The error for a run that's past a limit.
+  absl::Status Error() const {
+    constexpr std::string_view kAdvice =
+        ", so start from a name or a label, or take fewer hops";
+    if (limits_.bytes && held_ > *limits_.bytes) {
+      return absl::ResourceExhaustedError(
+          absl::StrCat("the query needs more than ", *limits_.bytes >> 20,
+                       " MB for its rows", kAdvice));
+    }
+    return absl::DeadlineExceededError(absl::StrCat(
+        "the query takes longer than ",
+        limits_.time.value_or(std::chrono::milliseconds(0)).count(), " ms",
+        kAdvice));
+  }
+
+ private:
+  using Clock = std::chrono::steady_clock;
+  RunLimits limits_;
+  std::optional<Clock::time_point> deadline_;
+  size_t held_ = 0;
 };
 
 std::optional<Value> Lookup(const Graph& graph, Hop hop, std::string_view key,
@@ -326,6 +376,17 @@ std::vector<Cell> Project(const Graph& graph, const Plan& plan,
   return cells;
 }
 
+size_t Bytes(const std::vector<Cell>& cells) {
+  size_t bytes = sizeof(cells);
+  for (const Cell& cell : cells) {
+    bytes += sizeof(Cell) + Bytes(cell.path);
+    if (!cell.value) continue;
+    const std::string* text = std::get_if<std::string>(&*cell.value);
+    if (text != nullptr) bytes += text->size();
+  }
+  return bytes;
+}
+
 std::vector<std::optional<Value>> Values(const std::vector<Cell>& cells) {
   std::vector<std::optional<Value>> values;
   values.reserve(cells.size());
@@ -335,9 +396,11 @@ std::vector<std::optional<Value>> Values(const std::vector<Cell>& cells) {
 
 // Aggregate by the typed values of the other returned columns, in first
 // match order. As in DISTINCT, the first row supplies their origins, and a
-// missing property is one shared null key.
+// missing property is one shared null key. Stops early when the budget is
+// spent.
 std::vector<std::vector<Cell>> Aggregate(const Graph& graph, const Plan& plan,
-                                         const std::vector<Row>& rows) {
+                                         const std::vector<Row>& rows,
+                                         Budget& budget) {
   std::vector<size_t> keys;
   std::vector<size_t> counts;
   keys.reserve(plan.returns.size());
@@ -354,12 +417,14 @@ std::vector<std::vector<Cell>> Aggregate(const Graph& graph, const Plan& plan,
   std::map<std::vector<std::optional<Value>>, size_t> groups;
   std::vector<std::vector<Cell>> result;
   for (const Row& row : rows) {
+    if (!budget.ok()) break;
     std::vector<Cell> cells = Project(graph, plan, row);
     std::vector<std::optional<Value>> key;
     key.reserve(keys.size());
     for (size_t index : keys) key.push_back(cells[index].value);
     auto [found, added] = groups.try_emplace(std::move(key), result.size());
     if (added) {
+      budget.Take(Bytes(cells));
       result.push_back(std::move(cells));
     } else {
       for (size_t index : counts) {
@@ -474,36 +539,53 @@ absl::StatusOr<Plan> PlanQuery(const Query& query) {
 }
 
 Result Run(const Plan& plan, const Graph& graph) {
+  return *Run(plan, graph, RunLimits{});
+}
+
+absl::StatusOr<Result> Run(const Plan& plan, const Graph& graph,
+                           const RunLimits& limits) {
+  Budget budget(limits);
   // A single row to begin with, with its slots still to fill.
   std::vector<Row> rows(1);
   rows.front().slots.resize(plan.slots.size(), {kNoRelationship, 0});
   bool expanded = false;
+  size_t rows_bytes = 0;
   for (const Step& step : plan.steps) {
     std::vector<Row> next;
+    size_t next_bytes = 0;
+    auto keep = [&](const Row& row) {
+      next_bytes += Bytes(row);
+      budget.Take(Bytes(row));
+      next.push_back(row);
+    };
     for (const Row& row : rows) {
+      if (!budget.ok()) return budget.Error();
       switch (step.kind) {
         case Step::Kind::kNodeIndexSeek:
           if (std::optional<NodeId> node = graph.Find(step.text)) {
-            next.push_back(row);
+            keep(row);
             next.back().slots[step.to] = {kNoRelationship, *node};
           }
           break;
         case Step::Kind::kAllNodesScan:
-          for (NodeId node = 0; node < graph.node_count(); ++node) {
-            next.push_back(row);
+          for (NodeId node = 0; node < graph.node_count() && budget.ok();
+               ++node) {
+            keep(row);
             next.back().slots[step.to] = {kNoRelationship, node};
           }
           break;
         case Step::Kind::kNodeByLabelScan:
-          for (NodeId node = 0; node < graph.node_count(); ++node) {
+          for (NodeId node = 0; node < graph.node_count() && budget.ok();
+               ++node) {
             if (graph.label(node) != step.text) continue;
-            next.push_back(row);
+            keep(row);
             next.back().slots[step.to] = {kNoRelationship, node};
           }
           break;
         case Step::Kind::kExpand:
           for (Hop hop : graph.Hops(row.slots[step.from].node, step.types,
                                     step.direction)) {
+            if (!budget.ok()) break;
             // The first expand has nothing to check. Later ones can revisit
             // a node, but can't reuse a relationship, even in reverse.
             if (expanded &&
@@ -511,7 +593,7 @@ Result Run(const Plan& plan, const Graph& graph) {
                                   &Hop::relationship) != row.slots.end()) {
               continue;
             }
-            next.push_back(row);
+            keep(row);
             next.back().slots[step.to] = hop;
           }
           break;
@@ -519,12 +601,12 @@ Result Run(const Plan& plan, const Graph& graph) {
           if (Compare(Lookup(graph, row.slots[step.from], step.text,
                              !step.relationship.empty()),
                       step.op, step.value)) {
-            next.push_back(row);
+            keep(row);
           }
           break;
         case Step::Kind::kHasLabel:
           if (graph.label(row.slots[step.from].node) == step.text) {
-            next.push_back(row);
+            keep(row);
           }
           break;
         case Step::Kind::kShortestPath:
@@ -537,15 +619,21 @@ Result Run(const Plan& plan, const Graph& graph) {
                   : CheapestPath(graph, from, to, step.types, step.direction,
                                  step.weight);
           if (search.path) {
-            next.push_back(row);
+            keep(row);
             next.back().path = *std::move(search.path);
+            next_bytes += Bytes(next.back().path);
+            budget.Take(Bytes(next.back().path));
           }
           break;
         }
       }
     }
     if (step.kind == Step::Kind::kExpand) expanded = true;
+    // Before the release, which could hide that the last row was cut short.
+    if (!budget.ok()) return budget.Error();
     rows = std::move(next);
+    budget.Release(rows_bytes);
+    rows_bytes = next_bytes;
   }
 
   Result result;
@@ -557,20 +645,25 @@ Result Run(const Plan& plan, const Graph& graph) {
   auto add = [&](std::vector<Cell> cells) {
     // DISTINCT keeps the first of rows that return the same values.
     if (plan.distinct && !seen.insert(Values(cells)).second) return;
+    budget.Take((plan.distinct ? 2 : 1) * Bytes(cells));
     result.rows.push_back(std::move(cells));
   };
   if (Aggregates(plan)) {
     // All matching rows contribute before DISTINCT, sorting and LIMIT.
-    for (auto& cells : Aggregate(graph, plan, rows)) add(std::move(cells));
+    for (auto& cells : Aggregate(graph, plan, rows, budget)) {
+      add(std::move(cells));
+    }
   } else {
     for (const Row& row : rows) {
       if (plan.order_by.empty() && plan.limit &&
           result.rows.size() >= *plan.limit) {
         break;
       }
+      if (!budget.ok()) break;
       add(Project(graph, plan, row));
     }
   }
+  if (!budget.ok()) return budget.Error();
   if (!plan.order_by.empty()) {
     std::stable_sort(result.rows.begin(), result.rows.end(),
                      [&](const auto& a, const auto& b) {

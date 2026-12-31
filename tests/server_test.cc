@@ -80,6 +80,36 @@ TEST_F(ServerTest, SaysWhatsWrongAsJson) {
             ErrorJson("the graph has no embeddings, which sg embed keeps"));
 }
 
+TEST_F(ServerTest, StopsAQueryThatTakesTooMuch) {
+  // Forty people who know each other have over 100 million walks of 5 hops.
+  Graph crowd;
+  for (int i = 0; i < 40; ++i) crowd.AddNode(absl::StrCat("P", i));
+  for (NodeId a = 0; a < 40; ++a) {
+    for (NodeId b = 0; b < 40; ++b) {
+      if (a != b) crowd.AddRelationship(a, "KNOWS", b);
+    }
+  }
+  Server server(crowd, SMOLLERGRAPH_UI);
+  absl::StatusOr<int> port = server.Bind("127.0.0.1", 0);
+  ASSERT_TRUE(port.ok()) << port.status();
+  std::thread listening(
+      [&server] { EXPECT_EQ(server.Listen(), absl::OkStatus()); });
+  httplib::Client client("127.0.0.1", *port);
+  httplib::Result heavy = client.Get(
+      "/api/query", {{"q", "MATCH (a)-[:KNOWS*5]->(b) RETURN count(*)"}},
+      httplib::Headers{});
+  httplib::Result light = client.Get(
+      "/api/query", {{"q", "MATCH (a) RETURN count(*)"}}, httplib::Headers{});
+  server.Stop();
+  listening.join();
+  ASSERT_TRUE(heavy);
+  EXPECT_EQ(heavy->status, 400);
+  EXPECT_NE(heavy->body.find("start from a name or a label"), std::string::npos)
+      << heavy->body;
+  ASSERT_TRUE(light);
+  EXPECT_EQ(light->status, 200);
+}
+
 TEST_F(ServerTest, SuggestsNames) {
   httplib::Result result = Get("/api/names", {{"prefix", "R"}});
   ASSERT_TRUE(result);

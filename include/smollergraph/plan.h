@@ -1,6 +1,7 @@
 #ifndef SMOLLERGRAPH_PLAN_H_
 #define SMOLLERGRAPH_PLAN_H_
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -123,8 +124,19 @@ struct Result {
 // A value as sg query prints it: a number in digits, and a string as it is.
 std::string ValueText(const Value& value);
 
+// What a run may use, for a server that answers people it doesn't know.
+struct RunLimits {
+  // The memory its rows take at once, estimated from their contents.
+  std::optional<size_t> bytes;
+  std::optional<std::chrono::milliseconds> time;
+};
+
 // Runs a plan on a graph, a step at a time, each on all of the rows at once.
 Result Run(const Plan& plan, const Graph& graph);
+
+// The same, and stops with an error once the run is past a limit.
+absl::StatusOr<Result> Run(const Plan& plan, const Graph& graph,
+                           const RunLimits& limits);
 
 // Parses, plans and runs a query in our subset of Cypher on a graph, in one
 // call, as Kùzu's connection does with execute. Returns the parser's or the

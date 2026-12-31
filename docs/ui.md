@@ -17,6 +17,11 @@ at a distance that grows as their cosine falls:
 Then open http://localhost:8474. Drag a node with a mouse or a finger to move it. Drag the
 background to pan, and turn the wheel or pinch the background to zoom.
 
+A query on the page stops with an error once its rows take about 64 MB or it has run for five seconds
+(`kQueryLimits` in `src/server.cc`), since a pattern of a few hops can match more than a server has
+memory for. `sg query` and the library run a query to its end. A program that serves other people can
+pass a `RunLimits` to `Run`, in `include/smollergraph/plan.h`.
+
 With Docker, `docker compose up` loads the mammals and birds,
 gives them their embeddings and serves them there, and `docker compose -f compose.yaml -f compose.friends.yaml up` serves the
 friends from the benchmarks, with their weights, which the page draws on each relationship.
