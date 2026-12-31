@@ -126,6 +126,7 @@ build and test the code, and which files a query goes through.
 - [facelessdevhack](https://github.com/facelessdevhack), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3Afacelessdevhack)
 - [GodBoii](https://github.com/GodBoii), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3AGodBoii)
 - [Hassantech-hub](https://github.com/Hassantech-hub), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3AHassantech-hub)
+- [mbahnasi](https://github.com/mbahnasi), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3Ambahnasi)
 - [nenuadrian](https://github.com/nenuadrian), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3Anenuadrian)
 - [Pybsama](https://github.com/Pybsama), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3APybsama)
 - [sarthakshetty94](https://github.com/sarthakshetty94), [pull requests](https://github.com/smollerGraph/smollerGraph/pulls?q=is%3Apr+author%3Asarthakshetty94)
