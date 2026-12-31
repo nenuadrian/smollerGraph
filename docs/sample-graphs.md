@@ -38,7 +38,9 @@ Ada,Person,1815,
 Note G,Text,,Ada's notes
 ```
 
-In `relationships.csv`, `from` and `to` are node names and `type` names the relationship.
+Each name appears once in `nodes.csv`, even when two rows have different labels.
+In `relationships.csv`, `from` and `to` must match names in `nodes.csv` exactly, including case.
+The `type` column names the relationship.
 
 ```csv
 from,type,to,year
@@ -60,8 +62,9 @@ continue with digits too, all in ASCII. An empty cell leaves the property out. A
 whole number, so leading zeros fall away. Other values are text. A text can have either kind of quote, but not
 both, and has to fit on one line.
 
-If a row does not fit the facts format, the script stops and prints the CSV file and line number. Fix the row and
-run the script again before loading the graph.
+The script checks both files before it writes any facts. For example, `Note g` in place of `Note G` in the
+example above gives `relationships.csv:2: unknown node 'Note g' in 'to' column`. Fix the row and run the script again
+before loading the graph.
 
 ## Mammals and birds from Wikidata
 
