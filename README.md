@@ -99,7 +99,7 @@ the comments in the headers.
 | [Downloads](https://smollergraph.github.io/downloads/) | Each release's archives, their checksums and where they were built, and the Docker image |
 | [Building and running](https://smollergraph.github.io/building/) | `sg`'s commands, to load, walk, find paths, give nodes embeddings, export and answer Cypher, and the build in Docker |
 | [Query the animals with Cypher](https://smollergraph.github.io/cypher/) | Follow the food chain from the red fox to wheat, with the rows each query returns |
-| [The sample graphs](https://smollergraph.github.io/sample-graphs/) | Mammals and birds from Wikidata, and a made-up company's Active Directory |
+| [The sample graphs](https://smollergraph.github.io/sample-graphs/) | Mammals and birds from Wikidata, a made-up company's Active Directory and a three-way clothing swap on campus |
 | [The UI and the explorer](https://smollergraph.github.io/ui/) | The page `sg serve` serves, and the same page as WebAssembly, without a server |
 | [In another project](https://smollergraph.github.io/library/) | The library fetched by another CMake project |
 | [On a phone](https://smollergraph.github.io/phone/) | An Android app whose data lives in the library |
