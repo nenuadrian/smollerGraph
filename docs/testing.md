@@ -6,8 +6,11 @@ ctest --test-dir build --output-on-failure
 
 The library's tests and `sg serve`'s are GoogleTest's. `sg`'s own run it as a person would, through
 `tests/sg_test.cmake`, and check what it prints and the code it exits with, on a graph of the
-animals that the first of them loads into the build folder.\
-`gdb.` tests need to run on a debug build [debugging](docs/debugging.md).
+animals that the first of them loads into the build folder.
+
+The `gdb.` tests need the debug build, which is on the [debugging page](debugging.md), and the normal
+build leaves them out.
+
 ## Coverage
 
 Which of our lines and branches the tests run, measured with Clang's source-based coverage, in
