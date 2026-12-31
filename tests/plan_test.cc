@@ -316,6 +316,24 @@ TEST_F(RunTest, ReturnsDistinctRows) {
             (std::vector<std::string>{"omnivore", "herbivore", "carnivore"}));
 }
 
+TEST(PlanTest, ResolvesSortKeysAgainstReturnedPathFunctions) {
+  EXPECT_EQ(
+      Explained("MATCH p = (a {name: 'Start'})-[:LINK* WSHORTEST(weight)]->"
+                "(b:End) RETURN b.name, length(p), cost(p) "
+                "ORDER BY COST(p) DESC, length(p), b.name LIMIT 2"),
+      "NodeIndexSeek (a {name: 'Start'})\n"
+      "NodeByLabelScan (b:End)\n"
+      "CheapestPath (a)-[:LINK* WSHORTEST(weight)]->(b)\n"
+      "Return b.name, length(p), cost(p)\n"
+      "Sort cost(p) DESC, length(p) ASC, b.name ASC\nLimit 2\n");
+  EXPECT_EQ(Explained("MATCH p = shortestPath((a)-[:LINK*]-(b)) "
+                      "RETURN b.name ORDER BY length(p)"),
+            "ORDER BY needs a returned path function, not length(p)");
+  EXPECT_EQ(Explained("MATCH p = shortestPath((a)-[:LINK*]-(b)) "
+                      "RETURN cost(p) ORDER BY cost(p)"),
+            "a shortest path has no cost, as it counts hops");
+}
+
 TEST(PlanTest, ResolvesSortKeysAgainstReturnedProperties) {
   EXPECT_EQ(Explained("MATCH (a) RETURN DISTINCT a.name, a.weight_g "
                       "order by a.weight_g desc, a.name LIMIT 2"),
@@ -337,6 +355,48 @@ TEST_F(RunTest, SortsBySeveralColumnsAndKeepsTiesStable) {
               "MATCH (a:Animal) RETURN a.name, a.diet "
               "ORDER BY a.diet DESC, a.name ASC LIMIT 2"),
       (std::vector<std::string>{"Field mouse, omnivore", "Red fox, omnivore"}));
+}
+
+TEST_F(RunTest, SortsShortestPathsByLengthBeforeLimiting) {
+  const std::string match =
+      "MATCH p = shortestPath((a {name: 'Tawny owl'})-[:EATS*]-(b:Plant)) ";
+  EXPECT_EQ(
+      Answers(graph_, match + "RETURN b.name, length(p) ORDER BY length(p)"),
+      (std::vector<std::string>{"Wheat, 2", "Clover, 4"}));
+  EXPECT_EQ(Answers(graph_, match + "RETURN b.name, length(p) "
+                                    "ORDER BY length(p) DESC LIMIT 1"),
+            (std::vector<std::string>{"Clover, 4"}));
+  EXPECT_EQ(Answers(graph_, match + "RETURN DISTINCT length(p) "
+                                    "ORDER BY length(p) DESC LIMIT 1"),
+            (std::vector<std::string>{"4"}));
+}
+
+TEST(WeightedRunTest, SortsByCostAndLengthOfCheapestPaths) {
+  Graph graph;
+  std::istringstream facts(
+      "(Ten:End)\n"
+      "(TwoB:End)\n"
+      "(TwoA:End)\n"
+      "(Missing:End)\n"
+      "(Start)-[:LINK {weight: 10}]->(Ten)\n"
+      "(Start)-[:LINK {weight: 2}]->(TwoB)\n"
+      "(Start)-[:LINK {weight: 1}]->(Via)\n"
+      "(Via)-[:LINK {weight: 1}]->(TwoA)\n");
+  ASSERT_EQ(LoadFacts(facts, graph), absl::OkStatus());
+  const std::string match =
+      "MATCH p = (a {name: 'Start'})-[:LINK* WSHORTEST(weight)]->(b:End) ";
+  const std::string returns = "RETURN b.name, length(p), cost(p) ";
+  EXPECT_EQ(
+      Answers(graph, match + returns + "ORDER BY cost(p)"),
+      (std::vector<std::string>{"TwoB, 1, 2", "TwoA, 2, 2", "Ten, 1, 10"}));
+  EXPECT_EQ(Answers(graph, match + returns +
+                               "ORDER BY cost(p), length(p) DESC LIMIT 2"),
+            (std::vector<std::string>{"TwoA, 2, 2", "TwoB, 1, 2"}));
+  EXPECT_EQ(Answers(graph, match + returns + "ORDER BY cost(p) DESC LIMIT 2"),
+            (std::vector<std::string>{"Ten, 1, 10", "TwoB, 1, 2"}));
+  EXPECT_EQ(
+      Answers(graph, match + "RETURN DISTINCT cost(p) ORDER BY cost(p) DESC"),
+      (std::vector<std::string>{"10", "2"}));
 }
 
 TEST_F(RunTest, SortsNumbersBeforeApplyingTheLimit) {

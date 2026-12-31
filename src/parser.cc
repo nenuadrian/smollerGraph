@@ -49,7 +49,7 @@ class Parser {
   //          [WHERE comparison (AND comparison)*]
   //          RETURN [DISTINCT] item (, item)* [ORDER BY key (, key)*]
   //          [LIMIT number]
-  // key := lookup [ASC | DESC]
+  // key := (lookup | (length | cost) ( variable )) [ASC | DESC]
   // pattern := node (relationship node)*
   bool ParseQuery(Query& query) {
     query.explain = Keyword("EXPLAIN");
@@ -90,7 +90,14 @@ class Parser {
       if (!ExpectKeyword("BY")) return false;
       do {
         OrderItem item;
-        if (!ParseLookup(item.property)) return false;
+        if (Peek().kind == TokenKind::kWord && IsSymbolAt(1, "(")) {
+          ReturnItem path;
+          if (!ParseReturnItem(path)) return false;
+          item.property.variable = std::move(path.variable);
+          item.function = std::move(path.function);
+        } else if (!ParseLookup(item.property)) {
+          return false;
+        }
         item.descending = Keyword("DESC");
         if (!item.descending) Keyword("ASC");
         query.order_by.push_back(std::move(item));

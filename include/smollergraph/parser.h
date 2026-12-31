@@ -68,10 +68,14 @@ struct ReturnItem {
   std::string function;
 };
 
-// A returned property to sort by, as in ORDER BY a.weight_g DESC.
+// A returned property or path function to sort by, as in
+// ORDER BY a.weight_g DESC or ORDER BY length(p).
 struct OrderItem {
   PropertyLookup property;
   bool descending = false;
+  // For a path function, the lookup's variable names the path and its key
+  // is empty.
+  std::string function{};
 };
 
 // A query in our subset of Cypher, such as

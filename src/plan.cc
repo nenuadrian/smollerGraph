@@ -239,12 +239,16 @@ absl::StatusOr<Plan> AddReturns(const Query& query, Plan plan) {
   }
   for (const OrderItem& item : query.order_by) {
     const std::string heading =
-        absl::StrCat(item.property.variable, ".", item.property.key);
+        item.function.empty()
+            ? absl::StrCat(item.property.variable, ".", item.property.key)
+            : absl::StrCat(item.function, "(", item.property.variable, ")");
     const auto column =
         std::ranges::find(plan.returns, heading, &Column::heading);
     if (column == plan.returns.end()) {
       return absl::InvalidArgumentError(
-          absl::StrCat("ORDER BY needs a returned property, not ", heading));
+          absl::StrCat("ORDER BY needs a returned ",
+                       item.function.empty() ? "property" : "path function",
+                       ", not ", heading));
     }
     plan.order_by.push_back(
         {static_cast<size_t>(column - plan.returns.begin()), item.descending});
