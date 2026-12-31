@@ -2,7 +2,9 @@
 
 import csv
 import re
+import shutil
 import sys
+import tempfile
 
 
 def checked(text, field, limit):
@@ -35,14 +37,22 @@ def value(text):
     return quote + text + quote
 
 
-def fact(row, relationship):
+def fact(row, relationship, nodes):
     if relationship:
         start = name(row.pop("from"))
         end = name(row.pop("to"))
         kind = name(row.pop("type"), "relationship type", 31)
+        if start not in nodes:
+            raise ValueError(f"unknown node {start!r} in 'from' column")
+        if end not in nodes:
+            raise ValueError(f"unknown node {end!r} in 'to' column")
         left, right = f"({start})-[:{kind}", f"]->({end})"
     else:
-        left, right = "(" + name(row.pop("name")), ")"
+        node = name(row.pop("name"))
+        if node in nodes:
+            raise ValueError(f"duplicate node name {node!r}")
+        nodes.add(node)
+        left, right = "(" + node, ")"
         label = row.pop("label", "")
         if label:
             left += ":" + name(label, "label", 31)
@@ -52,7 +62,7 @@ def fact(row, relationship):
     return left + right
 
 
-def facts(path, relationship=False):
+def facts(path, nodes, relationship=False):
     required = {"from", "type", "to"} if relationship else {"name"}
     with open(path, encoding="utf-8-sig", newline="") as source:
         reader = csv.reader(source, strict=True)
@@ -72,7 +82,7 @@ def facts(path, relationship=False):
                     continue
                 if len(cells) != len(columns):
                     raise ValueError(f"expected {len(columns)} columns, got {len(cells)}")
-                yield fact(dict(zip(columns, cells)), relationship)
+                yield fact(dict(zip(columns, cells)), relationship, nodes)
         except (ValueError, csv.Error) as error:
             sys.exit(f"{path}:{reader.line_num or 1}: {error}")
 
@@ -81,11 +91,16 @@ def main():
     if len(sys.argv) != 3:
         sys.exit("usage: python3 tools/csv_to_facts.py nodes.csv relationships.csv > facts.txt")
     sys.stdout.reconfigure(encoding="utf-8")
+    nodes = set()
     try:
-        for node in facts(sys.argv[1]):
-            print(node)
-        for edge in facts(sys.argv[2], relationship=True):
-            print(edge)
+        # A bad last row must not leave a partial graph on stdout.
+        with tempfile.SpooledTemporaryFile(max_size=1 << 20, mode="w+", encoding="utf-8") as output:
+            for node in facts(sys.argv[1], nodes):
+                print(node, file=output)
+            for edge in facts(sys.argv[2], nodes, relationship=True):
+                print(edge, file=output)
+            output.seek(0)
+            shutil.copyfileobj(output, sys.stdout)
     except OSError as error:
         sys.exit(str(error))
 
