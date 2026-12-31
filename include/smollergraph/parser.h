@@ -68,6 +68,12 @@ struct ReturnItem {
   std::string function;
 };
 
+// A returned property to sort by, as in ORDER BY a.weight_g DESC.
+struct OrderItem {
+  PropertyLookup property;
+  bool descending = false;
+};
+
 // A query in our subset of Cypher, such as
 //   MATCH (a {name: 'Red fox'})-[:EATS]->(b) WHERE b.weight_g < 1000
 //   RETURN DISTINCT b.name
@@ -87,7 +93,8 @@ struct Query {
   bool distinct = false;
   // What it returns, in order.
   std::vector<ReturnItem> returns;
-  // At most this many result rows, after DISTINCT, if LIMIT was given.
+  std::vector<OrderItem> order_by;
+  // At most this many result rows, after DISTINCT and ORDER BY.
   std::optional<uint64_t> limit;
 };
 

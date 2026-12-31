@@ -1,6 +1,7 @@
 #ifndef SMOLLERGRAPH_PLAN_H_
 #define SMOLLERGRAPH_PLAN_H_
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -72,6 +73,12 @@ struct Column {
   bool on_relationship = false;
 };
 
+// One key of ORDER BY, resolved to its column in the projected rows.
+struct SortKey {
+  size_t column;
+  bool descending;
+};
+
 // How to answer a query: where to start, and where to go from there.
 struct Plan {
   std::vector<Step> steps;
@@ -81,6 +88,7 @@ struct Plan {
   // What it returns, a column at a time, in order.
   std::vector<Column> returns;
   bool distinct = false;
+  std::vector<SortKey> order_by;
   std::optional<uint64_t> limit;
 };
 

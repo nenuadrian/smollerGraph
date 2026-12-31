@@ -237,7 +237,31 @@ absl::StatusOr<Plan> AddReturns(const Query& query, Plan plan) {
          .function = {},
          .on_relationship = on_relationship});
   }
+  for (const OrderItem& item : query.order_by) {
+    const std::string heading =
+        absl::StrCat(item.property.variable, ".", item.property.key);
+    const auto column =
+        std::ranges::find(plan.returns, heading, &Column::heading);
+    if (column == plan.returns.end()) {
+      return absl::InvalidArgumentError(
+          absl::StrCat("ORDER BY needs a returned property, not ", heading));
+    }
+    plan.order_by.push_back(
+        {static_cast<size_t>(column - plan.returns.begin()), item.descending});
+  }
   return plan;
+}
+
+// Among the types this database stores, Cypher sorts text before numbers and
+// null last in ascending order. WHERE comparisons keep their separate rules.
+std::strong_ordering SortOrder(const std::optional<Value>& a,
+                               const std::optional<Value>& b) {
+  if (!a || !b) return b.has_value() <=> a.has_value();
+  if (a->index() != b->index()) {
+    return std::holds_alternative<int64_t>(*a) <=>
+           std::holds_alternative<int64_t>(*b);
+  }
+  return *a <=> *b;
 }
 
 }  // namespace
@@ -421,9 +445,13 @@ Result Run(const Plan& plan, const Graph& graph) {
   for (const Column& column : plan.returns) {
     result.columns.push_back(column.heading);
   }
+  if (plan.limit == 0) return result;
   std::set<std::vector<std::optional<Value>>> seen;
   for (const Row& row : rows) {
-    if (plan.limit && result.rows.size() >= *plan.limit) break;
+    if (plan.order_by.empty() && plan.limit &&
+        result.rows.size() >= *plan.limit) {
+      break;
+    }
     std::vector<Cell> cells;
     std::vector<std::optional<Value>> values;
     for (const Column& column : plan.returns) {
@@ -449,6 +477,22 @@ Result Run(const Plan& plan, const Graph& graph) {
     // DISTINCT keeps the first of rows that return the same values.
     if (plan.distinct && !seen.insert(std::move(values)).second) continue;
     result.rows.push_back(std::move(cells));
+  }
+  if (!plan.order_by.empty()) {
+    std::stable_sort(result.rows.begin(), result.rows.end(),
+                     [&](const auto& a, const auto& b) {
+                       for (const SortKey& key : plan.order_by) {
+                         auto order = SortOrder(a[key.column].value,
+                                                b[key.column].value);
+                         if (order != 0) {
+                           return key.descending ? order > 0 : order < 0;
+                         }
+                       }
+                       return false;
+                     });
+    if (plan.limit && *plan.limit < result.rows.size()) {
+      result.rows.resize(static_cast<size_t>(*plan.limit));
+    }
   }
   return result;
 }
@@ -517,6 +561,15 @@ std::string Explain(const Plan& plan) {
   for (const Column& column : plan.returns) headings.push_back(column.heading);
   absl::StrAppend(&text, plan.distinct ? "Return DISTINCT " : "Return ",
                   absl::StrJoin(headings, ", "), "\n");
+  if (!plan.order_by.empty()) {
+    std::vector<std::string> keys;
+    keys.reserve(plan.order_by.size());
+    for (const SortKey& key : plan.order_by) {
+      keys.push_back(absl::StrCat(headings[key.column],
+                                  key.descending ? " DESC" : " ASC"));
+    }
+    absl::StrAppend(&text, "Sort ", absl::StrJoin(keys, ", "), "\n");
+  }
   if (plan.limit) absl::StrAppend(&text, "Limit ", *plan.limit, "\n");
   return text;
 }
