@@ -2,6 +2,7 @@
 #define SMOLLERGRAPH_SERVER_H_
 
 #include <memory>
+#include <semaphore>
 #include <string>
 
 #include "absl/status/status.h"
@@ -38,6 +39,9 @@ class Server {
 
  private:
   std::string ui_;
+  // How many more queries can run now. The others wait, which bounds the
+  // memory of them all.
+  std::counting_semaphore<> queries_{8};
   std::unique_ptr<httplib::Server> server_;
 };
 

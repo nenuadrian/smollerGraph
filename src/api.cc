@@ -155,8 +155,8 @@ absl::StatusOr<std::string> NodeJson(const Graph& graph, std::string_view id) {
   return json + "]}";
 }
 
-absl::StatusOr<std::string> QueryJson(const Graph& graph,
-                                      std::string_view text) {
+absl::StatusOr<std::string> QueryJson(const Graph& graph, std::string_view text,
+                                      const RunLimits& limits) {
   std::chrono::steady_clock::time_point start =
       std::chrono::steady_clock::now();
   uint64_t reads = graph.page_reads();
@@ -167,7 +167,9 @@ absl::StatusOr<std::string> QueryJson(const Graph& graph,
   if (query->explain) {
     return absl::StrCat("{\"plan\": ", JsonString(Explain(*plan)), "}");
   }
-  Result result = Run(*plan, graph);
+  absl::StatusOr<Result> run = Run(*plan, graph, limits);
+  if (!run.ok()) return run.status();
+  const Result& result = *run;
   std::chrono::duration<double, std::milli> took =
       std::chrono::steady_clock::now() - start;
   std::string json =

@@ -10,6 +10,7 @@
 
 #include "absl/status/statusor.h"
 #include "smollergraph/graph.h"
+#include "smollergraph/limits.h"
 #include "smollergraph/parser.h"
 #include "smollergraph/query.h"
 
@@ -125,6 +126,10 @@ std::string ValueText(const Value& value);
 
 // Runs a plan on a graph, a step at a time, each on all of the rows at once.
 Result Run(const Plan& plan, const Graph& graph);
+
+// The same, and stops with an error once the run is past a limit.
+absl::StatusOr<Result> Run(const Plan& plan, const Graph& graph,
+                           const RunLimits& limits);
 
 // Parses, plans and runs a query in our subset of Cypher on a graph, in one
 // call, as Kùzu's connection does with execute. Returns the parser's or the

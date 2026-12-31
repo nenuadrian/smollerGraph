@@ -1,11 +1,13 @@
 #include "smollergraph/plan.h"
 
+#include <chrono>
 #include <sstream>
 #include <string>
 #include <vector>
 
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
+#include "absl/strings/str_cat.h"
 #include "gtest/gtest.h"
 #include "smollergraph/facts.h"
 #include "smollergraph/parser.h"
@@ -713,6 +715,84 @@ TEST(WeightedRunTest, KeepsTheRelationshipIdEvenForAMissingProperty) {
   EXPECT_EQ(result->rows[0][0].relationship, kNoRelationship);
   EXPECT_EQ(result->rows[0][1].relationship, follows);
   EXPECT_FALSE(result->rows[0][1].value);
+}
+
+// People who all know each other, for patterns with many matches.
+class LimitedRunTest : public ::testing::Test {
+ protected:
+  void SetUp() override {
+    for (int i = 0; i < kPeople; ++i) {
+      NodeId person = graph_.AddNode(absl::StrCat("P", i));
+      graph_.SetLabel(person, "Person");
+    }
+    for (NodeId a = 0; a < kPeople; ++a) {
+      for (NodeId b = 0; b < kPeople; ++b) {
+        if (a != b) graph_.AddRelationship(a, "KNOWS", b);
+      }
+    }
+  }
+
+  absl::StatusOr<Result> RunWithin(const std::string& text,
+                                   const RunLimits& limits) {
+    absl::StatusOr<Query> query = Parse(text);
+    if (!query.ok()) return query.status();
+    absl::StatusOr<Plan> plan = PlanQuery(*query);
+    if (!plan.ok()) return plan.status();
+    return smollergraph::Run(*plan, graph_, limits);
+  }
+
+  static constexpr int kPeople = 12;
+  Graph graph_;
+};
+
+TEST_F(LimitedRunTest, AnswersInFullOrWithAnErrorAtEachLimit) {
+  // The steps are about a row, as a limit that falls in the last row of a
+  // step is the one that could cut an answer short.
+  for (const char* text :
+       {"MATCH (a)-[:KNOWS]->(b)-[:KNOWS]->(c) RETURN a.name, c.name",
+        "MATCH (a {name: 'P1'})-[:KNOWS]->(b)-[:KNOWS]->(c) RETURN c.name",
+        "MATCH (a {name: 'P1'})-[:KNOWS]->(b) RETURN count(*)",
+        "MATCH (a)-[:KNOWS]->(b)-[:KNOWS]->(c) RETURN count(*)",
+        "MATCH (a)-[:KNOWS]->(b) RETURN DISTINCT b.name",
+        "MATCH (a)-[:KNOWS]->(b) RETURN b.name, count(a) ORDER BY b.name",
+        "MATCH (a)-[:KNOWS]->(b:Person) WHERE b.name <> 'P1' RETURN count(*)",
+        "MATCH p = shortestPath((a)-[:KNOWS*]-(b)) RETURN p, length(p)"}) {
+    absl::StatusOr<Result> whole = RunWithin(text, {});
+    ASSERT_TRUE(whole.ok()) << whole.status();
+    int answers = 0;
+    int errors = 0;
+    for (size_t bytes = 1; bytes < (size_t{1} << 21);
+         bytes += bytes / 100 + 40) {
+      absl::StatusOr<Result> result = RunWithin(text, {.bytes = bytes});
+      if (!result.ok()) {
+        EXPECT_TRUE(absl::IsResourceExhausted(result.status()));
+        ++errors;
+        continue;
+      }
+      ++answers;
+      ASSERT_EQ(result->rows.size(), whole->rows.size()) << bytes << text;
+      for (size_t i = 0; i < whole->rows.size(); ++i) {
+        for (size_t j = 0; j < whole->rows[i].size(); ++j) {
+          ASSERT_EQ(result->rows[i][j].value, whole->rows[i][j].value);
+        }
+      }
+    }
+    EXPECT_GT(answers, 0) << text;
+    EXPECT_GT(errors, 0) << text;
+  }
+}
+
+TEST_F(LimitedRunTest, SaysWhichLimitTheQueryPassed) {
+  const std::string text = "MATCH (a)-[:KNOWS*5]->(b) RETURN count(*)";
+  EXPECT_EQ(RunWithin(text, {.bytes = 1 << 20}).status(),
+            absl::ResourceExhaustedError(
+                "the query needs more than 1 MB for its rows, so start from a "
+                "name or a label, or take fewer hops"));
+  EXPECT_EQ(
+      RunWithin(text, {.time = std::chrono::milliseconds(2)}).status(),
+      absl::DeadlineExceededError("the query takes longer than 2 ms, so start "
+                                  "from a name or a label, or take fewer "
+                                  "hops"));
 }
 
 }  // namespace

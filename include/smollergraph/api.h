@@ -7,6 +7,7 @@
 
 #include "absl/status/statusor.h"
 #include "smollergraph/graph.h"
+#include "smollergraph/limits.h"
 
 namespace smollergraph {
 
@@ -42,13 +43,14 @@ absl::StatusOr<std::string> NodeJson(const Graph& graph, std::string_view id);
 // up to kMaxDrawn nodes, including each node of a path and both ends of a
 // returned relationship, with the relationships between them and their
 // properties. The answer says how long the query took and how many pages it
-// read. After EXPLAIN, it gives the plan. A query it can't run gives an error.
+// read. After EXPLAIN, it gives the plan. A query it can't run, or that goes
+// past `limits`, gives an error.
 inline constexpr size_t kMaxRows = 1000;
 // How many of the most similar nodes the page draws.
 inline constexpr size_t kSimilar = 10;
 inline constexpr size_t kMaxDrawn = 500;
-absl::StatusOr<std::string> QueryJson(const Graph& graph,
-                                      std::string_view text);
+absl::StatusOr<std::string> QueryJson(const Graph& graph, std::string_view text,
+                                      const RunLimits& limits = {});
 
 // Returns the kSimilar nodes whose embeddings are most like node `id`'s, the
 // most alike first, each with its name, its label and its cosine. An id the
