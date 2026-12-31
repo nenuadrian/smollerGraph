@@ -291,6 +291,15 @@ sg_test(serve_port "^sg: a port is a number from 1 to 65535, not 70000" FAILS
         RUN serve ${sg_graph} 70000)
 sg_test(usage "^usage: sg load" FAILS)
 
+# tools/csv_to_facts.py has its tests in Python, which run where CMake finds
+# it, as the Dockerfile's toolchain has it.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+  add_test(NAME tools.csv_to_facts
+           COMMAND Python3::Interpreter
+                   ${PROJECT_SOURCE_DIR}/tests/test_csv_to_facts.py)
+endif()
+
 # GDB's printers for our types, tools/gdb/smollergraph.py, are tested when
 # CMake finds GDB, as the Dockerfile's debug stage has it. Each test runs sg
 # under GDB, with the printers and a script from tests/gdb, through
