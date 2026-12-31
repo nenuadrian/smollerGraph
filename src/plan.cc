@@ -563,6 +563,7 @@ std::string Explain(const Plan& plan) {
                   absl::StrJoin(headings, ", "), "\n");
   if (!plan.order_by.empty()) {
     std::vector<std::string> keys;
+    keys.reserve(plan.order_by.size());
     for (const SortKey& key : plan.order_by) {
       keys.push_back(absl::StrCat(headings[key.column],
                                   key.descending ? " DESC" : " ASC"));
