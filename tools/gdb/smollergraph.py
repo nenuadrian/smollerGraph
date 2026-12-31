@@ -144,8 +144,8 @@ class StepPrinter:
 
 
 class PlanPrinter:
-    """A plan, a line for each step and one for what it returns, as EXPLAIN
-    shows it, with each slot named by its variable."""
+    """A plan's steps, what it returns and its limit if it has one, as
+    EXPLAIN shows them, with each slot named by its variable."""
 
     def __init__(self, value):
         self.value = value
@@ -167,6 +167,9 @@ class PlanPrinter:
             text(column["heading"]) for column in items(self.value["returns"]))
         distinct = bool(self.value["distinct"])
         lines.append(("Return DISTINCT " if distinct else "Return ") + headings)
+        limit = self.value["limit"]["_M_payload"]
+        if bool(limit["_M_engaged"]):
+            lines.append(f"Limit {int(limit['_M_payload']['_M_value'])}")
         return "\n".join(lines)
 
 

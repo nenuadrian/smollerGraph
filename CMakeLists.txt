@@ -290,15 +290,15 @@ sg_test(usage "^usage: sg load" FAILS)
 find_program(GDB_EXECUTABLE gdb)
 if(GDB_EXECUTABLE AND NOT MSVC)
   function(gdb_test name expect)
-    cmake_parse_arguments(PARSE_ARGV 2 arg "" "" "RUN")
-    add_test(NAME gdb.${name}
+    cmake_parse_arguments(PARSE_ARGV 2 arg "" "SUFFIX" "RUN")
+    add_test(NAME gdb.${name}${arg_SUFFIX}
              COMMAND ${CMAKE_COMMAND} "-DEXPECT=${expect}"
                      -P ${PROJECT_SOURCE_DIR}/tests/sg_test.cmake
                      -- ${GDB_EXECUTABLE} -batch -nx
                      -ex "source ${PROJECT_SOURCE_DIR}/tools/gdb/smollergraph.py"
                      -x ${PROJECT_SOURCE_DIR}/tests/gdb/${name}.gdb
                      --args $<TARGET_FILE:sg> ${arg_RUN})
-    set_tests_properties(gdb.${name} PROPERTIES
+    set_tests_properties(gdb.${name}${arg_SUFFIX} PROPERTIES
       RESOURCE_LOCK sg_graph
       FIXTURES_REQUIRED sg_graph)
   endfunction()
@@ -311,11 +311,15 @@ if(GDB_EXECUTABLE AND NOT MSVC)
          "end at 22}")
   gdb_test(parser "${expect}" RUN query ${sg_graph} "MATCH (a RETURN a.name")
   # A plan, as EXPLAIN shows it in sg.query_explain, and a step on its own.
-  string(CONCAT expect "\\$1 = NodeIndexSeek \\(b {name: 'Field mouse'}\\)."
-         "Expand \\(b\\)<-\\[:EATS\\]-\\(a\\).Filter a:Animal.Return a\\.name."
-         "\\$2 = Expand \\(_0\\)<-\\[:EATS\\]-\\(_1\\)")
+  string(CONCAT plan "\\$1 = NodeIndexSeek \\(b {name: 'Field mouse'}\\)."
+         "Expand \\(b\\)<-\\[:EATS\\]-\\(a\\).Filter a:Animal.Return a\\.name")
+  set(step "\\$2 = Expand \\(_0\\)<-\\[:EATS\\]-\\(_1\\)")
   set(query "MATCH (a:Animal)-[:EATS]->(b {name: 'Field mouse'}) RETURN a.name")
-  gdb_test(plan "${expect}" RUN query ${sg_graph} "${query}")
+  gdb_test(plan "${plan}.${step}" RUN query ${sg_graph} "${query}")
+  foreach(limit IN ITEMS 0 2)
+    gdb_test(plan "${plan}.Limit ${limit}.${step}" SUFFIX "_limit_${limit}"
+             RUN query ${sg_graph} "${query} LIMIT ${limit}")
+  endforeach()
   # The graph, the field mouse's record, two of its properties, a string and
   # a whole number, its newest relationship out, and the nodes' frames.
   string(CONCAT expect "\\$1 = 10 nodes, 15 relationships, 13 properties."
