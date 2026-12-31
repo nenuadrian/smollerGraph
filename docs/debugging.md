@@ -27,6 +27,9 @@ to, and a buffer pool's frame by the page it holds. The file loads libstdc++'s p
 `std::string`, `std::vector` and the rest, as GDB loads them with the shared library, and on Linux
 sg carries its own copy of the library. `print/r` prints a value's fields, without the printers.
 
+For a query ending in `LIMIT 0`, `print plan` shows `Limit 0` after the `Return` line. Without a
+`LIMIT` clause, the `Return` line is last.
+
 The `.gdbinit` at the top of the repository loads the file when GDB starts in that folder, once a
 line in `~/.config/gdb/gdbinit` allows it, as the image's does.
 
