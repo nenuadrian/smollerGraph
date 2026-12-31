@@ -44,7 +44,7 @@ start:
     note: The command line program for Linux, macOS and Windows.
     more: { label: Which file to take, page: downloads.md }
   - name: Docker
-    copy: docker run --rm -p 8474:8474 ghcr.io/nenuadrian/smollergraph
+    copy: docker run --rm -p 8474:8474 ghcr.io/smollergraph/smollergraph
     note: The graph of mammals and birds, on port 8474 of your machine.
     more: { label: With Docker, page: downloads.md, anchor: with-docker }
 # Frames of the episodes, in docs/assets/screens, which scripts/screens.py in the series' own repository takes.

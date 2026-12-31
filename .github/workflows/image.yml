@@ -3,9 +3,9 @@ name: Image
 # Builds and tests the Dockerfile's image stage on amd64 and arm64, and with
 # publish, pushes both to GitHub's container registry under one tag.
 #
-#   ci.yml       main           ghcr.io/nenuadrian/smollergraph:latest
+#   ci.yml       main           ghcr.io/smollergraph/smollergraph:latest
 #   ci.yml       pull request   built and tested, not pushed
-#   release.yml  tag v0.24.0    ghcr.io/nenuadrian/smollergraph:0.24.0
+#   release.yml  tag v0.24.0    ghcr.io/smollergraph/smollergraph:0.24.0
 on:
   workflow_call:
     inputs:

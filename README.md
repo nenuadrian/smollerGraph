@@ -62,7 +62,7 @@ cd smollergraph-0.24.0-linux-x86_64
 With Docker, the image serves the mammals and birds from Wikidata, which are already loaded in it.
 
 ```bash
-docker run --rm -p 8474:8474 ghcr.io/nenuadrian/smollergraph     # then open http://localhost:8474
+docker run --rm -p 8474:8474 ghcr.io/smollergraph/smollergraph     # then open http://localhost:8474
 ```
 
 Or build it, with CMake 3.28 or newer, Ninja and a C++20 compiler:

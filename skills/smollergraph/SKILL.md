@@ -35,7 +35,7 @@ the mammals and birds from Wikidata.
 With Docker, this serves the same graph at http://localhost:8474.
 
 ```bash
-docker run --rm -p 8474:8474 ghcr.io/nenuadrian/smollergraph
+docker run --rm -p 8474:8474 ghcr.io/smollergraph/smollergraph
 ```
 
 The download has `sg` for Linux, macOS and Windows. [Downloads](../../docs/downloads.md) lists the archives, how to
