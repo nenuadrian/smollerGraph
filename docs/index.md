@@ -77,6 +77,8 @@ paths:
         page: downloads.md
       - label: See the sample graphs
         page: sample-graphs.md
+      - label: Query the animals with Cypher
+        page: cypher.md
   - title: I want to understand it
     summary: See how a graph is kept on disk and how a query is answered.
     links:

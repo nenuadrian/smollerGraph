@@ -65,6 +65,8 @@ uv run --with torch --with numpy python tools/gnn.py export predictions.txt
 ./build/sg query wikidata.sg "MATCH (s:Species) WHERE s.status = 'least concern' AND s.risk > 70 RETURN s.name, s.risk"
 ```
 
+For a first query and the rows to expect at each step, [query the animals with Cypher](cypher.md).
+
 `sg query` answers a small subset of [Cypher](https://opencypher.org): a pattern of nodes, with a
 label and properties to match, joined by relationships of a type, or of any of a few with bars
 between them, `-[:EATS|LIVES_IN]->`, that go right, `-[:EATS]->`,
