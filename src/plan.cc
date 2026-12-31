@@ -377,7 +377,7 @@ std::vector<Cell> Project(const Graph& graph, const Plan& plan,
 }
 
 size_t Bytes(const std::vector<Cell>& cells) {
-  size_t bytes = sizeof(cells);
+  size_t bytes = sizeof(std::vector<Cell>);
   for (const Cell& cell : cells) {
     bytes += sizeof(Cell) + Bytes(cell.path);
     if (!cell.value) continue;
@@ -655,11 +655,9 @@ absl::StatusOr<Result> Run(const Plan& plan, const Graph& graph,
     }
   } else {
     for (const Row& row : rows) {
-      if (plan.order_by.empty() && plan.limit &&
-          result.rows.size() >= *plan.limit) {
-        break;
-      }
-      if (!budget.ok()) break;
+      const bool full = plan.order_by.empty() && plan.limit &&
+                        result.rows.size() >= *plan.limit;
+      if (full || !budget.ok()) break;
       add(Project(graph, plan, row));
     }
   }

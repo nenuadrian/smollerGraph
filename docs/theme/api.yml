@@ -30,6 +30,7 @@ sections:
           - include/smollergraph/lexer
           - include/smollergraph/parser
           - include/smollergraph/plan
+          - include/smollergraph/limits
           - include/smollergraph/query
       - page: embeddings
         title: Embeddings and export
