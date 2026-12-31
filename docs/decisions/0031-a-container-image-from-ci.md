@@ -19,7 +19,7 @@ with a version's tag, and on 24 December 2026 the newest of those was 0.21.0, wh
   `sg` runs as user 1000.
 - `.github/workflows/image.yml` builds the stage on GitHub's x86 and Arm runners, starts the container, asks it for
   the page, a query and similar nodes, stops it with SIGTERM, and loads a graph into a mounted folder.
-- `ci.yml` calls it after the tests, and publishes `ghcr.io/nenuadrian/smollergraph:latest` from the public
+- `ci.yml` calls it after the tests, and publishes `ghcr.io/smollergraph/smollergraph:latest` from the public
   repository's `main`. On a pull request the image is built and tested, and stays on the runner.
 - `release.yml` calls it after the release, and publishes the version's tag, such as `0.24.0`.
 
@@ -34,7 +34,7 @@ with a version's tag, and on 24 December 2026 the newest of those was 0.21.0, wh
 
 ## Consequences
 
-- `docker run -p 8474:8474 ghcr.io/nenuadrian/smollergraph` needs Docker alone.
+- `docker run -p 8474:8474 ghcr.io/smollergraph/smollergraph` needs Docker alone.
 - A push to `main` builds `sg` twice more, on Ubuntu 22.04 for each processor, which also runs the tests on Arm.
 - `compose.yaml` and `deploy.sh` still build from the code in hand, as a deploy can be of a commit that isn't public.
 - `latest` moves with `main`, and a digest pins one build of it.

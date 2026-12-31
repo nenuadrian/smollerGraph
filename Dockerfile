@@ -161,7 +161,7 @@ FROM scratch AS web-package
 COPY --from=web-package-build /packages/*.zip /
 
 # The container image that .github/workflows/image.yml publishes as
-# ghcr.io/nenuadrian/smollergraph. sg, ui/ and data/ come from the Linux
+# ghcr.io/smollergraph/smollergraph. sg, ui/ and data/ come from the Linux
 # archive above, and the Wikidata graph is loaded and embedded in the build,
 # which keeps the container's start down to sg serve:
 #   docker build --target image -t smollergraph .

@@ -39,22 +39,22 @@ checksums. The Linux and web archives build in Docker too, as `docker build --ta
 
 ## With Docker
 
-`ghcr.io/nenuadrian/smollergraph` is a container image for Intel, AMD and Arm processors, with the same `sg` as the
+`ghcr.io/smollergraph/smollergraph` is a container image for Intel, AMD and Arm processors, with the same `sg` as the
 Linux archives. The mammals and birds from Wikidata are already loaded in it, with their embeddings, and it serves
 them on port 8474 when it starts.
 
 ```bash
-docker run --rm -p 8474:8474 ghcr.io/nenuadrian/smollergraph     # then open http://localhost:8474
+docker run --rm -p 8474:8474 ghcr.io/smollergraph/smollergraph     # then open http://localhost:8474
 ```
 
 The image runs the other commands of `sg` too, in its `/graphs` folder, which is where a folder with your facts is
 mounted.
 
 ```bash
-docker run --rm -v "$PWD:/graphs" ghcr.io/nenuadrian/smollergraph load animals.sg animals.txt
-docker run --rm -v "$PWD:/graphs" ghcr.io/nenuadrian/smollergraph query animals.sg \
+docker run --rm -v "$PWD:/graphs" ghcr.io/smollergraph/smollergraph load animals.sg animals.txt
+docker run --rm -v "$PWD:/graphs" ghcr.io/smollergraph/smollergraph query animals.sg \
   "MATCH (a {name: 'Red fox'})-[:EATS]->(b) RETURN b.name"
-docker run --rm -v "$PWD:/graphs" -p 8474:8474 ghcr.io/nenuadrian/smollergraph serve animals.sg 8474 0.0.0.0
+docker run --rm -v "$PWD:/graphs" -p 8474:8474 ghcr.io/smollergraph/smollergraph serve animals.sg 8474 0.0.0.0
 ```
 
 `sg` runs as user 1000 in the container, and on a Linux machine where your user has another id, `--user "$(id -u)"`
@@ -63,12 +63,14 @@ lets it write to the folder.
 | Tag | What it is |
 |---|---|
 | `latest` | The newest commit of `main` that passed the tests |
-| `0.24.0` and later versions | The image of that release |
+| A version after `0.24.0` | The image of that release |
+
+The image of 0.24.0 is at the address from before the project moved, `ghcr.io/nenuadrian/smollergraph:0.24.0`.
 
 `.github/workflows/image.yml` builds the Dockerfile's `image` stage on a runner for each processor, runs the tests,
 then starts the container and asks it a query before it publishes the image. GitHub's attestation covers the image as
 it does the archives.
 
 ```bash
-gh attestation verify oci://ghcr.io/nenuadrian/smollergraph:latest --repo smollerGraph/smollerGraph
+gh attestation verify oci://ghcr.io/smollergraph/smollergraph:latest --repo smollerGraph/smollerGraph
 ```
