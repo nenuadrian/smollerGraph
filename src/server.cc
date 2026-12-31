@@ -11,7 +11,7 @@
 #include "absl/status/statusor.h"
 #include "absl/strings/str_cat.h"
 #include "smollergraph/api.h"
-#include "smollergraph/plan.h"
+#include "smollergraph/limits.h"
 
 namespace smollergraph {
 namespace {

@@ -7,7 +7,7 @@
 
 #include "absl/status/statusor.h"
 #include "smollergraph/graph.h"
-#include "smollergraph/plan.h"
+#include "smollergraph/limits.h"
 
 namespace smollergraph {
 
