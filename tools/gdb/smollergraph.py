@@ -144,8 +144,8 @@ class StepPrinter:
 
 
 class PlanPrinter:
-    """A plan's steps, what it returns and its limit if it has one, as
-    EXPLAIN shows them, with each slot named by its variable."""
+    """A plan's steps, what it returns, how it sorts and its limit if present,
+    as EXPLAIN shows them, with each slot named by its variable."""
 
     def __init__(self, value):
         self.value = value
@@ -163,10 +163,15 @@ class PlanPrinter:
             return f"_{number}"
 
         lines = [step_line(step, slot) for step in items(self.value["steps"])]
-        headings = ", ".join(
-            text(column["heading"]) for column in items(self.value["returns"]))
+        headings = [text(column["heading"]) for column in items(self.value["returns"])]
         distinct = bool(self.value["distinct"])
-        lines.append(("Return DISTINCT " if distinct else "Return ") + headings)
+        lines.append(("Return DISTINCT " if distinct else "Return ") + ", ".join(headings))
+        keys = []
+        for key in items(self.value["order_by"]):
+            direction = " DESC" if bool(key["descending"]) else " ASC"
+            keys.append(headings[int(key["column"])] + direction)
+        if keys:
+            lines.append("Sort " + ", ".join(keys))
         limit = self.value["limit"]["_M_payload"]
         if bool(limit["_M_engaged"]):
             lines.append(f"Limit {int(limit['_M_payload']['_M_value'])}")

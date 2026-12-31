@@ -252,6 +252,9 @@ sg_test(query "^a.name . b.name.Rabbit . Clover.Field mouse . Wheat.2 rows"
 set(shell_rows "a.name . b.name.Rabbit . Clover.Field mouse . Wheat.2 rows in [0-9.]+ ms, ")
 sg_test(shell "^${shell_rows}[1-9][0-9]* pages? read.sg: expected \\) at 9, not RETURN.${shell_rows}0 pages read.$"
         FAILS INPUT ${test_data}/queries.txt RUN shell ${sg_graph})
+sg_test(query_order "^a.name . a.weight_g.Field mouse . 25.Tawny owl . 500.2 rows"
+        RUN query ${sg_graph}
+            "MATCH (a:Animal) RETURN a.name, a.weight_g ORDER BY a.weight_g LIMIT 2")
 sg_test(query_explain "^AllNodesScan \\(a\\).Expand"
         RUN query ${sg_graph} "EXPLAIN MATCH (a)-[:EATS]->(b) RETURN b.name")
 sg_test(query_utf8 "Réunion Kestrel"
@@ -318,6 +321,13 @@ if(GDB_EXECUTABLE AND NOT MSVC)
   gdb_test(plan "${plan}.${step}" RUN query ${sg_graph} "${query}")
   foreach(limit IN ITEMS 0 2)
     gdb_test(plan "${plan}.Limit ${limit}.${step}" SUFFIX "_limit_${limit}"
+             RUN query ${sg_graph} "${query} LIMIT ${limit}")
+  endforeach()
+  set(query "MATCH (a:Animal) RETURN a.name, a.weight_g ORDER BY a.weight_g DESC, a.name")
+  set(order "Return a\\.name, a\\.weight_g.Sort a\\.weight_g DESC, a\\.name ASC")
+  gdb_test(order_plan "${order}" RUN query ${sg_graph} "${query}")
+  foreach(limit IN ITEMS 0 2)
+    gdb_test(order_plan "${order}.Limit ${limit}" SUFFIX "_limit_${limit}"
              RUN query ${sg_graph} "${query} LIMIT ${limit}")
   endforeach()
   # The graph, the field mouse's record, two of its properties, a string and

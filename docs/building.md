@@ -72,8 +72,17 @@ label and properties to match, joined by relationships of a type, or of any of a
 between them, `-[:EATS|LIVES_IN]->`, that go right, `-[:EATS]->`,
 left, `<-[:EATS]-`, or either way, `-[:EATS]-`, for one hop or `*N`, then an optional `WHERE` of
 comparisons joined by `AND`, such as `b.weight_g < 1000`, and `RETURN [DISTINCT]` properties of its
-variables. An optional `LIMIT n` after the returned columns caps the number of rows after duplicates
-are removed with `DISTINCT`; `LIMIT 0` returns the column headings but no rows.
+variables. To sort rows, add `ORDER BY` and one or more of the returned properties. Each key can
+have `ASC` (the default) or `DESC`. With `ASC`, text comes before numbers and missing properties
+come last; `DESC` reverses that order. Rows tied on every key keep their previous order.
+An optional `LIMIT n` takes the first n rows after `DISTINCT` and sorting; `LIMIT 0` returns
+the column headings but no rows.
+
+For the three heaviest animals, breaking ties by name:
+
+```bash
+./build/sg query animals.sg "MATCH (a:Animal) RETURN a.name, a.weight_g ORDER BY a.weight_g DESC, a.name LIMIT 3"
+```
 
 A match can visit a node again, but it can use each relationship only once, even when following
 it the other way. Two relationships between the same nodes count separately. This query asks what

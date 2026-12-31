@@ -161,6 +161,14 @@ TEST(ParserTest, ReadsKeywordsInAnyCase) {
   EXPECT_EQ(query->nodes[1].variable, "");
 }
 
+TEST(ParserTest, RejectsIncompleteSortKeys) {
+  for (const auto& suffix : {"ORDER", "ORDER BY", "ORDER BY a.",
+                             "ORDER BY a.name,", "ORDER BY a.name sideways"}) {
+    const std::string input = std::string("MATCH (a) RETURN a.name ") + suffix;
+    EXPECT_FALSE(Parse(input).ok()) << input;
+  }
+}
+
 TEST(ParserTest, ReportsWhereALimitIsMissingOrInvalid) {
   EXPECT_EQ(Parse("MATCH (a) RETURN a.name LIMIT").status().message(),
             "expected a non-negative row count at 29, not the end");

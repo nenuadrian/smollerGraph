@@ -47,7 +47,9 @@ class Parser {
 
   // query := [EXPLAIN] MATCH [variable =] (pattern | shortestPath(pattern))
   //          [WHERE comparison (AND comparison)*]
-  //          RETURN [DISTINCT] item (, item)* [LIMIT number]
+  //          RETURN [DISTINCT] item (, item)* [ORDER BY key (, key)*]
+  //          [LIMIT number]
+  // key := lookup [ASC | DESC]
   // pattern := node (relationship node)*
   bool ParseQuery(Query& query) {
     query.explain = Keyword("EXPLAIN");
@@ -84,6 +86,16 @@ class Parser {
       if (!ParseReturnItem(item)) return false;
       query.returns.push_back(std::move(item));
     } while (Symbol(","));
+    if (Keyword("ORDER")) {
+      if (!ExpectKeyword("BY")) return false;
+      do {
+        OrderItem item;
+        if (!ParseLookup(item.property)) return false;
+        item.descending = Keyword("DESC");
+        if (!item.descending) Keyword("ASC");
+        query.order_by.push_back(std::move(item));
+      } while (Symbol(","));
+    }
     if (Keyword("LIMIT")) {
       const std::string& text = Peek().text;
       uint64_t limit = 0;

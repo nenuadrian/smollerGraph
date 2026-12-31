@@ -316,6 +316,64 @@ TEST_F(RunTest, ReturnsDistinctRows) {
             (std::vector<std::string>{"omnivore", "herbivore", "carnivore"}));
 }
 
+TEST(PlanTest, ResolvesSortKeysAgainstReturnedProperties) {
+  EXPECT_EQ(Explained("MATCH (a) RETURN DISTINCT a.name, a.weight_g "
+                      "order by a.weight_g desc, a.name LIMIT 2"),
+            "AllNodesScan (a)\nReturn DISTINCT a.name, a.weight_g\n"
+            "Sort a.weight_g DESC, a.name ASC\nLimit 2\n");
+  EXPECT_EQ(Explained("MATCH (a) RETURN a.name ORDER BY a.weight_g"),
+            "ORDER BY needs a returned property, not a.weight_g");
+}
+
+TEST_F(RunTest, SortsBySeveralColumnsAndKeepsTiesStable) {
+  EXPECT_EQ(
+      Answers(graph_,
+              "MATCH (a:Animal) RETURN a.name, a.diet "
+              "ORDER BY a.diet"),
+      (std::vector<std::string>{"Tawny owl, carnivore", "Rabbit, herbivore",
+                                "Red fox, omnivore", "Field mouse, omnivore"}));
+  EXPECT_EQ(
+      Answers(graph_,
+              "MATCH (a:Animal) RETURN a.name, a.diet "
+              "ORDER BY a.diet DESC, a.name ASC LIMIT 2"),
+      (std::vector<std::string>{"Field mouse, omnivore", "Red fox, omnivore"}));
+}
+
+TEST_F(RunTest, SortsNumbersBeforeApplyingTheLimit) {
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH (a:Animal) RETURN a.name, a.weight_g "
+                    "ORDER BY a.weight_g LIMIT 2"),
+            (std::vector<std::string>{"Field mouse, 25", "Tawny owl, 500"}));
+  EXPECT_EQ(Answers(graph_,
+                    "MATCH (a)-[:EATS]->(b) RETURN DISTINCT a.diet "
+                    "ORDER BY a.diet LIMIT 2"),
+            (std::vector<std::string>{"carnivore", "herbivore"}));
+  auto empty =
+      Execute(graph_, "MATCH (a) RETURN a.name ORDER BY a.name LIMIT 0");
+  ASSERT_TRUE(empty.ok()) << empty.status();
+  EXPECT_TRUE(empty->rows.empty());
+  EXPECT_EQ(empty->columns, std::vector<std::string>{"a.name"});
+}
+
+TEST_F(RunTest, SortsMixedRelationshipPropertiesInBothDirections) {
+  Graph graph;
+  std::istringstream facts(
+      "(A)-[:LINK {rank: 10}]->(Ten)\n"
+      "(A)-[:LINK]->(Missing)\n"
+      "(A)-[:LINK {rank: '2'}]->(Text)\n"
+      "(A)-[:LINK {rank: 2}]->(Two)\n");
+  ASSERT_EQ(LoadFacts(facts, graph), absl::OkStatus());
+  const std::string query =
+      "MATCH (a)-[r:LINK]->(b) RETURN b.name, r.rank "
+      "ORDER BY r.rank";
+  EXPECT_EQ(Answers(graph, query),
+            (std::vector<std::string>{"Text, 2", "Two, 2", "Ten, 10",
+                                      "Missing, null"}));
+  EXPECT_EQ(Answers(graph, query + " DESC"),
+            (std::vector<std::string>{"Missing, null", "Ten, 10", "Two, 2",
+                                      "Text, 2"}));
+}
+
 TEST_F(RunTest, LimitsReturnedRows) {
   EXPECT_EQ(Explained("MATCH (a) RETURN DISTINCT a.name LIMIT 2"),
             "AllNodesScan (a)\nReturn DISTINCT a.name\nLimit 2\n");
