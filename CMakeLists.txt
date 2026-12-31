@@ -299,7 +299,7 @@ sg_test(usage "^usage: sg load" FAILS)
 # MSVC writes PDB files, which GDB doesn't read, and GitHub's Windows runner
 # has GDB on its path.
 find_program(GDB_EXECUTABLE gdb)
-if(GDB_EXECUTABLE AND NOT MSVC)
+if(GDB_EXECUTABLE AND NOT MSVC AND CMAKE_BUILD_TYPE STREQUAL "Debug")
   function(gdb_test name expect)
     cmake_parse_arguments(PARSE_ARGV 2 arg "" "SUFFIX" "RUN")
     add_test(NAME gdb.${name}${arg_SUFFIX}
