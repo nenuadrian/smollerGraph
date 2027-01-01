@@ -1,7 +1,8 @@
-name: Contributor role
+name: Comment on a merge
 
-# Tells the author of a merged pull request, once, how to get the contributor role on Discord. It starts from the
-# push that a merge makes on main, since GitHub blocks pull_request_target in public repositories.
+# Suggests a next issue to the author of a merged pull request, and the first time also says how to get the
+# contributor role on Discord. It starts from the push that a merge makes on main, since GitHub blocks
+# pull_request_target in public repositories.
 on:
   push:
     branches: [main]
@@ -14,21 +15,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      issues: read
       pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       COMMIT: ${{ github.sha }}
-      # Pull requests merged before this workflow existed got no comment.
+      # Pull requests merged before this workflow existed got no comment about the role.
       SINCE: "2026-12-29T09:35:07Z"
-      TEXT: |
-        This is merged, which means you can have the **smollerGraph contributor** role on our Discord if you like. It opens a private channel for contributors.
+      WELCOME: |
+        With a merged pull request you can have the **smollerGraph contributor** role on our Discord if you like. It opens a private channel for contributors.
 
         1. Join us at https://discord.gg/76QJPm5XfZ.
         2. In Discord, open User Settings, then Connections, and add your GitHub account.
         3. Open the menu under the server's name, choose Linked Roles, and pick "smollerGraph contributor". The "Contributor" role there covers nanoMMO, mvGPT and smollerGraph together.
 
         Your merged pull requests are counted when you pick the role, and GitHub can take a few minutes to list a new one.
+
+        If you like smollerGraph, a star on the repository helps other people find it.
     steps:
       - run: |
           found=$(gh api "repos/$REPO/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=50" --jq \
@@ -40,8 +44,26 @@ jobs:
           fi
           earlier=$(gh api "repos/$REPO/issues?state=closed&creator=$author&per_page=100" --paginate --jq \
             ".[] | select(.pull_request.merged_at != null and .pull_request.merged_at > \"$SINCE\" and .number != $number) | .number")
-          if [ -n "$earlier" ]; then
-            echo "$author had the comment on an earlier pull request."
-            exit 0
+
+          # An issue that is free has no assignee and no comment, and neither this nor an open pull request names it.
+          named=$({
+            gh api "repos/$REPO/pulls/$number" --jq .body
+            gh api "repos/$REPO/pulls?state=open&per_page=100" --paginate --jq '.[] | "\(.title) \(.body)"'
+          } | grep -oE '#[0-9]+' | tr -d '#' | paste -sd, -)
+          labels="good%20first%20issue help%20wanted"
+          if [ -n "$earlier" ]; then labels="help%20wanted good%20first%20issue"; fi
+          for label in $labels; do
+            free=$(gh api "repos/$REPO/issues?state=open&assignee=none&labels=$label&per_page=100" --paginate --jq \
+              ".[] | select(.pull_request == null and .comments == 0) | select(.number | IN(${named:-0}) | not) | \"#\(.number), \\\"\(.title)\\\"\"")
+            if [ -n "$free" ]; then break; fi
+          done
+
+          body="This is merged, thank you!"
+          if [ -n "$free" ]; then
+            # The number of the pull request picks the issue, which spreads the authors over the list.
+            count=$(wc -l <<< "$free")
+            next=$(sed -n "$((number % count + 1))p" <<< "$free")
+            body+=" A good issue to work on next could be $next. If you'd like to take it, leave a comment there before you start, which keeps two people from writing the same change."
           fi
-          gh api "repos/$REPO/issues/$number/comments" -f body="$TEXT" --jq .html_url
+          if [ -z "$earlier" ]; then body+=$'\n\n'"$WELCOME"; fi
+          gh api "repos/$REPO/issues/$number/comments" -f body="$body" --jq .html_url
