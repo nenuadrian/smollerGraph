@@ -21,6 +21,7 @@ sections:
           - include/smollergraph/token_store
           - include/smollergraph/name_index
           - include/smollergraph/graph
+          - include/smollergraph/check
       - page: cypher
         title: Facts and Cypher
         guide: building.md

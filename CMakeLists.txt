@@ -47,7 +47,7 @@ add_library(smollergraph src/graph.cc src/facts.cc src/query.cc src/pager.cc
                          src/api.cc src/buffer_pool.cc src/name_index.cc
                          src/lexer.cc src/parser.cc src/plan.cc
                          src/token_store.cc src/embed.cc
-                         src/export.cc)
+                         src/export.cc src/check.cc)
 # The name another project links: CMake knows a name with :: in it is a
 # target, and says so when it's missing, where it would take a plain name it
 # can't find for a library file to look for.
@@ -189,7 +189,8 @@ add_executable(smollergraph_tests tests/graph_test.cc tests/pager_test.cc
                                   tests/parser_test.cc tests/plan_test.cc
                                   tests/token_store_test.cc
                                   tests/path_test.cc tests/embed_test.cc
-                                  tests/export_test.cc tests/server_test.cc
+                                  tests/export_test.cc tests/check_test.cc
+                                  tests/server_test.cc
                                   src/server.cc)
 target_link_libraries(smollergraph_tests PRIVATE smollergraph httplib::httplib
                       GTest::gtest_main)
@@ -231,6 +232,8 @@ set(data ${PROJECT_SOURCE_DIR}/examples/data)
 set(test_data ${PROJECT_SOURCE_DIR}/tests/data)
 sg_test(load "^10 nodes, 15 relationships, in [0-9.]+ s" SETUP sg_graph
         NEEDS sg_clean RUN load ${sg_graph} ${data}/animals.txt)
+sg_test(check "^ok: relationship chains and name index agree" RUN check ${sg_graph})
+sg_test(check_missing "^sg: nodes: not a regular file" FAILS RUN check ${sg_missing})
 sg_test(load_missing_file "^sg: can't open .*nowhere.txt" FAILS
         RUN load ${sg_graph} ${test_data}/nowhere.txt)
 sg_test(load_broken_fact "^sg: line 1: expected '\\)': \\(Red fox\\)" FAILS

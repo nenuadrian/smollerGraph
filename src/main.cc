@@ -30,6 +30,7 @@
 #include "absl/strings/numbers.h"
 #include "absl/strings/str_cat.h"
 #include "absl/strings/str_replace.h"
+#include "smollergraph/check.h"
 #include "smollergraph/embed.h"
 #include "smollergraph/export.h"
 #include "smollergraph/facts.h"
@@ -46,6 +47,7 @@ using Clock = std::chrono::steady_clock;
 int Usage() {
   std::cerr
       << "usage: sg load <graph folder> <facts file>\n"
+         "       sg check <graph folder>\n"
          "       sg walk <graph folder> <start> <relationship type> <hops>\n"
          "       sg path <graph folder> <from> <to> <relationship type> "
          "[weight key]\n"
@@ -414,6 +416,14 @@ int main(int argc, char** argv) {
   Utf8Console console;
 #endif
   std::string_view command = argc > 1 ? argv[1] : "";
+  if (command == "check" && argc == 3) {
+    if (absl::Status status = smollergraph::CheckGraph(argv[2]); !status.ok()) {
+      std::cerr << "sg: " << status.message() << '\n';
+      return 1;
+    }
+    std::cout << "ok: relationship chains and name index agree\n";
+    return 0;
+  }
   bool load = command == "load" && argc == 4;
   bool walk = command == "walk" && argc == 6;
   bool path = command == "path" && (argc == 6 || argc == 7);
