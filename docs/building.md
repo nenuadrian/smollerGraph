@@ -30,6 +30,20 @@ cmake --build build
 ./build/sg path friends.sg "Person 1" "Person 2" KNOWS weight
 ```
 
+To check a graph after an interrupted load, stop any writer first, then run:
+
+```bash
+./build/sg check animals.sg
+# ok: relationship chains and name index agree
+```
+
+`sg check` opens existing files for reading only. It checks that each relationship is reachable exactly
+once in its source node’s outgoing chain and its target node’s incoming chain, and that the B+ tree
+finds the right node for each name. A cycle, broken link or missing entry reports the file and record
+or index page; the command stops at the first error and exits with 1. A clean check exits with 0.
+This checks structural agreement, not whether all intended facts were loaded. It does not check
+properties, label/type tokens or embeddings, repair data, or take a snapshot during a write.
+
 `sg load` stops at the first fact it can't read. It prints the line number, the reason and the
 fact, for example `sg: line 4: expected ')': (Rabbit`. Comments and blank lines count towards the
 line number. Facts above that line have already been added to the graph.

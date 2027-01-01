@@ -22,6 +22,11 @@ class NameIndex {
   // The longest name it keeps, as long as a node's.
   static constexpr size_t kMaxName = 47;
 
+  // Verifies the existing tree, its leaf links, and its entries against the
+  // name of each node (at its id in node_names), without opening it for writes.
+  static absl::Status Check(const std::string& path,
+                            const std::vector<std::string_view>& node_names);
+
   // Opens the index in the file at `path`, creating it when it isn't there.
   absl::Status Open(const std::string& path);
   // Opens an index in a file with no name, which is deleted once it's closed.
