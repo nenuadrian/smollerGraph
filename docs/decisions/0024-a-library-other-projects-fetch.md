@@ -6,12 +6,12 @@ Superseded by [0028](0028-the-library-alone-unless-a-project-asks-for-sg.md)
 
 ## Context
 
-smollerGraph was built to be used on its own, through `sg`, and to be worked on, with its tests,
+smollerGraph was built to be used alone, through `sg`, and to be worked on, with its tests,
 tools and docs ([0002](0002-an-embedded-library-and-sg.md)). Another project that fetched it with
 CMake's FetchContent, as it fetches Abseil, got all of that (episode 20, `tests/consumer`): a build
 of 178 steps with our tests and `sg` in it, our 71 tests in its `ctest`, GoogleTest, cpp-httplib
 and the docs' theme downloaded, the build type and the C++ standard set for it, and `SMOLLERGRAPH_UI`
-pointing at a folder of its own, as `CMAKE_SOURCE_DIR` is the top-level project's. Our headers had
+pointing at a separate folder, as `CMAKE_SOURCE_DIR` is the top-level project's. Our headers had
 names such as `graph.h`, which could clash with that project's. A game, nanoMMO, wants to check its
 content as a graph with the library.
 
@@ -38,7 +38,7 @@ content as a graph with the library.
 - An installed package, with `install(EXPORT)` and a config file for `find_package`: the usual way
   for a library a system installs once. Not weighed beyond that, as the projects in view fetch
   their libraries at a version, and a package would be a second way in to keep working.
-- A repository of its own for the library, apart from the database's tools: more to keep in step,
+- A separate repository for the library, apart from the database's tools: more to keep in step,
   for a library this small.
 
 ## Consequences

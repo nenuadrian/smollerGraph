@@ -47,7 +47,7 @@ moved on each tick: a tangle of lines, at a few frames a second.
 
 ## Consequences
 
-- The canvas stays close to the layout's own pace at each size. Past 5,000 nodes, the layout is
+- The canvas stays close to the layout's pace at each size. Past 5,000 nodes, the layout is
   what's slow, as D3's force simulation runs on the page's one thread. "So the canvas was the
   change worth making, and D3's layout is quick enough for the five hundred nodes a query draws,
   while a whole graph of twenty thousand wouldn't keep up, however it's drawn."

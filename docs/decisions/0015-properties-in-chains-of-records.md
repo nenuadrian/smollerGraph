@@ -1,4 +1,4 @@
-# 15\. Properties in chains of records of their own
+# 15\. Properties in separate chains of records
 
 ## Status
 
@@ -9,7 +9,7 @@ Accepted
 Until episode 9, a node had a name and a relationship a type, and nothing else. Episode 9 gave both
 properties, and went back to the two ways episode 1 had shown. Neo4j's record format gives a node
 the id of its first property record, and each property record points at the next, so a node's
-properties form a chain, like its relationships. Kùzu keeps each property in a column of its own,
+properties form a chain, like its relationships. Kùzu keeps each property in a separate column,
 "so a query that compares weights reads the weights, and skips the rest".
 
 ## Decision
@@ -30,7 +30,7 @@ properties form a chain, like its relationships. Kùzu keeps each property in a 
 ## Alternatives considered
 
 - Kùzu's way, a column for each property, which episode 9 weighed.
-- Long strings in records of their own, chained from the property, as Neo4j keeps them. Episode 9
+- Long strings in separate records, chained from the property, as Neo4j keeps them. Episode 9
   lists it among what's left out.
 
 ## Consequences

@@ -50,7 +50,7 @@ won.
 - With Clang, CMake looks for C++20 modules, which we don't use, and adds flags clang-tidy can't
   read, so `CMAKE_CXX_SCAN_FOR_MODULES` is off (episode 4).
 - A compiler can work out a call's arguments in any order, and GCC and Clang don't always agree,
-  so `LoadFacts` adds a fact's two nodes in statements of their own, which gives them ids in the
+  so `LoadFacts` adds a fact's two nodes in separate statements, which gives them ids in the
   order they're named on any compiler (episode 2).
 - `export` is a word C++ keeps for modules, so the flag for `sg export` in `main.cc` is called
   `to_folder` (episode 15).

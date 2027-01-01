@@ -1,5 +1,5 @@
-# The web server in front of the database. It serves the page's files itself,
-# and passes the API's requests on to sg serve, which nothing else can reach.
+# The web server in front of the database. It serves the page's files, and
+# passes the API's requests on to sg serve, which nothing else can reach.
 :8474 {
 	root * /srv
 	# The browser asks whether a file has changed before it uses its copy.

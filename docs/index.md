@@ -47,7 +47,7 @@ start:
     copy: docker run --rm -p 8474:8474 ghcr.io/smollergraph/smollergraph
     note: The graph of mammals and birds, on port 8474 of your machine.
     more: { label: With Docker, page: downloads.md, anchor: with-docker }
-# Frames of the episodes, in docs/assets/screens, which scripts/screens.py in the series' own repository takes.
+# Frames of the episodes, in docs/assets/screens, which scripts/screens.py in the series' repository takes.
 screens:
   - { image: in-the-browser, episode: ep018-in-a-browser, caption: "The dog family, queried in the browser, with the whole database compiled to WebAssembly in the page" }
   - { image: lion-similar, episode: ep014-embeddings, caption: "The ten nodes most like the lion, by the cosines of their embeddings" }
@@ -60,7 +60,7 @@ screens:
   - { image: fox-lion, episode: ep012-shortest-paths, caption: "The shortest path from the red fox to the lion, through Carnivora" }
   - { image: record, episode: ep004-drawing-the-graph, caption: "A walk from the red fox, and its node's record, byte by byte, in the inspector" }
   - { image: carnivores-close, episode: ep010-a-real-graph, caption: "Closer in on the carnivores, round the order and its families" }
-  - { image: whale-similar, episode: ep014-embeddings, caption: "The ten nodes most like the blue whale, its own genus close by and the rorqual family further out" }
+  - { image: whale-similar, episode: ep014-embeddings, caption: "The ten nodes most like the blue whale, its genus close by and the rorqual family further out" }
   - { image: explain, episode: ep007-cypher-subset, caption: "EXPLAIN on the page, the plan for a two-hop Cypher query" }
   - { image: where, episode: ep009-properties, caption: "WHERE on a property, what eats something under a kilogram, and the red fox's properties" }
   - { image: include-graph, episode: ep016-api-docs, caption: "query.h in the API docs, with the files that include it" }
@@ -89,7 +89,7 @@ paths:
       - label: Browse the API
         page: api/index.md
   - title: I want to use it
-    summary: Put the library in your own program, or the database on a server.
+    summary: Put the library in your program, or the database on a server.
     links:
       - label: In a CMake project
         page: library.md

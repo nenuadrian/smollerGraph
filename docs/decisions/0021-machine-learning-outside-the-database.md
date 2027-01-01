@@ -22,7 +22,7 @@ that, a script that trains outside the database, and sg load to write the predic
 - `tools/gnn.py` trains a GraphSAGE of four layers in PyTorch, run with uv, as four hops reach a
   species' relatives through its genus and its family. With the label trick, statuses go in as
   features: each epoch, half of the training species show theirs, and the network learns to predict
-  the other half from them, so no species sees its own answer. 70% of the species with a status are
+  the other half from them, so no species sees its answer. 70% of the species with a status are
   for training, 15% to pick the best epoch, and 15% to test on.
 - It trains on one thread, as "with more, the order a sum is added up in can change from run to
   run, and floats round differently in each order, so each run would train a slightly different

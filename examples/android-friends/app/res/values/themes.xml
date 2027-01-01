@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Android's own Material theme, light, without an action bar, as the screens have their own
-       titles. -->
+  <!-- Android's Material theme, light, without an action bar, as the screens have titles. -->
   <style name="Theme.Friends" parent="android:Theme.Material.Light.NoActionBar">
     <item name="android:colorAccent">@color/accent</item>
     <item name="android:windowBackground">@color/background</item>

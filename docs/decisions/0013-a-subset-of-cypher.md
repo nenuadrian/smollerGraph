@@ -1,4 +1,4 @@
-# 13\. Our own subset of Cypher, planned with Neo4j's operators
+# 13\. Our subset of Cypher, planned with Neo4j's operators
 
 ## Status
 
@@ -57,5 +57,5 @@ about". Until episode 7, `sg` answered one kind of question, a walk of one type 
 - Cypher reads. It can't create or set anything; a graph is written by `sg load`, and its
   embeddings by `sg embed` ([0004](0004-facts-as-cypher-patterns.md),
   [0020](0020-embeddings-with-fastrp.md)).
-- `sg query` and the page's query box both run it, and the page shows `EXPLAIN`'s plan in a tab of
-  its own.
+- `sg query` and the page's query box both run it, and the page shows `EXPLAIN`'s plan in a
+  separate tab.

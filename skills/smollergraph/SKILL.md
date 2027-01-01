@@ -10,7 +10,7 @@ takes a person who is new to it to one of three places. If they haven't said whi
 
 | They want to | Follow |
 |---|---|
-| Try it, with a sample graph or their own | [Try it](#try-it) |
+| Try it, with a sample graph or theirs | [Try it](#try-it) |
 | Use it in a C++ project | [Use the library](#use-the-library) |
 | Change it | [Contribute](#contribute) |
 
@@ -52,7 +52,7 @@ docs are examples. From the folder of the archive, this loads a graph and asks i
 The query prints what the red fox eats, Rabbit and Field mouse among them. `sg serve` keeps running, with the page at
 http://localhost:8474. Start it in the background, tell the person how to stop it, and stop it when they are done.
 
-For a graph of their own, write a facts file, with one fact a line, such as `(Ada:Person {born: 1815})` or
+For their graph, write a facts file, with one fact a line, such as `(Ada:Person {born: 1815})` or
 `(Ada)-[:WROTE]->(Note G)`. [The facts file](../../docs/sample-graphs.md#the-facts-file) has the format and its limits,
 and [Building and running](../../docs/building.md) has the Cypher that `sg query` answers. Load into a new folder after a
 change to the facts or a failed load, because loading a fact a second time adds its relationship again.

@@ -24,7 +24,7 @@ and written a page at a time.
   its page, the id divided by the records to a page, plus one, and its place in the page, so
   finding one needs no search, "which is what Neo4j relies on too". A `static_assert` keeps a
   record trivially copyable, as it's copied to and from a page as bytes.
-- Each kind of record has a file of its own in the graph's folder: `nodes` and `relationships`,
+- Each kind of record has a separate file in the graph's folder: `nodes` and `relationships`,
   then `properties` (episode 9), `labels` and `types` (episode 11), and `embeddings` (episode 14).
 
 ## Alternatives considered
@@ -32,8 +32,8 @@ and written a page at a time.
 - Another page size. It's a single constant, and 4 KiB "is where we start". The Mac the episodes
   are made on, with an Apple chip, has memory pages of 16 KiB, "something we can measure later on";
   no episode up to 16 has.
-- Small records, with a long name in records of its own, as Neo4j keeps long strings. Episode 10
-  weighed it when Wikidata's names didn't fit: "A name in records of its own is a chain to follow,
+- Small records, with a long name in separate records, as Neo4j keeps long strings. Episode 10
+  weighed it when Wikidata's names didn't fit: a name in separate records "is a chain to follow,
   though, and bigger records keep a name one read away." The records grew instead.
 
 ## Consequences

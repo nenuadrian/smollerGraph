@@ -7,7 +7,7 @@ Accepted
 ## Context
 
 Episode 1 compared two ways a graph database runs. Neo4j is a server that applications connect to
-over the network, through Bolt, its own binary protocol, or over HTTP. Kùzu is embedded: there's no
+over the network, through Bolt, its binary protocol, or over HTTP. Kùzu is embedded: there's no
 server, and it runs inside a program as a library, the way SQLite and DuckDB do. Weighing what
 smollerGraph should be, episode 1 said: "My instinct right now is an embedded database, like Kùzu,
 so it's a library you can open from a test, with nothing to start first." It wasn't called settled
@@ -22,8 +22,8 @@ then, and the code has been built that way since.
   graph: `load`, `walk`, `path`, `embed`, `similar`, `export`, `bench`, `serve` and `query`.
 - HTTP lives in `sg`, not in the library. `sg serve` (episode 4) answers with the JSON that
   `api.cc`, in the library, writes, kept apart from HTTP "so the tests can check it without a
-  server". It uses cpp-httplib 0.60.1, a library in one header, without HTTPS or compression, as
-  "an HTTP server is a project of its own, and not the one this series is about".
+  server". It uses cpp-httplib 0.60.1, a library in one header, without HTTPS or compression, 
+  since an HTTP server is a separate project, "and not the one this series is about".
 - `sg serve` listens on 127.0.0.1 unless it's given another address, as it has no passwords, "so
   that's the safer default".
 - Programs in other languages reach a graph through `sg` and through files: `tools/bench/compare.py`
@@ -33,7 +33,7 @@ then, and the code has been built that way since.
 
 ## Alternatives considered
 
-- A server, like Neo4j, which applications connect to with a protocol of its own. Episode 1 put
+- A server, like Neo4j, which applications connect to with a dedicated protocol. Episode 1 put
   the two side by side and leaned the other way, for the reason above.
 - A Python package with the whole database inside it, as Kùzu has (episode 1). This is an obvious
   next step for an embedded database, and it wasn't weighed.
@@ -53,5 +53,5 @@ then, and the code has been built that way since.
   `sg embed` ([0004](0004-facts-as-cypher-patterns.md), [0020](0020-embeddings-with-fastrp.md)). On
   a server, `sg serve` sits behind Caddy, which is all that's published
   ([0014](0014-deploy-to-one-server-behind-caddy.md)).
-- Inside a container, the loopback address is the container's own, so `compose.yaml` passes
+- Inside a container, the loopback address belongs to the container, so `compose.yaml` passes
   `0.0.0.0` (episode 4).

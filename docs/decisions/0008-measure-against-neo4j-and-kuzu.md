@@ -16,7 +16,7 @@ change comes with these charts, before and after".
 - `tools/make_friends.cc` generates a social graph: people who each know a number of others, picked
   at random from `mt19937`'s raw output with a fixed seed, 42. The standard defines those numbers
   to the bit, so each run on each machine writes the same graph, where the distributions differ
-  between standard libraries. Nobody is their own friend, so a two-hop walk never uses one
+  between standard libraries. No person is among their friends, so a two-hop walk never uses one
   relationship twice, which Neo4j's patterns don't allow. 100,000 people with 10 friends each is a
   million relationships.
 - `sg bench` times a walk from each of a thousand starts, once to warm the caches and once timed,
@@ -29,8 +29,8 @@ change comes with these charts, before and after".
 
 ## Alternatives considered
 
-- LDBC's Social Network Benchmark itself, which episode 1's plan named. Episode 3 wanted "a graph we
-  can make again on any machine", and wrote a generator of its own; whether LDBC's own data was
+- LDBC's Social Network Benchmark, which episode 1's plan named. Episode 3 wanted "a graph we
+  can make again on any machine", and wrote a separate generator; whether LDBC's data was
   weighed isn't recorded.
 
 ## Consequences

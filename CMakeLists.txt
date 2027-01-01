@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 project(smollergraph VERSION 0.24.0 LANGUAGES CXX)
 
-# Built on its own, smollerGraph is the whole project, and it picks the build
+# Built alone, smollerGraph is the whole project, and it picks the build
 # type and the standard. Fetched by another project, those are that project's
 # to pick.
 if(PROJECT_IS_TOP_LEVEL)
@@ -15,7 +15,7 @@ if(PROJECT_IS_TOP_LEVEL)
   set(CMAKE_CXX_EXTENSIONS OFF)
   set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
   # MSVC's programs need Microsoft's C++ runtime installed, unless they carry
-  # their own copy of it, as sg does. Abseil picks the installed one unless
+  # a copy of it, as sg does. Abseil picks the installed one unless
   # it's told otherwise, and the two can't be linked together.
   set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
   set(ABSL_MSVC_STATIC_RUNTIME ON)
@@ -34,7 +34,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(abseil)
 
-# GCC and Clang take the same warning flags, and MSVC has its own. /utf-8
+# GCC and Clang take the same warning flags, and MSVC has others. /utf-8
 # reads our sources as UTF-8, as they're written, where MSVC would read them in
 # the system's code page.
 if(MSVC)
@@ -54,7 +54,7 @@ add_library(smollergraph src/graph.cc src/facts.cc src/query.cc src/pager.cc
 add_library(smollergraph::smollergraph ALIAS smollergraph)
 # The headers are in include/smollergraph, so another project includes them as
 # "smollergraph/graph.h", and our names, such as graph.h, can't clash with its
-# own.
+# names.
 target_include_directories(smollergraph PUBLIC include)
 target_link_libraries(smollergraph PUBLIC absl::status absl::statusor
                       absl::strings)
@@ -72,7 +72,7 @@ option(SMOLLERGRAPH_SG
        OFF)
 if((PROJECT_IS_TOP_LEVEL OR SMOLLERGRAPH_SG) AND NOT EMSCRIPTEN)
   # sg serve answers HTTP with cpp-httplib, a library in one header, without
-  # HTTPS or compression, and without its own install rules, which would put
+  # HTTPS or compression, and without its install rules, which would put
   # its header in sg's download.
   set(HTTPLIB_INSTALL OFF)
   set(HTTPLIB_USE_OPENSSL_IF_AVAILABLE OFF)
@@ -95,7 +95,7 @@ if((PROJECT_IS_TOP_LEVEL OR SMOLLERGRAPH_SG) AND NOT EMSCRIPTEN)
   elseif(WIN32)
     target_sources(sg PRIVATE src/sg.manifest)
   endif()
-  # On Linux, sg carries its own C++ standard library, as RHEL 9 has GCC 11's,
+  # On Linux, sg carries a copy of the C++ standard library, as RHEL 9 has GCC 11's,
   # older than the one sg is built with.
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND PROJECT_IS_TOP_LEVEL)
     target_link_options(sg PRIVATE -static-libstdc++ -static-libgcc)
@@ -107,7 +107,7 @@ if((PROJECT_IS_TOP_LEVEL OR SMOLLERGRAPH_SG) AND NOT EMSCRIPTEN)
   endif()
 endif()
 
-# The rest is for working on smollerGraph itself: the browser build, the
+# The rest is for working on smollerGraph: the browser build, the
 # tests, the tools and the docs.
 if(NOT PROJECT_IS_TOP_LEVEL)
   return()
@@ -116,9 +116,9 @@ enable_testing()
 
 # In a browser, built with emcmake: the library as WebAssembly, and the page's
 # way into it, sg.js, with the facts it builds its graph from, in
-# build-web/explorer, beside the UI's page, which runs there on its own. A
+# build-web/explorer, beside the UI's page, which runs there alone. A
 # browser runs no server, and the tests here are GoogleTest's, so neither is
-# built; the module's own test runs it in Node, as a page would load it.
+# built; the module's test runs it in Node, as a page would load it.
 if(EMSCRIPTEN)
   add_executable(sg_web src/web.cc)
   set_target_properties(sg_web PROPERTIES
@@ -200,7 +200,7 @@ target_compile_definitions(smollergraph_tests PRIVATE
 include(GoogleTest)
 gtest_discover_tests(smollergraph_tests)
 
-# sg's own tests run it as a person would, through tests/sg_test.cmake, which
+# sg's tests run it as a person would, through tests/sg_test.cmake, which
 # checks what it prints against a regular expression, and whether it worked.
 # sg.load loads the animals into a graph in the build folder, and the tests
 # after it read it, so they take turns. sg.clean deletes what they write
@@ -330,7 +330,7 @@ if(GDB_EXECUTABLE AND NOT MSVC AND CMAKE_BUILD_TYPE STREQUAL "Debug")
          "word RETURN at 9, word a at 16, symbol \\. at 17, word name at 18, "
          "end at 22}")
   gdb_test(parser "${expect}" RUN query ${sg_graph} "MATCH (a RETURN a.name")
-  # A plan, as EXPLAIN shows it in sg.query_explain, and a step on its own.
+  # A plan, as EXPLAIN shows it in sg.query_explain, and a step alone.
   string(CONCAT plan "\\$1 = NodeIndexSeek \\(b {name: 'Field mouse'}\\)."
          "Expand \\(b\\)<-\\[:EATS\\]-\\(a\\).Filter a:Animal.Return a\\.name")
   set(step "\\$2 = Expand \\(_0\\)<-\\[:EATS\\]-\\(_1\\)")

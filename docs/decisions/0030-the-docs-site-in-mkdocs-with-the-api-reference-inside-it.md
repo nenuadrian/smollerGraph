@@ -9,7 +9,7 @@ Accepted
 From episode 16, the docs site was Doxygen's (record [22](0022-api-docs-from-the-comments.md)), with the README as its
 main page, the decision records as pages under it, and the API. Each guide to smollerGraph, from the downloads and
 the commands to the explorer, debugging and the benchmarks, was a section of a README of about 450 lines, which
-GitHub shows as one page. The API's pages had a search and a menu of their own, and a guide's commands didn't link to
+GitHub shows as one page. The API's pages had a separate search and menu, and a guide's commands didn't link to
 the classes that run them.
 
 nanoMMO, the series' other C++ project, made its docs that way in its 0.118.9 (15 December 2026), and smollerGraph

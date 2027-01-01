@@ -19,10 +19,10 @@ import gdb.printing
 
 
 def register_libstdcxx():
-    """Registers libstdc++'s own printers, for std::string, std::vector and
+    """Registers libstdc++'s printers, for std::string, std::vector and
     the rest, and its xmethods, which let an expression such as tokens_[2] or
     rows.size() work without calling the program's code. GDB loads them with
-    libstdc++.so, and on Linux sg carries its own copy of the library, linked
+    libstdc++.so, and on Linux sg carries a copy of the library, linked
     in (CMakeLists.txt), so for sg there's no libstdc++.so to load them with.
     """
     for folder in sorted(glob.glob("/usr/share/gcc*/python")):
@@ -132,7 +132,7 @@ def step_line(step, slots):
 
 
 class StepPrinter:
-    """A step of a plan, as EXPLAIN shows it. A step on its own doesn't know
+    """A step of a plan, as EXPLAIN shows it. A step alone doesn't know
     the variables of its slots, so it names each by its number, as EXPLAIN
     names a node the pattern gives no variable: _0, _1."""
 

@@ -1,5 +1,5 @@
 """Trains a small graph neural network on a graph that sg export wrote: a
-GraphSAGE, whose layers each give a node a new vector from its own and the
+GraphSAGE, whose layers each give a node a new vector from its vector and the
 average of its neighbours'. It learns which species are threatened, from their
 weights and from what's known about their relatives in the tree of taxa, and
 writes its predictions as facts, which sg load adds to the graph.
@@ -41,7 +41,7 @@ def load(folder):
 
 
 class GraphSage(torch.nn.Module):
-    """Layers that each give each node a new vector, from its own vector and
+    """Layers that each give each node a new vector, from its vector and
     the average of its neighbours', and an output that turns the last vector
     into a score."""
 
@@ -104,7 +104,7 @@ def main():
     valid = order[len(species) * 70 // 100:len(species) * 85 // 100]
     test = order[len(species) * 85 // 100:]
 
-    # Each node's own features: its weight, on a log scale, as weights run
+    # Each node's features: its weight, on a log scale, as weights run
     # from grams to tonnes, and whether it has one at all.
     base = torch.zeros(n, 2)
     for v in nodes:
@@ -126,7 +126,7 @@ def main():
     best_auc, best_state = 0.0, None
     for epoch in range(1, EPOCHS + 1):
         # Half of the training species show their answers, and the network
-        # learns to predict the other half, so it can't copy a species' own.
+        # learns to predict the other half, so it can't copy the answer.
         shuffled = train[torch.randperm(len(train))]
         shown = shuffled[:len(shuffled) // 2]
         hidden = shuffled[len(shuffled) // 2:]

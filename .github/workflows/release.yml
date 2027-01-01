@@ -15,7 +15,7 @@ permissions:
 jobs:
   # Linux's archives are built in Docker, on Ubuntu 22.04, as on a laptop:
   # docker build --target linux-package --output dist . One runner for each
-  # processor, as each builds for its own.
+  # processor, as each builds for the processor it has.
   linux:
     # The private repository gets each version's tag too, and spends Actions
     # minutes, so a tag builds here only in the public one.
@@ -86,7 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Visual Studio's generator, with MSVC, builds each configuration in a
-      # folder of its own, so each command names Release.
+      # separate folder, so each command names Release.
       # pwsh carries on past a command that fails, unless it's told to stop.
       - name: Build and test sg
         run: |
@@ -111,7 +111,7 @@ jobs:
           path: dist/*.zip
 
   # The release, once every archive is built: their SHA-256 checksums, in a
-  # file of their own, and an attestation, signed with Sigstore, that names
+  # separate file, and an attestation, signed with Sigstore, that names
   # each archive by its checksum and says which workflow, commit and repository
   # built them. A tag pushed to the public repository makes one, and a run by
   # hand doesn't, even on a tag.

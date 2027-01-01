@@ -8,8 +8,8 @@ Superseded by [0030](0030-the-docs-site-in-mkdocs-with-the-api-reference-inside-
 
 After fifteen episodes, "to find out what a function does, you still have to open its header"
 (episode 16). The headers have a comment over each class and function, saying what it does. They
-start with two slashes, as Google's style guide writes them, and Doxygen reads comments written its
-own ways, such as with three slashes, or a slash and two stars, and leaves plain comments out.
+start with two slashes, as Google's style guide writes them, and Doxygen reads comments written in
+several ways, such as with three slashes, or a slash and two stars, and leaves plain comments out.
 
 ## Decision
 

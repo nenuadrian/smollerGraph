@@ -41,7 +41,7 @@ def company(rng):
     nodes = [(group, "Group") for group in groups]
     nodes += [(server, "Computer") for server in SERVERS]
     relationships = []
-    # Each person has a made-up name, a workstation of their own, which they
+    # Each person has a made-up name, a workstation, which they
     # log on to, and their team, inside Domain Users, which is everyone.
     sizes = {**TEAMS, **IT}
     everyone = [f"{first} {last}" for first in FIRST for last in LAST]
@@ -61,7 +61,7 @@ def company(rng):
                 (workstation, "HasSession", name),
             ]
 
-    # Engineers are admins on their own workstations, to install their tools.
+    # Engineers are admins on their workstations, to install their tools.
     for name in members["Engineering"]:
         relationships.append((name, "AdminTo", workstations[name]))
     # The helpdesk is an admin on each workstation, resets the teams'

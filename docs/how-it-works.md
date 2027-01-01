@@ -1,7 +1,7 @@
 # How it works
 
 smollerGraph keeps a graph in a folder of files and answers a subset of Cypher about it. The library does both, and
-`sg`, the page in a browser and your own program are ways into the same code.
+`sg`, the page in a browser and your program are ways into the same code.
 
 <!-- diagram: database -->
 

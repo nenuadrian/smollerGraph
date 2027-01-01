@@ -1,4 +1,4 @@
-// The app's way into smollerGraph: a graph in a folder of the app's own,
+// The app's way into smollerGraph: a graph in a folder of the app,
 // which Java opens, gives facts to and asks questions in Cypher, through the
 // library's C++ API. Each function is a native method of
 // com.nenuadrian.friends.Graph, named the way JNI looks it up, and each logs

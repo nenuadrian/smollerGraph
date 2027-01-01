@@ -1,7 +1,7 @@
 name: Website
 
 # Pushes the docs, with the explorer and the coverage report, to the docs
-# branch of smollerGraph/smollergraph.github.io, whose own workflow joins them
+# branch of smollerGraph/smollergraph.github.io, whose workflow joins them
 # with the pages of the episodes and deploys the website. The branch has a
 # single commit, since the docs can be built again from here.
 on:

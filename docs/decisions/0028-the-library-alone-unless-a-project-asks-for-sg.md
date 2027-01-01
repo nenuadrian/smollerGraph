@@ -14,7 +14,7 @@ cpp-httplib for every such project, whether it built `sg` or not, and declared i
 That cost something twice. In episode 24, an Android app configured with the NDK fetched
 smollerGraph at `ep023/end`, and downloaded cpp-httplib's 11 MB of sources for a server it would
 never build. Earlier, on 20 November 2026, nanoMMO, the game that checks its content with our
-library, declared a newer cpp-httplib of its own after fetching smollerGraph v0.20.0, and got ours,
+library, declared a newer cpp-httplib after fetching smollerGraph v0.20.0, and got ours,
 as FetchContent keeps the first declaration of a name. Ours looked names up on a thread of glibc's
 that ThreadSanitizer doesn't see, and the game's sanitizer run crashed in a test that posts
 traces over HTTP.
@@ -24,7 +24,7 @@ traces over HTTP.
 - Fetched by another project, the build adds the library, `smollergraph::smollergraph`, and
   Abseil, which it needs, and nothing else. `sg`, with cpp-httplib, comes when that project sets
   `SMOLLERGRAPH_SG`, an option that's off unless it does, and is built when that project names it.
-  Built on its own, smollerGraph has `sg` as before.
+  Built alone, smollerGraph has `sg` as before.
 - `tests/consumer`, which doesn't ask for `sg`, checks in CI that its build has no cpp-httplib.
 - The rest of decision 24 stands. The tests, the tools, the browser build and the docs, with the
   build type and the C++ standard, are for smollerGraph as the top-level project. The library asks
@@ -35,10 +35,10 @@ traces over HTTP.
 ## Alternatives considered
 
 - Keeping `sg` for every project, with cpp-httplib declared with `URL_HASH`. The download would be
-  checked, but no smaller, and a project with its own cpp-httplib would still get whichever was
+  checked, but no smaller, and a project with another cpp-httplib would still get whichever was
   declared first.
-- Leaving `sg` out of other projects altogether. A project that wanted `sg` beside its own programs
-  would then build smollerGraph a second time, on its own. The option costs a few lines.
+- Leaving `sg` out of other projects altogether. A project that wanted `sg` beside its programs
+  would then build smollerGraph a second time, separately. The option costs a few lines.
 - An `sg` without `serve` for other projects, built without cpp-httplib. That's two versions of one
   program to keep working. Not weighed further.
 

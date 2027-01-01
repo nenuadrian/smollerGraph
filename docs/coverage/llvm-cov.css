@@ -1,6 +1,6 @@
 /*
  * The docs' look for llvm-cov's pages, which tools/coverage_report.py adds
- * after llvm-cov's own style.css, so these rules win: the docs' colours and
+ * after llvm-cov's style.css, so these rules win: the docs' colours and
  * fonts, the counts in lime, and code the tests never ran on a red ground.
  */
 :root {

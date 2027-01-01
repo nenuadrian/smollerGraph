@@ -102,7 +102,7 @@ absl::Status LoadFacts(std::istream& in, Graph& graph) {
     std::string_view text = fact.substr(1, fact.size() - 2);
     size_t open = text.find(")-[:");
     size_t close = text.find("]->(");
-    // A fact is a node on its own, or a node, a relationship and a node.
+    // A fact is a node alone, or a node, a relationship and a node.
     bool single =
         open == std::string_view::npos && close == std::string_view::npos;
     if (!single && (close == std::string_view::npos || open >= close)) {

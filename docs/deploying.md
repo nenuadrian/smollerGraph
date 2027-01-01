@@ -1,7 +1,7 @@
 # Deploying
 
 `deploy.sh` copies the committed code to a server over SSH, and builds and runs it there with
-Docker Compose. Caddy, in a container of its own, serves the page's files on port 8474 and passes
+Docker Compose. Caddy, in a separate container, serves the page's files on port 8474 and passes
 `/api/` requests on to `sg serve`, which isn't published:
 
 ```bash

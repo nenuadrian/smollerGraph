@@ -1,5 +1,5 @@
 """The C++ API reference, made from the comments in the headers as the docs build, into pages of the
-docs site itself. Doxygen reads the headers into XML, and this turns what's documented in it into a
+docs site. Doxygen reads the headers into XML, and this turns what's documented in it into a
 page for each area of the code that docs/theme/api.yml names, in the order of its headers, each
 entry with a link to its line on GitHub. The guide pages link to entries with api: links, and each
 guide page that an area names gets an "In the code" section with that area's headers.

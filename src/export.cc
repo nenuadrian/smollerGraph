@@ -24,7 +24,7 @@ absl::Status Export(const Graph& graph, const std::string& path) {
   if (!nodes || !relationships) {
     return absl::UnavailableError(absl::StrCat("can't write in ", path));
   }
-  // JSON Lines: each line is a JSON object of its own, so a reader can take
+  // JSON Lines: each line is a separate JSON object, so a reader can take
   // the file a line at a time.
   for (NodeId node = 0; node < graph.node_count(); ++node) {
     nodes << "{\"id\": " << node
