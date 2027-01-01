@@ -3,8 +3,8 @@ package com.nenuadrian.friends;
 import java.io.IOException;
 
 /**
- * A smollerGraph graph in a folder of the app's own, kept the way an app keeps an SQLite database
- * in a file: the library runs in the app's own process, from libfriends.so, and there's no server.
+ * A smollerGraph graph in a folder of the app, kept the way an app keeps an SQLite database
+ * in a file: the library runs in the app's process, from libfriends.so, and there's no server.
  * Each method calls the C++ library through JNI, in jni/friends.cc.
  */
 final class Graph implements AutoCloseable {

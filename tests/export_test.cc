@@ -26,7 +26,7 @@ TEST(ExportTest, WritesNodesAndRelationshipsForOtherPrograms) {
   graph.SetLabel(lion, "Species");
   graph.SetProperty(lion, "status", std::string("vulnerable"));
   graph.AddRelationship(lion, "PARENT_TAXON", graph.AddNode("Panthera"));
-  // A folder with a name of its own, so nothing is left in it from an
+  // A folder with a unique name, so nothing is left in it from an
   // earlier run, and a run at the same time has another.
   std::string path = ::testing::TempDir() + "export_test_" +
                      std::to_string(std::random_device()());

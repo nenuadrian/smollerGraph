@@ -31,7 +31,7 @@ GraphSAGE, which trains a small neural network.
 - Computing them each time `sg similar` runs, as `ep014/step-1` did, which is quick on 22,000 nodes,
   "and wasted work even so, as the vectors don't change until the graph does".
 - Writing each embedding back as a property of its node, as GDS can. "Our properties hold a number
-  or a string, so a file of their own suits ours better."
+  or a string", and a separate file suits the vectors better.
 - node2vec and GraphSAGE. Episode 15 trains a GraphSAGE, outside the database
   ([0021](0021-machine-learning-outside-the-database.md)).
 

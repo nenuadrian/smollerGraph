@@ -1,4 +1,4 @@
-# A plan as EXPLAIN shows it, and one of its steps on its own.
+# A plan as EXPLAIN shows it, and one of its steps alone.
 break smollergraph::Run
 run
 print plan

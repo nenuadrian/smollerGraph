@@ -60,7 +60,7 @@ about. A change that one commit could undo, or that the code makes plain, needs 
 
 On a team, a record is where a choice gets argued before it's made, instead of after.
 
-- Propose a decision in a pull request, with a new record whose status is `Proposed`: on its own,
+- Propose a decision in a pull request, with a new record whose status is `Proposed`: alone,
   before the code is written, or in the pull request that makes the change.
 - The discussion happens in the record's review: the alternatives someone else would pick, and the
   numbers they'd want measured first. The record changes as the review goes, so it ends up saying
@@ -95,9 +95,9 @@ The records by what they're about, each group in the order they were written.
 |---|---|---|---|
 | [0003](0003-relationships-beside-their-nodes.md) | Keep each node's relationships beside it, in records that point at each other | Accepted | 1, 2 |
 | [0007](0007-fixed-size-records-in-pages-of-4-kib.md) | Fixed-size records, in pages of 4 KiB | Accepted | 2, 9, 10, 11 |
-| [0011](0011-a-buffer-pool-of-our-own.md) | Keep pages in a buffer pool of our own, with the clock | Accepted | 5 |
+| [0011](0011-a-buffer-pool-of-our-own.md) | Keep pages in our buffer pool, with the clock | Accepted | 5 |
 | [0012](0012-a-b-plus-tree-for-names.md) | Find a node by its name with a B+ tree | Accepted | 6 |
-| [0015](0015-properties-in-chains-of-records.md) | Properties in chains of records of their own | Accepted | 9, 13 |
+| [0015](0015-properties-in-chains-of-records.md) | Properties in separate chains of records | Accepted | 9, 13 |
 | [0017](0017-tokens-and-two-chains.md) | Labels and types as tokens, and each relationship in two chains | Accepted | 11 |
 
 ### Loading and querying
@@ -105,7 +105,7 @@ The records by what they're about, each group in the order they were written.
 | Number | Title | Status | Episode |
 |---|---|---|---|
 | [0004](0004-facts-as-cypher-patterns.md) | Load a graph from facts written as Cypher patterns, one a line | Accepted | 1, 3, 9, 10, 15 |
-| [0013](0013-a-subset-of-cypher.md) | Our own subset of Cypher, planned with Neo4j's operators | Accepted | 7, 9, 10, 11 |
+| [0013](0013-a-subset-of-cypher.md) | Our subset of Cypher, planned with Neo4j's operators | Accepted | 7, 9, 10, 11 |
 | [0019](0019-paths-from-both-ends.md) | Search for paths from both ends, and write them as Neo4j and Kùzu do | Accepted | 12, 13 |
 
 ### Embeddings and machine learning

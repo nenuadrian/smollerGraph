@@ -261,7 +261,7 @@ int Bench(const smollergraph::Graph& graph, const char* path,
   return 0;
 }
 
-// The folder sg's program is in. Each system has its own way to say where a
+// The folder sg's program is in. Each system has a different way to say where a
 // running program is.
 std::filesystem::path ProgramFolder() {
 #ifdef _WIN32
@@ -390,9 +390,9 @@ int Shell(const smollergraph::Graph& graph) {
 }
 
 #ifdef _WIN32
-// Windows' console shows what a program prints in its own code page, which
+// Windows' console shows what a program prints in its code page, which
 // isn't UTF-8. While sg runs, the console is told that what it prints is
-// UTF-8, and it gets its own code page back when sg returns.
+// UTF-8, and it gets its previous code page back when sg returns.
 class Utf8Console {
  public:
   Utf8Console() : code_page_(GetConsoleOutputCP()) {

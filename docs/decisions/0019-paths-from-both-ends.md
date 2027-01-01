@@ -31,7 +31,7 @@ Dijkstra's algorithm solves (episode 13).
   finds both ends, each the way that's cheapest for it, then runs the search, "which is what Neo4j's
   plan does too".
 - `make_friends` gives each friendship LDBC's weight, `max(round(40 - sqrt(messages)), 1)`, for a
-  made-up number of messages from 1 to 1,600, from a generator of its own, seeded with 7, so the
+  made-up number of messages from 1 to 1,600, from a separate generator, seeded with 7, so the
   people each person knows don't change (episode 13).
 
 ## Alternatives considered

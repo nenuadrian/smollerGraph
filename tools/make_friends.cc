@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
   std::ofstream nodes(folder + "/people.csv");
   std::ofstream relationships(folder + "/knows.csv");
   std::ofstream starts(folder + "/starts.txt");
-  // Each person has a line of their own first, with the label Person, which
+  // Each person has a separate line first, with the label Person, which
   // they have in Neo4j and Kùzu too.
   for (uint32_t i = 1; i <= people; ++i) {
     facts << "(Person " << i << ":Person)\n";
@@ -56,12 +56,12 @@ int main(int argc, char** argv) {
   // A fixed seed, and the generator's raw numbers, which the standard defines
   // to the bit, so every run on every machine writes the same graph.
   std::mt19937 random(42);
-  // The messages two friends have sent each other come from a generator of
-  // their own, so the people each person knows are the ones they knew.
+  // The messages two friends have sent each other come from a separate
+  // generator, so the people each person knows are the ones they knew.
   std::mt19937 messages(7);
   for (uint32_t i = 1; i <= people; ++i) {
     for (uint32_t f = 0; f < friends; ++f) {
-      // Nobody is their own friend, so a walk never uses one relationship
+      // No person is among their friends, so a walk never uses one relationship
       // twice, which Neo4j's patterns don't allow.
       uint32_t other = 0;
       do {

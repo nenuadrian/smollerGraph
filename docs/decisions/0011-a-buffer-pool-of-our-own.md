@@ -1,4 +1,4 @@
-# 11\. Keep pages in a buffer pool of our own, with the clock
+# 11\. Keep pages in our buffer pool, with the clock
 
 ## Status
 
@@ -35,16 +35,16 @@ load took 12.03 s and a walk 46.3 µs, and "most of that is still the system cal
   Pavlo's paper, "Are you sure you want to use mmap in your database management system?": with
   mmap, the operating system decides when a changed page is written, which gets in the way of a log
   that has to be written first; a page that isn't in memory stalls the program while it's read; and
-  with many threads, the operating system's own bookkeeping slows things down. Neo4j's page cache
-  and Kùzu's buffer manager are pools of their own too.
+  with many threads, the operating system's bookkeeping slows things down. Neo4j's page cache
+  and Kùzu's buffer manager are such pools too.
 - A list of the pages in order of use, where the clock "costs a bit for each frame", "which is why
   databases like it" (episode 5).
 
 ## Consequences
 
 - In episode 5's comparison, which times `sg load` as a process from start to exit, a load went
-  from 12.03 s to 1.07 s, and a two-hop walk from 46.3 µs to 5.8 µs, reading no pages. Run on its
-  own in episode 5, `sg load` timed itself at 0.6 s, read no pages, and wrote 8,597, once each, when
+  from 12.03 s to 1.07 s, and a two-hop walk from 46.3 µs to 5.8 µs, reading no pages. Run alone
+   in episode 5, `sg load` measured 0.6 s, read no pages, and wrote 8,597, once each, when
   it flushed.
 - A pool takes memory, up to 64 MiB for each record file, though a small graph uses little of it.
 - A changed page lives in memory until it's flushed or evicted. A crash in the middle of a load

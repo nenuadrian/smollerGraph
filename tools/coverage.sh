@@ -26,8 +26,8 @@ cmake -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
   -DCMAKE_CXX_FLAGS="-fprofile-instr-generate -fcoverage-mapping -fprofile-list=$list"
 cmake --build $build
 
-# %p is the process's id, so each program the tests run writes a file of its
-# own, and llvm-profdata adds them up.
+# %p is the process's id, so each program the tests run writes a separate
+# file, and llvm-profdata adds them up.
 rm -rf $build/profiles
 LLVM_PROFILE_FILE="$PWD/$build/profiles/%p.profraw" \
   ctest --test-dir $build --output-on-failure

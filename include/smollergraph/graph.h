@@ -91,7 +91,7 @@ inline constexpr size_t kEmbeddingSize = 256;
 
 // A node's embedding: a vector of numbers that stands for where the node is in
 // the graph, so that nodes with similar neighbourhoods get vectors that point
-// in similar directions. On disk, it's a record of its own, a kibibyte, which
+// in similar directions. On disk, it's a separate record, a kibibyte, which
 // has the node's id, so four fit in a page.
 using Embedding = std::array<float, kEmbeddingSize>;
 static_assert(sizeof(Embedding) == 1024);
@@ -215,7 +215,7 @@ class Graph {
 
  private:
   // Sets `key` in the chain of properties that starts at `first`. A key the
-  // chain doesn't have yet gets a record of its own, at the front.
+  // chain doesn't have yet gets a separate record, at the front.
   void Set(PropertyId& first, std::string_view key, const Value& value);
   std::vector<Property> Chain(PropertyId first) const;
   // Returns the value of `key` in the chain of properties that starts at
@@ -230,7 +230,7 @@ class Graph {
   RecordFile<NodeRecord> nodes_;
   RecordFile<RelationshipRecord> relationships_;
   RecordFile<PropertyRecord> properties_;
-  // Names to node ids, in a file of their own.
+  // Names to node ids, in a separate file.
   NameIndex names_;
   TokenStore labels_;
   TokenStore types_;

@@ -93,7 +93,7 @@ int CostToFind(const NodePattern& node) {
   return 2;
 }
 
-// Adds a step that finds a node of the pattern, in a slot of its own: a seek
+// Adds a step that finds a node of the pattern, in a separate slot: a seek
 // in the index for a node with a name, a scan of a label for a node with a
 // label, and otherwise a scan of all the nodes. Then come the filters on it.
 // Returns its slot.
@@ -193,7 +193,7 @@ std::optional<Value> Lookup(const Graph& graph, Hop hop, std::string_view key,
 int AddExpands(const Query& query, const RelationshipPattern& relationship,
                Direction direction, const NodePattern& node, int slot,
                Plan& plan) {
-  // Each hop is an expand into a slot of its own. The last hop's slot is the
+  // Each hop is an expand into a separate slot. The last hop's slot is the
   // pattern's node, and the ones before it are nodes it doesn't name.
   for (int hop = 0; hop < relationship.hops; ++hop) {
     bool last = hop == relationship.hops - 1;

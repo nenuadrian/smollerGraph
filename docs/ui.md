@@ -46,10 +46,10 @@ between them, up to the same limit of 500 nodes.
 
 ## In a browser
 
-The UI also runs in a browser on its own, without a server. Built with
+The UI also runs in a browser, without a server. Built with
 [Emscripten](https://emscripten.org) (`brew install emscripten`), the library is WebAssembly, and the
 page builds the graph of mammals and birds, with their embeddings, from the Wikidata facts each time
-it opens, in its own memory, and keeps nothing:
+it opens, in its memory, and keeps nothing:
 
 ```bash
 emcmake cmake -S . -B build-web -G Ninja

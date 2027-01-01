@@ -1,6 +1,6 @@
 """Measures how many frames a second the browser paints while the page's
 layout moves a made-up graph, from 500 nodes to 20,000, drawn with SVG, drawn
-on a canvas, and not drawn at all, which is what the layout costs on its own.
+on a canvas, and not drawn at all, which is what the layout costs alone.
 Chromium opens ui/bench.html, which sg serve serves, through Playwright, and
 the frames a second at each size go in tools/bench/ui.json.
 

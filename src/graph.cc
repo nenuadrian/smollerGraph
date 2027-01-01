@@ -109,7 +109,7 @@ RelationshipId Graph::AddRelationship(NodeId from, std::string_view type,
   start.first_out = id;
   nodes_.Write(from, start);
   // The end is read after the start is written, as they're one node when a
-  // relationship goes from a node to itself.
+  // relationship goes from a node to the same node.
   NodeRecord end = nodes_.Read(to);
   record.next_in = end.first_in;
   end.first_in = id;

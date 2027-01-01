@@ -9,7 +9,7 @@ Accepted
 Until episode 23, nothing in smollerGraph was set up for a debugger. A build with no type is
 optimized (`CMakeLists.txt`), and an optimized build moves code and drops variables, which a
 debugger then shows as `<optimized out>`. The series is made on a Mac with Apple silicon, which has
-LLDB, with Xcode, and on which GDB doesn't run. sg's downloads for Linux carry their own copy of
+LLDB, with Xcode, and on which GDB doesn't run. sg's downloads for Linux carry a copy of
 libstdc++ (decision 25), and GDB loads libstdc++'s printers with the shared library, so at
 `ep022/end` GDB printed sg's `std::vector` of tokens as libstdc++'s three pointers, and a
 `NodePattern` as two screens of fields.
@@ -22,7 +22,7 @@ libstdc++ (decision 25), and GDB loads libstdc++'s printers with the shared libr
   animals loaded. The image's GDB leaves address space randomization on, as Docker doesn't let a
   program turn it off, and reads the repository's `.gdbinit`.
 - `tools/gdb/smollergraph.py` registers libstdc++'s printers and xmethods from
-  `/usr/share/gcc/python`, and adds printers for our own types. A token, a plan's step and a plan
+  `/usr/share/gcc/python`, and adds printers for our types. A token, a plan's step and a plan
   print as `EXPLAIN` shows them, the three records with `none` where a chain ends, and a buffer
   pool's frame and a graph by what they hold. They're written in Python against GDB's API, and read the standard library's types as
   libstdc++ lays them out.
@@ -46,8 +46,8 @@ libstdc++ (decision 25), and GDB loads libstdc++'s printers with the shared libr
   it too, so the choice doesn't change.
 - rr, which records a run and replays it backwards. It needs the processor's performance counters,
   which Docker Desktop's virtual machine doesn't offer on a Mac. Not weighed further.
-- Linking libstdc++ as a shared library in debug builds, so GDB finds its printers itself. The debug
-  build would then differ from what a release ships, and the printers for our own types would still
+- Linking libstdc++ as a shared library in debug builds, so GDB finds its printers automatically. The debug
+  build would then differ from what a release ships, and the printers for our types would still
   need a file.
 
 ## Consequences
@@ -56,7 +56,7 @@ libstdc++ (decision 25), and GDB loads libstdc++'s printers with the shared libr
   printer reads the fields it names, so renaming or moving one breaks it, and the `gdb.` tests,
   which run in CI, say so.
 - The printers read libstdc++'s fields, such as `_M_string_length`, which a new version of the
-  library could change. libstdc++'s own printers follow those changes, and ours would need to.
+  library could change. libstdc++'s printers follow those changes, and ours would need to.
 - Debugging on a Mac means Docker, or LLDB without our printers.
 - In Docker, GDB can't turn address space randomization off, so addresses differ from one run to
   the next. Breakpoints, watchpoints and printers don't depend on them.

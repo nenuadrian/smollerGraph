@@ -1,7 +1,7 @@
 # Friends, an Android app on smollerGraph
 
 Friends is a small contacts app whose people and friendships are kept in smollerGraph, in a folder
-of the app's own, the way another app would keep them in SQLite. The first screen lists Elena's
+of the app, the way another app would keep them in SQLite. The first screen lists Elena's
 friends, and above them the people she might know: the friends of her friends whom she doesn't know
 yet, with the most friends in common first. A person's screen has where they live, their email, the
 friends they have in common with her, and a button that makes them her friend. The people are made
@@ -19,12 +19,12 @@ up by `people.py`, and every email is at example.com.
   those four functions and hides every other name, so the linker leaves out what they don't reach.
 - **The Java** is in `app/java`. `Graph` is the other side of that layer, `FriendsApp` opens the
   graph as the app starts, and `FriendsActivity` and `PersonActivity` are the two screens. They're
-  Android's own activities and views, in its Material theme, without AndroidX.
-- **The graph** is `files/friends.sg` in the app's own storage, which no other app can read. It's
+  Android's activities and views, in its Material theme, without AndroidX.
+- **The graph** is `files/friends.sg` in the app's storage, which no other app can read. It's
   made from `app/assets/friends.txt` the first time the app runs. A friend added in the app is a
   fact, which the graph writes to its files before `load` returns, as Android can stop an app at any
   moment.
-- **The APK** is made by CMake too, with the SDK's own tools, the steps Gradle would take. `aapt2`
+- **The APK** is made by CMake too, with the SDK's tools, the steps Gradle would take. `aapt2`
   compiles the resources and links them with the manifest and the assets, and `javac` and `d8` turn
   the Java into Dalvik's bytecode. The library goes in beside it, stored without compression, as the
   system maps it straight from the APK. `zipalign` starts it on a 16 KiB boundary, for phones whose

@@ -1,5 +1,5 @@
 // What the page asks the graph: sg serve, over HTTP, or, in the browser
-// build, the graph itself, running in the page as WebAssembly (src/web.cc).
+// build, the graph, running in the page as WebAssembly (src/web.cc).
 // Both answer with the same JSON, and `where` says which it is.
 
 const get = (url) => fetch(url).then((response) => response.json());
@@ -15,7 +15,7 @@ const overHttp = {
 // The graphs the browser build can make from the facts packed beside it:
 // Wikidata's mammals and birds, or, with ?graph=company in the page's address,
 // a made-up company's Active Directory. Each has the relationship type its
-// embeddings follow, and the company has a query of its own to open on.
+// embeddings follow, and the company has a separate query to open on.
 const graphs = {
   wikidata: {facts: '/wikidata.txt', type: 'PARENT_TAXON'},
   company: {

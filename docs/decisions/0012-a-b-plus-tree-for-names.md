@@ -13,8 +13,8 @@ and the map took memory for each name, whether it was asked for or not.
 
 ## Decision
 
-- `NameIndex` (`name_index.h`, episode 6) is a B+ tree in a file of its own, `names`, through a
-  buffer pool of its own of up to 4,096 pages. Page 0 says which page is the root and how many pages
+- `NameIndex` (`name_index.h`, episode 6) is a B+ tree in a separate file, `names`, through a
+  separate buffer pool of up to 4,096 pages. Page 0 says which page is the root and how many pages
   there are. A page is a 16-byte header, whether it's a leaf, how many entries it has and, in a leaf,
   the next leaf, then its entries in name order. A leaf's entry is a name padded with zeros and the
   id kept for it; above the leaves, an entry is a name and the page with the names from it on.
@@ -39,7 +39,7 @@ and the map took memory for each name, whether it was asked for or not.
 - Loading got slower. Each relationship looks up two names, two million lookups for the million
   relationships, and each is a page on each of the tree's three levels, a binary search in each,
   and a copy of each page out of its frame. On the generated million relationships, a load went
-  from 0.6 s to 1.4 s, as `sg load` timed itself. "That's a trade most databases make, and Neo4j's
+  from 0.6 s to 1.4 s, as `sg load` measured. "That's a trade most databases make, and Neo4j's
   indexes are B+ trees too."
 - An entry took 32 bytes, 127 to a page, and three levels hold over a million names. The index
   keeps names as long as a node's, so from episode 10 an entry took 48 bytes, 85 to a page, and

@@ -26,7 +26,7 @@ if (draw === 'canvas') {
 } else {
   // SVG, as the page drew the graph until now: an element for each line and
   // each circle, which the browser lays out and paints, or no drawing at all,
-  // for what the layout costs on its own.
+  // for what the layout costs alone.
   const svg = d3.select('body').append('svg');
   const {width, height} = svg.node().getBoundingClientRect();
   const view = svg.append('g').attr(

@@ -75,7 +75,7 @@ Rabbit
 ## Follow a relationship
 
 The fox is a single starting point. Put its name in braces, and follow each outgoing
-`EATS` arrow. Give the relationship a name, `r`, to read a property of the arrow itself.
+`EATS` arrow. Give the relationship a name, `r`, to read a property of the arrow.
 Only one of these facts has a source. The other gives `null`.
 
 ```cypher
@@ -247,7 +247,7 @@ It has to meet these conditions.
 | Properties in braces and comparisons in `WHERE` hold | $\pi(x, \text{key})$ has a value, and it compares with the one in the query as the operator says |
 
 A number and a text are unequal, and neither is less than the other. A relationship from a node to
-itself fits a step without an arrowhead twice, once each way.
+the same node fits a step without an arrowhead twice, once each way.
 
 `RETURN` turns each match in the set $M$ of all matches into a row, with a function per column. Two
 matches can give the same row, which makes the result a collection with repeats. `DISTINCT` keeps
@@ -285,7 +285,7 @@ $$
 
 The weight has to be a whole number of 0 or more, and relationships without such a value aren't
 followed. A query returns one path for each pair of nodes, also where several are equally good, and
-no row for a pair without a path. From a node to itself the path has a length of 0.
+no row for a pair without a path. From a node to the same node the path has a length of 0.
 [Searching from both ends](how-it-works.md#searching-from-both-ends) says how the two are found.
 
 ## Read the plan

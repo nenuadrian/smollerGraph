@@ -44,7 +44,7 @@ of a second on the Mac.
 - Anyone with a browser can run queries, read a node's record and its bytes, and find the nodes
   most like it, without installing anything, and the page costs nothing to host.
 - The page downloads about 3.7 MB, and builds the graph before its first answer, each time it opens.
-- It's the one graph, Wikidata's mammals and birds. A graph of your own still needs `sg`.
+- It's the one graph, Wikidata's mammals and birds. Your graph still needs `sg`.
 - The page and `sg serve` share the UI, so a change to the page is a change to both.
   `tests/web_test.mjs` checks the browser build's answers, in Node.
 - In the browser, the pages the status line counts are read from memory, not from a disk.

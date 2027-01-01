@@ -26,7 +26,7 @@ didn't start on Ubuntu 22.04 or Debian 12.
   and CPack packs it: a `.tar.gz` for Linux, a `.zip` for macOS and Windows, and a `.zip` of the
   explorer's folder from the browser build.
 - Linux's archives are built in Docker, on Ubuntu 22.04 with GCC 12, the oldest system they're
-  for, on an x86 runner and an Arm one, and `sg` carries its own libstdc++, as RHEL 9 has GCC 11's. macOS's is one universal binary, for Apple's processors and
+  for, on an x86 runner and an Arm one, and `sg` carries a copy of libstdc++, as RHEL 9 has GCC 11's. macOS's is one universal binary, for Apple's processors and
   Intel's, for macOS 13 and later. Windows's is built with MSVC.
 - A version's tag pushed to the public repository runs `.github/workflows/release.yml`, which builds
   each archive on GitHub's runner for its system, runs the tests there, writes the archives'
@@ -41,7 +41,7 @@ didn't start on Ubuntu 22.04 or Debian 12.
   Windows code compiled, before a Windows runner ran it.
 - A static Linux build with musl, which runs on any Linux, old or new. Not tried: building on the
   oldest system was a change to one image.
-- Building the archives on our own computers and uploading them: nothing to say which commit built
+- Building the archives on our computers and uploading them: nothing to say which commit built
   them, or how.
 - Packages for Homebrew, apt and winget, which install `sg` with a command: a repository or a
   manifest to keep for each, for a database few people use yet.

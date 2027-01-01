@@ -21,7 +21,7 @@ export function colourOf(label) {
 }
 
 // The layout, which the page and the benchmark share. Relationships pull
-// their nodes together, to a distance of their own when they have one, nodes
+// their nodes together, to a given distance when they have one, nodes
 // push each other apart and keep out of each other's way, and the whole graph
 // is pulled towards the middle.
 export function layout() {
@@ -35,7 +35,7 @@ export function layout() {
       .force('y', d3.forceY());
 }
 
-// A drag's mouse event has its own coordinates. On a touch screen the
+// A drag's mouse event has its coordinates. On a touch screen the
 // coordinates belong to the finger D3 is following.
 function dragPointer(event) {
   const source = event.sourceEvent;

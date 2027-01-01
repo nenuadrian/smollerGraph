@@ -8,7 +8,7 @@ Accepted
 
 Until episode 22, nothing said which of smollerGraph's code its tests ran. Measured at `ep021/end`,
 they ran 79.5% of its 2,098 lines, 95% of the library's and none of `sg`'s, `main.cc` and
-`server.cc`, which means the program a release ships had no tests of its own. Measured the same way
+`server.cc`, which means the program a release ships had no tests. Measured the same way
 at each episode's end, the tests ran 64% of episode 1's 100 lines, about 56% at episodes 3 and 4, as
 `sg` grew, and about 80% from episode 10 on (`docs/coverage/history.csv`).
 
@@ -16,7 +16,7 @@ at each episode's end, the tests ran 64% of episode 1's 100 lines, about 56% at 
 
 - `tools/coverage.sh` builds the code with Clang's source-based coverage (`-fprofile-instr-generate
   -fcoverage-mapping`), without optimizations, in `build-coverage`, runs ctest with each process
-  writing its counts to a file of its own, adds them up with `llvm-profdata`, and writes llvm-cov's
+  writing its counts to a separate file, adds them up with `llvm-profdata`, and writes llvm-cov's
   report, a table, the totals as JSON, and a page for each file. It counts the library and `sg`, and
   leaves out the libraries we fetch and the tests.
 - `tools/coverage.list` keeps Clang's counters off the libraries we fetch. Otherwise GoogleTest's

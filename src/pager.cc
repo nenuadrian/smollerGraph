@@ -35,7 +35,7 @@ namespace {
 }
 
 // What a pager asks of the operating system: open a file, read and write a
-// page at an offset, and find the file's size. Windows has its own calls for
+// page at an offset, and find the file's size. Windows has different calls for
 // each, so each has two versions.
 #ifdef _WIN32
 
@@ -105,9 +105,10 @@ bool WriteAt(int fd, const void* data, int64_t offset) {
 int OpenFile(const char* path) { return open(path, O_RDWR | O_CREAT, 0644); }
 
 // The file goes in the system's folder for temporary files, which the C++
-// library finds in TMPDIR, as POSIX says, or else uses the system's own:
-// /tmp, or on Android, which has none, /data/local/tmp, where an app can't
-// write. Android gives each app's process a TMPDIR in the app's cache.
+// library finds in TMPDIR, as POSIX says, or else it takes the default of the
+// system. That is /tmp, or on Android, which has none, /data/local/tmp, where
+// an app can't write. Android gives each app's process a TMPDIR in the app's
+// cache.
 int OpenTemporaryFile() {
   std::error_code error;
   std::filesystem::path folder = std::filesystem::temp_directory_path(error);

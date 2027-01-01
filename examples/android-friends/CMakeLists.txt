@@ -1,5 +1,5 @@
 # Friends, an Android app whose people and friendships are kept in
-# smollerGraph, in a folder of the app's own, as another app would keep its
+# smollerGraph, in a folder of the app, as another app would keep its
 # data in SQLite. Its native part is smollerGraph's library, fetched at a
 # version, and a thin layer that Java calls through JNI, built here with the
 # Android NDK: cmake --preset android && cmake --build --preset android.
@@ -37,7 +37,7 @@ add_library(friends SHARED app/jni/friends.cc)
 target_link_libraries(friends PRIVATE smollergraph::smollergraph log)
 target_link_options(friends PRIVATE -Wl,--exclude-libs,ALL)
 
-# The APK, put together with the Android SDK's own tools, as Gradle would
+# The APK, put together with the Android SDK's tools, as Gradle would
 # call them: aapt2 compiles the resources and links them with the manifest
 # and the assets, javac compiles the Java, d8 turns it into Dalvik's
 # bytecode, which Android runs, and the library goes in beside it. zipalign

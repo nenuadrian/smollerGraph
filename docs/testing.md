@@ -4,7 +4,7 @@
 ctest --test-dir build --output-on-failure
 ```
 
-The library's tests and `sg serve`'s are GoogleTest's. `sg`'s own run it as a person would, through
+The library's tests and `sg serve`'s are GoogleTest's. Those of `sg` run it as a person would, through
 `tests/sg_test.cmake`, and check what it prints and the code it exits with, on a graph of the
 animals that the first of them loads into the build folder.
 
@@ -28,4 +28,4 @@ each file, which links to llvm-cov's page for it, with the times the tests ran e
 publishes it with the docs, at
 [smollergraph.github.io/coverage](https://smollergraph.github.io/coverage/).
 Each episode's numbers are in `docs/coverage/history.csv`, which `tools/coverage_history.sh`
-measured, each episode's code built as it was. A release adds its own row.
+measured, each episode's code built as it was. A release adds a row.

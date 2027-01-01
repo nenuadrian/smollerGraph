@@ -115,7 +115,7 @@ COPY include include
 RUN mkdocs build --strict --site-dir /site
 
 # The explorer as it runs in a browser: the library built as WebAssembly by
-# Emscripten, in its own image, beside the page's files, with the module's
+# Emscripten, in a separate image, beside the page's files, with the module's
 # test run in Node.
 FROM emscripten/emsdk:7.0.0 AS explorer
 RUN apt-get update \
@@ -135,7 +135,7 @@ RUN emcmake cmake -S . -B build-web -G Ninja \
 #
 # sg for Linux is built on the oldest system it's for, Ubuntu 22.04, as a
 # program built against a newer C library asks for its newer functions: built
-# on 24.04, sg wouldn't start on 22.04 or Debian 12. 22.04's own CMake is
+# on 24.04, sg wouldn't start on 22.04 or Debian 12. 22.04's CMake is
 # older than ours, so it comes from Python's package index.
 FROM ubuntu:22.04 AS linux-package-build
 RUN apt-get update \

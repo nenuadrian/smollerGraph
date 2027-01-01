@@ -42,7 +42,7 @@ sections:
       - page: library
         title: The library and the server
         guide: library.md
-        intro: The library's own API, which other projects call, and the HTTP server that sg serve runs for the page.
+        intro: The library's API, which other projects call, and the HTTP server that sg serve runs for the page.
         headers:
           - include/smollergraph/api
           - include/smollergraph/server

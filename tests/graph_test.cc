@@ -104,7 +104,7 @@ TEST(GraphTest, KeepsLongNamesAndALabel) {
 }
 
 TEST(GraphTest, KeepsItsRecordsInAFolder) {
-  // A folder with a name of its own, so nothing is left in it from an
+  // A folder with a unique name, so nothing is left in it from an
   // earlier run, and a run at the same time has another.
   std::string path = ::testing::TempDir() + "graph_test_" +
                      std::to_string(std::random_device()());

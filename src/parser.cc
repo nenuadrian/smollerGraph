@@ -120,7 +120,7 @@ class Parser {
     return true;
   }
 
-  // Properties on their own, as the facts we load have them.
+  // Properties alone, as the facts we load have them.
   bool ParsePropertiesAlone(std::vector<Property>& properties) {
     if (!ParseProperties(properties)) return false;
     if (Peek().kind != TokenKind::kEnd) {
@@ -290,7 +290,7 @@ class Parser {
     }
     if (Peek().kind != TokenKind::kWord) return Fail("a variable");
     item.variable = Next().text;
-    // A variable on its own returns all of it, which our subset allows for a
+    // A variable alone returns all of it, which our subset allows for a
     // path, as a path has no properties.
     if (!Symbol(".")) return true;
     if (Peek().kind != TokenKind::kWord) return Fail("a key");

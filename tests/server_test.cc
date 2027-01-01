@@ -17,8 +17,8 @@
 namespace smollergraph {
 namespace {
 
-// sg serve's server, on a free port of this machine, listening on a thread of
-// its own, which each test asks things, as the UI's page does.
+// sg serve's server, on a free port of this machine, listening on a separate
+// thread, which each test asks things, as the UI's page does.
 class ServerTest : public ::testing::Test {
  protected:
   void SetUp() override {
