@@ -107,6 +107,7 @@ extra_javascript:
   - assets/javascripts/zoom.js
   - assets/javascripts/diagrams.js
   - assets/javascripts/math.js
+  - assets/javascripts/tables.js
   - assets/javascripts/home.js
 
 markdown_extensions:

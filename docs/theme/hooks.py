@@ -3,7 +3,8 @@
 - Fill the decisions into the menu, in their index's groups, and add the C++ API reference that api.py makes
   from the headers.
 - Replace <!-- diagram: name --> with the SVG from diagrams.py, and draw the one that a page's front matter names.
-- Point links that leave docs/ at GitHub, and link the paths in the text to their files there."""
+- Point links that leave docs/ at GitHub, and link the paths in the text to their files there.
+- Mark the tables with the shape they take on a phone (tables.py)."""
 
 import logging
 import posixpath
@@ -19,6 +20,7 @@ from mkdocs.structure.files import File
 sys.path.insert(0, str(Path(__file__).parent))
 import api as reference  # noqa: E402
 import diagrams as drawings  # noqa: E402
+import tables  # noqa: E402
 
 REPOSITORY = "https://github.com/smollerGraph/smollerGraph/"
 GITHUB = REPOSITORY + "blob/main/"
@@ -161,7 +163,7 @@ def on_page_content(html, page, config, files):
             return match.group(0)
         return drawings.html(name, link)
 
-    return DIAGRAM.sub(draw, link_code(html))
+    return DIAGRAM.sub(draw, tables.mark(link_code(html)))
 
 
 def on_post_build(config):
