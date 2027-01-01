@@ -68,6 +68,7 @@ async function run(q) {
   showTable(answer);
   view.show(answer.nodes, answer.relationships);
   showLegend();
+  if (answer.rows.length && !answer.nodes.length) showTab('table');
   // How much of the answer there is, and what it cost: where the graph is, on
   // the server or in the browser, the time from parsing to the last row, and
   // the pages read from its files, and the time a frame takes to paint.

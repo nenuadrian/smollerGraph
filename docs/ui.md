@@ -16,6 +16,8 @@ at a distance that grows as their cosine falls:
 
 Then open http://localhost:8474. Drag a node with a mouse or a finger to move it. Drag the
 background to pan, and turn the wheel or pinch the background to zoom.
+When a query returns rows but no nodes to draw, the page shows **Table**. For example,
+`MATCH (n) RETURN count(n)` shows one row even when the count is zero.
 
 A query on the page stops with an error once its rows take about 64 MB or it has run for five seconds
 (`kQueryLimits` in `src/server.cc`), since a pattern of a few hops can match more than a server has
