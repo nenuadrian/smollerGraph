@@ -1,5 +1,5 @@
 """GDB's pretty-printers for smollerGraph's types, which print a value as the
-database means it, in place of its fields: a token as the parser reads it,
+database means it, in place of the fields: a token as the parser reads it,
 a plan as EXPLAIN shows it, a record with the ids it links to, and a buffer
 pool's frame by the page it holds. The .gdbinit at the top of the repository
 loads them, once GDB is allowed to read it, or by hand:
@@ -20,7 +20,7 @@ import gdb.printing
 
 def register_libstdcxx():
     """Registers libstdc++'s printers, for std::string, std::vector and
-    the rest, and its xmethods, which let an expression such as tokens_[2] or
+    the rest, and the xmethods, which let an expression such as tokens_[2] or
     rows.size() work without calling the program's code. GDB loads them with
     libstdc++.so, and on Linux sg carries a copy of the library, linked
     in (CMakeLists.txt), so for sg there's no libstdc++.so to load them with.
@@ -37,7 +37,7 @@ def register_libstdcxx():
 
 
 def enumerator(value):
-    """An enum's value by its enumerator's name, as kExpand for
+    """An enum's value by the enumerator's name, as kExpand for
     smollergraph::Step::Kind::kExpand."""
     return str(value).split("::")[-1]
 
@@ -50,7 +50,7 @@ def text(string):
 
 
 def items(vector):
-    """A std::vector's items, in order, from its first to the one before its
+    """A std::vector's items, in order, from the first to the one before the
     end, the two pointers libstdc++ keeps."""
     item = vector["_M_impl"]["_M_start"]
     end = vector["_M_impl"]["_M_finish"]
@@ -60,8 +60,8 @@ def items(vector):
 
 
 def alternative(variant):
-    """The value a std::variant holds. Its alternatives share the storage, at
-    its start, and _M_index says which one it is."""
+    """The value a std::variant holds. The alternatives share the storage, at
+    the start, and _M_index says which one it is."""
     index = int(variant["_M_index"])
     kind = variant.type.strip_typedefs().template_argument(index)
     return variant["_M_u"].address.cast(kind.pointer()).dereference()
@@ -77,7 +77,7 @@ def literal(value):
 
 
 class TokenPrinter:
-    """A token as the lexer made it: its kind, its text and where it starts
+    """A token as the lexer made it: the kind, the text and where it starts
     in the query, as in word MATCH at 0."""
 
     def __init__(self, value):
@@ -104,7 +104,7 @@ def arrow(direction, types, variable=""):
 
 def step_line(step, slots):
     """One of a plan's steps, as EXPLAIN shows it (Explain, in plan.cc), with
-    its slots named by `slots`, a function of a slot's number."""
+    the slots named by `slots`, a function of a slot's number."""
     kind = enumerator(step["kind"])[1:]
     source, to = slots(int(step["from"])), slots(int(step["to"]))
     name = text(step["text"])
@@ -133,7 +133,7 @@ def step_line(step, slots):
 
 class StepPrinter:
     """A step of a plan, as EXPLAIN shows it. A step alone doesn't know
-    the variables of its slots, so it names each by its number, as EXPLAIN
+    the variables of the slots, so it names each by number, as EXPLAIN
     names a node the pattern gives no variable: _0, _1."""
 
     def __init__(self, value):
@@ -145,7 +145,7 @@ class StepPrinter:
 
 class PlanPrinter:
     """A plan's steps, what it aggregates and returns, how it sorts and limits,
-    as EXPLAIN shows them, with each slot named by its variable."""
+    as EXPLAIN shows them, with each slot named by the variable."""
 
     def __init__(self, value):
         self.value = value
@@ -192,8 +192,8 @@ def link(value):
 
 
 class NodeRecordPrinter:
-    """A node's record as it is on disk: its name, its label's token, and the
-    first of its relationships out, of those in, and of its properties."""
+    """A node's record as it is on disk: the name, the label's token, and the
+    first of the relationships out, of those in, and of the properties."""
 
     def __init__(self, value):
         self.value = value
@@ -207,8 +207,8 @@ class NodeRecordPrinter:
 
 
 class RelationshipRecordPrinter:
-    """A relationship's record: the nodes it joins and its type's token, then
-    the next relationship in each of its nodes' chains, and its first
+    """A relationship's record: the nodes it joins and the type's token, then
+    the next relationship in each of the nodes' chains, and the first
     property."""
 
     def __init__(self, value):
@@ -223,8 +223,8 @@ class RelationshipRecordPrinter:
 
 
 class PropertyRecordPrinter:
-    """A property's record: its key and its value, a whole number in the
-    value's first 8 bytes or a string that runs to its zero, and the next
+    """A property's record: the key and the value, a whole number in the
+    value's first 8 bytes or a string that runs to a zero, and the next
     property in the chain."""
 
     def __init__(self, value):
@@ -264,7 +264,7 @@ class FramePrinter:
 
 class GraphPrinter:
     """A graph by what it holds, how many nodes, relationships and properties,
-    which its record files count, in place of the files themselves."""
+    which the record files count, in place of the files themselves."""
 
     def __init__(self, value):
         self.value = value

@@ -48,7 +48,7 @@ TEST(PlanTest, StartsFromTheNodeThatIsCheapestToFind) {
             "Expand (p)<-[:LIVES_IN]-(a)\n"
             "Return a.name\n");
   // The family has a name, so the plan finds it in the index, and walks down
-  // to its species, in place of scanning each species.
+  // to the species, in place of scanning each species.
   EXPECT_EQ(Explained("MATCH (s:Species)-[:PARENT_TAXON*2]->(f:Family "
                       "{name: 'Manidae'}) WHERE s.status = 'endangered' "
                       "RETURN s.name"),
@@ -140,7 +140,7 @@ TEST(PlanTest, RefusesVariablesItCannotPlan) {
 
 TEST(PlanTest, RefusesWhatItCannotReturn) {
   EXPECT_EQ(Explained("MATCH (a) RETURN a"),
-            "a node is returned by its properties, such as a.name");
+            "a node is returned by property, such as a.name");
   EXPECT_EQ(Explained("MATCH p = shortestPath((a)-[:EATS*]-(b)) RETURN p.name"),
             "the path p has no properties");
   EXPECT_EQ(Explained("MATCH p = shortestPath((a)-[:EATS]-(b)) RETURN p"),
@@ -165,7 +165,7 @@ TEST(PlanTest, RefusesAmbiguousRelationshipNamesAndBareRelationships) {
   EXPECT_EQ(Explained("MATCH (a)-[r:KNOWS]-(b)-[r:LIKES]-(c) RETURN r.weight"),
             "the variable r is on two relationships");
   EXPECT_EQ(Explained("MATCH (a)-[r:KNOWS]-(b) RETURN r"),
-            "a relationship is returned by its properties, such as r.weight");
+            "a relationship is returned by property, such as r.weight");
 }
 
 // The values a query returns, a row to a string, with commas between columns.
@@ -786,7 +786,7 @@ TEST_F(LimitedRunTest, SaysWhichLimitTheQueryPassed) {
   const std::string text = "MATCH (a)-[:KNOWS*5]->(b) RETURN count(*)";
   EXPECT_EQ(RunWithin(text, {.bytes = 1 << 20}).status(),
             absl::ResourceExhaustedError(
-                "the query needs more than 1 MB for its rows, so start from a "
+                "the query needs more than 1 MB for the rows, so start from a "
                 "name or a label, or take fewer hops"));
   EXPECT_EQ(
       RunWithin(text, {.time = std::chrono::milliseconds(2)}).status(),

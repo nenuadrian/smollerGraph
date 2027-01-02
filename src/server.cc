@@ -54,7 +54,7 @@ Server::Server(const Graph& graph, const std::string& ui)
   httplib::Server& server = *server_;
   // cpp-httplib lets several servers share a port by default, so a second sg
   // serve on a busy port would start without a word. SO_REUSEADDR alone lets
-  // a restarted server have its port straight back, and refuses a busy one,
+  // a restarted server have the port straight back, and refuses a busy one,
   // on Linux and macOS. On Windows, SO_REUSEADDR lets a second program take a
   // port in use, and SO_EXCLUSIVEADDRUSE is the option that refuses it.
   server.set_socket_options([](socket_t fd) {
@@ -92,7 +92,7 @@ Server::~Server() = default;
 
 absl::StatusOr<int> Server::Bind(const std::string& address, int port) {
   // No cache tells the browser to ask whether a file has changed before it
-  // uses its copy, so a change to one in the source tree needs a reload, not
+  // uses a copy, so a change to one in the source tree needs a reload, not
   // a new build.
   if (!server_->set_mount_point("/", ui_, {{"Cache-Control", "no-cache"}})) {
     return absl::NotFoundError(absl::StrCat("there's no folder ", ui_));

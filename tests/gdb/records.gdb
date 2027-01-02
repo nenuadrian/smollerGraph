@@ -1,5 +1,5 @@
-# The graph, a node's record, two of its properties, the first a string and
-# the next a whole number, its newest relationship out, and the frames of the
+# The graph, a node's record, two properties, the first a string and
+# the next a whole number, the newest relationship out, and the frames of the
 # nodes' buffer pool, where WHERE reads the field mouse's weight.
 break smollergraph::Graph::FindProperty if node == 2
 run

@@ -6,13 +6,13 @@ Superseded by [0028](0028-the-library-alone-unless-a-project-asks-for-sg.md)
 
 ## Context
 
-smollerGraph was built to be used alone, through `sg`, and to be worked on, with its tests,
+smollerGraph was built to be used alone, through `sg`, and to be worked on, with the tests,
 tools and docs ([0002](0002-an-embedded-library-and-sg.md)). Another project that fetched it with
 CMake's FetchContent, as it fetches Abseil, got all of that (episode 20, `tests/consumer`): a build
-of 178 steps with our tests and `sg` in it, our 71 tests in its `ctest`, GoogleTest, cpp-httplib
+of 178 steps with our tests and `sg` in it, our 71 tests in the project's `ctest`, GoogleTest, cpp-httplib
 and the docs' theme downloaded, the build type and the C++ standard set for it, and `SMOLLERGRAPH_UI`
 pointing at a separate folder, as `CMAKE_SOURCE_DIR` is the top-level project's. Our headers had
-names such as `graph.h`, which could clash with that project's. A game, nanoMMO, wants to check its
+names such as `graph.h`, which could clash with that project's. A game, nanoMMO, wants to check the game
 content as a graph with the library.
 
 ## Decision
@@ -28,7 +28,7 @@ content as a graph with the library.
 - `Execute` runs a query in one call, for a project that wants answers, not plans.
 - `tests/consumer` fetches the library and asks it a question, and CI builds it on the code in hand,
   with `FETCHCONTENT_SOURCE_DIR_SMOLLERGRAPH`.
-- From episode 20, each release has a tag, `v0.20.0` for episode 20, and `project()` has its
+- From episode 20, each release has a tag, `v0.20.0` for episode 20, and `project()` has the
   version, so another project pins a version, not an episode's step.
 
 ## Alternatives considered
@@ -44,8 +44,8 @@ content as a graph with the library.
 ## Consequences
 
 - The headers moved, so code that included `"graph.h"` includes `"smollergraph/graph.h"`.
-- smollerGraph declares Abseil as `abseil`, so a project that declared it first shares its copy,
+- smollerGraph declares Abseil as `abseil`, so a project that declared it first shares that copy,
   which has to have what we use.
-- Each release needs its version tag, which follows the episode, and says nothing yet about
+- Each release needs a version tag, which follows the episode, and says nothing yet about
   whether a release can break the code that uses it.
 - CI builds Abseil a second time, for the consumer.

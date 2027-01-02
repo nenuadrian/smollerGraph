@@ -49,10 +49,10 @@ std::string ValueJson(const std::optional<Value>& value) {
   return JsonString(std::get<std::string>(*value));
 }
 
-// A chain of relationships as JSON, from its first to its last, which is the
-// order they're kept in: newest first. Each has its type, its properties, the
-// node at its other end and where it's kept. The chain out goes on to each
-// relationship's next out, and the chain in to its next in.
+// A chain of relationships as JSON, from the first to the last, which is the
+// order they're kept in: newest first. Each has the type, the properties, the
+// node at the other end and where it's kept. The chain out goes on to each
+// relationship's next out, and the chain in to the next in.
 std::string ChainJson(const Graph& graph, RelationshipId first,
                       Direction direction) {
   bool out = direction == Direction::kOut;
@@ -94,7 +94,7 @@ std::string JsonString(std::string_view text) {
       json += '\\';
       json += c;
     } else if (static_cast<unsigned char>(c) < 0x20) {
-      // A control character, such as a new line, goes in as \u and its code
+      // A control character, such as a new line, goes in as \u and the code
       // in four hex digits.
       absl::StrAppend(&json, "\\u", absl::Hex(c, absl::kZeroPad4));
     } else {
@@ -139,7 +139,7 @@ absl::StatusOr<std::string> NodeJson(const Graph& graph, std::string_view id) {
       Where<NodeRecord>(*node_id), ", \"bytes\": ", JsonString(Hex(node)),
       ", \"outgoing\": ", ChainJson(graph, node.first_out, Direction::kOut),
       ", \"incoming\": ", ChainJson(graph, node.first_in, Direction::kIn));
-  // Its properties' chain, newest first too, each record with where it's
+  // The properties' chain, newest first too, each record with where it's
   // kept.
   json += ", \"properties\": [";
   PropertyId property_id = node.first_property;
@@ -198,7 +198,7 @@ absl::StatusOr<std::string> QueryJson(const Graph& graph, std::string_view text,
   }
 
   // Draw the nodes in order, each once, with the relationships between them.
-  // A path adds all its nodes. A relationship adds both its ends, even when
+  // A path adds all of the nodes. A relationship adds both ends, even when
   // the query returns only a property of the relationship.
   std::vector<NodeId> drawn;
   std::unordered_set<NodeId> seen;

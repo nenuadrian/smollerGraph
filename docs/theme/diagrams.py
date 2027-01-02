@@ -1,10 +1,10 @@
 """SVG diagrams for the docs.
 
-DIAGRAMS has boxes in columns from left to right, each a link to its page. Lines turn on vertical tracks in
+DIAGRAMS has boxes in columns from left to right, each a link to a page. Lines turn on vertical tracks in
 the gap before a column, one track per target box, so lines that share a track have the same target.
 
 FLOWS has what the parts send each other over time, from top to bottom, with a lane for each part. A step is a
-row of messages between lanes and of work in a lane, and its parts have the number of the step in data-step.
+row of messages between lanes and of work in a lane, and the parts of it have the number of the step in data-step.
 
 The SVG has classes and no colors. theme.css styles it, and diagrams.js reads data-id, data-group, data-a and
 data-b. This came from nanoMMO's docs/theme/diagrams.py."""
@@ -12,7 +12,7 @@ data-b. This came from nanoMMO's docs/theme/diagrams.py."""
 from html import escape
 
 W, H = 150, 52  # Size of a box.
-PAD, LABEL = 10, 26  # Margin of a group around its boxes, and the height of its label.
+PAD, LABEL = 10, 26  # Margin of a group around the boxes, and the height of the label.
 R = 9  # Corner radius of the lines.
 
 DATABASE = {
@@ -104,7 +104,7 @@ FLOWS = {
             [{"from": "page", "to": "server", "title": "GET /api/query", "sub": "with the query's text"}],
             [{"from": "server", "to": "cypher", "title": "Parse", "sub": "tokens, then a Query"}],
             [{"at": "cypher", "title": "PlanQuery", "sub": "from the cheapest node"}],
-            [{"from": "cypher", "to": "graph", "title": "Find", "sub": "a node by its name"}],
+            [{"from": "cypher", "to": "graph", "title": "Find", "sub": "a node by name"}],
             [{"from": "graph", "to": "pool", "title": "Fetch", "sub": "pages of the B+ tree"}],
             [{"at": "pool", "title": "Reads the page", "sub": "if no frame has it"}],
             [{"from": "cypher", "to": "graph", "title": "Hops", "sub": "a node's relationships"}],
@@ -239,7 +239,7 @@ def _rows(d):
 
 
 def flow(name, link):
-    """Renders a flow, with the classes of svg() and those of its lanes, steps and arrows."""
+    """Renders a flow, with the classes of svg() and those of the lanes, steps and arrows."""
     d = FLOWS[name]
     side = (WORK if any("at" in part for step in d["steps"] for part in step) else W) / 2
     x = {lane["id"]: side + i * d["spread"] for i, lane in enumerate(d["lanes"])}

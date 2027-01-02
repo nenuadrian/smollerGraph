@@ -33,7 +33,7 @@ gh attestation verify smollergraph-<version>-linux-x86_64.tar.gz --repo smollerG
 ```
 
 A version's tag, pushed here, makes the release: `.github/workflows/release.yml` builds each
-archive on GitHub's runner for its system, runs the tests there, and uploads them with their
+archive on GitHub's runner for that system, runs the tests there, and uploads them with their
 checksums. The Linux and web archives build in Docker too, as `docker build --target linux-package
 --output dist .` and `--target web-package`.
 
@@ -47,7 +47,7 @@ them on port 8474 when it starts.
 docker run --rm -p 8474:8474 ghcr.io/smollergraph/smollergraph     # then open http://localhost:8474
 ```
 
-The image runs the other commands of `sg` too, in its `/graphs` folder, which is where a folder with your facts is
+The image runs the other commands of `sg` too, in the `/graphs` folder, which is where a folder with your facts is
 mounted.
 
 ```bash

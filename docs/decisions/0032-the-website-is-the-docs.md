@@ -13,12 +13,12 @@ on the Pages of this repository, in another look and with another menu. A reader
 a pull request here couldn't change the home page.
 
 On 29 December 2026 the repository moved to the smollerGraph organization on GitHub, which changed the address of the
-docs. nanoMMO had joined its two sites into its docs the day before.
+docs. The two sites of nanoMMO had become part of the nanoMMO docs the day before.
 
 ## Decision
 
-- The docs are the website, at https://smollergraph.github.io. `docs/index.md` is the home page, with its content in
-  the front matter and its layout in `docs/theme/overrides/home.html`. `docs/about.md` and `docs/how-it-works.md` came
+- The docs are the website, at https://smollergraph.github.io. `docs/index.md` is the home page, with the content in
+  the front matter and the layout in `docs/theme/overrides/home.html`. `docs/about.md` and `docs/how-it-works.md` came
   over from the series' site.
 - `docs/theme/overrides/` and `docs/assets/` hold the theme, on top of Material, in a dark and a light palette.
   `docs/theme/diagrams.py` draws the diagrams of the architecture as SVG, with links from their boxes to the docs.

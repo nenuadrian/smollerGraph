@@ -38,13 +38,13 @@ about. A change that one commit could undo, or that the code makes plain, needs 
 ## How
 
 - One file for each decision, named with the next number and a short title, such as
-  `0025-a-short-title.md`, from [template.md](template.md), and headed with its number and title,
+  `0025-a-short-title.md`, from [template.md](template.md), and headed with the number and title,
   such as `# 25. A short title`. Records 1 to 24 have a backslash before the dot, which the API docs
   leave out.
 - The API docs publish the records, a page each, in the groups of the index below, and a link to
   this page from a record is `../decisions/README.md`, as Doxygen takes a bare `README.md` to be
   the repository's.
-- Its sections are the status, the context, with the episode it came up in, the decision, the
+- The sections are the status, the context, with the episode it came up in, the decision, the
   alternatives considered, and the consequences. An alternative goes in only if it was weighed, or
   if it's the obvious one, and then it says it wasn't weighed. Name the files, the settings and the
   numbers, with where each number was measured: the episode, the data, and the machine when it
@@ -65,7 +65,7 @@ On a team, a record is where a choice gets argued before it's made, instead of a
 - The discussion happens in the record's review: the alternatives someone else would pick, and the
   numbers they'd want measured first. The record changes as the review goes, so it ends up saying
   what was weighed and why it lost.
-- It becomes `Accepted` when it's merged, with its status changed in the pull request's last commit.
+- It becomes `Accepted` when it's merged, with the status changed in the pull request's last commit.
 - Someone new reads the records before asking why the code is the way it is. A question they don't
   answer is a record that's missing.
 - Disagreeing with an accepted decision means proposing a record that supersedes it, and saying
@@ -96,7 +96,7 @@ The records by what they're about, each group in the order they were written.
 | [0003](0003-relationships-beside-their-nodes.md) | Keep each node's relationships beside it, in records that point at each other | Accepted | 1, 2 |
 | [0007](0007-fixed-size-records-in-pages-of-4-kib.md) | Fixed-size records, in pages of 4 KiB | Accepted | 2, 9, 10, 11 |
 | [0011](0011-a-buffer-pool-of-our-own.md) | Keep pages in our buffer pool, with the clock | Accepted | 5 |
-| [0012](0012-a-b-plus-tree-for-names.md) | Find a node by its name with a B+ tree | Accepted | 6 |
+| [0012](0012-a-b-plus-tree-for-names.md) | Find a node by name with a B+ tree | Accepted | 6 |
 | [0015](0015-properties-in-chains-of-records.md) | Properties in separate chains of records | Accepted | 9, 13 |
 | [0017](0017-tokens-and-two-chains.md) | Labels and types as tokens, and each relationship in two chains | Accepted | 11 |
 
@@ -127,12 +127,12 @@ The records by what they're about, each group in the order they were written.
 
 | Number | Title | Status | Episode |
 |---|---|---|---|
-| [0002](0002-an-embedded-library-and-sg.md) | An embedded library, with sg as its program | Accepted | 1, 4, 15 |
+| [0002](0002-an-embedded-library-and-sg.md) | An embedded library, with sg as the program | Accepted | 1, 4, 15 |
 | [0014](0014-deploy-to-one-server-behind-caddy.md) | Deploy to one server with deploy.sh, behind Caddy | Accepted | 8 |
 | [0024](0024-a-library-other-projects-fetch.md) | A library that other projects fetch, at a version | Superseded by [0028](0028-the-library-alone-unless-a-project-asks-for-sg.md) | 20 |
 | [0025](0025-release-downloads-from-a-tag.md) | Downloads for Linux, macOS, Windows and the web, built from a version's tag | Accepted | 21 |
 | [0028](0028-the-library-alone-unless-a-project-asks-for-sg.md) | The library alone for other projects, and sg when they ask for it | Accepted | 20, 24 |
-| [0029](0029-an-android-app-that-embeds-the-library.md) | An Android app that keeps its data in smollerGraph, through JNI, built without Gradle | Accepted | 24 |
+| [0029](0029-an-android-app-that-embeds-the-library.md) | An Android app that keeps data in smollerGraph, through JNI, built without Gradle | Accepted | 24 |
 | [0031](0031-a-container-image-from-ci.md) | A container image on GitHub's registry, published by CI once the tests pass | Accepted | 24 |
 
 ### How the series works

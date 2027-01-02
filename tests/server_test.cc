@@ -40,7 +40,7 @@ class ServerTest : public ::testing::Test {
     }
   }
 
-  // What the server answers a GET of `path`, with `params` in its query.
+  // What the server answers a GET of `path`, with `params` in the query.
   httplib::Result Get(const std::string& path, const httplib::Params& params) {
     httplib::Client client("127.0.0.1", port_);
     return client.Get(path, params, httplib::Headers());

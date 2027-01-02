@@ -14,7 +14,7 @@ def main():
         page = browser.new_page(viewport={"width": 400, "height": 400}, has_touch=True)
         page.goto("http://localhost:8474/bench.html?draw=canvas&nodes=1")
         canvas = page.locator("canvas")
-        # The view fits the one node at the centre at twice its size.
+        # The view fits the one node at the centre at twice the size.
         page.wait_for_function(
             "() => d3.zoomTransform(document.querySelector('canvas')).k === 2"
         )

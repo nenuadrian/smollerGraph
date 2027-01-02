@@ -1,6 +1,6 @@
-{#- The home page. Its front matter has the pitch, the badges, the buttons, the ways to start, the screens, the ways in,
-    the diagram and the episodes, and its text is the lead. The pages of the docs come from the navigation, a group of
-    pages inside a section as a single link to its first. -#}
+{#- The home page. The front matter of docs/index.md has the pitch, the badges, the buttons, the ways to start, the screens, the ways in,
+    the diagram and the episodes, and the text there is the lead. The pages of the docs come from the navigation, a group of
+    pages inside a section as a single link to the first. -#}
 {% extends "main.html" %}
 
 {% macro first_page(item) -%}
@@ -13,7 +13,7 @@
   {%- endfor -%}
 {%- endmacro %}
 
-{#- Where a link leads, to a page of the docs, named by its file with a heading's `anchor` if it has one, or to an address. -#}
+{#- Where a link leads, to a page of the docs, named by the file with a heading's `anchor` if it has one, or to an address. -#}
 {% macro href(action) -%}
   {%- if action.page -%}
     {%- for p in nav.pages if p.file.src_uri == action.page -%}{{ p.url | url }}{%- endfor -%}
@@ -67,7 +67,7 @@
         </div>
       </div>
       <div>
-        <figure class="docs-query" aria-label="A Cypher query and its result">
+        <figure class="docs-query" aria-label="A Cypher query and the result">
           <figcaption>Down the food chain, two hops from the red fox</figcaption>
           <pre><code><span class="kw">MATCH</span> <span class="node">(:Animal {name: <span class="str">'Red fox'</span>})</span>
       <span class="rel">-[:EATS*2]-&gt;</span><span class="node">(food)</span>

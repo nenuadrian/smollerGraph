@@ -26,9 +26,9 @@ using PropertyId = uint32_t;
 inline constexpr RelationshipId kNoRelationship = UINT32_MAX;
 inline constexpr PropertyId kNoProperty = UINT32_MAX;
 
-// A node on disk: its name, its label's token, which says what kind of node
+// A node on disk: the name, the label's token, which says what kind of node
 // it is, the first of the relationships that start at it, the first of those
-// that end at it, and the first of its properties.
+// that end at it, and the first property.
 struct NodeRecord {
   char name[48];
   TokenId label;
@@ -37,9 +37,9 @@ struct NodeRecord {
   PropertyId first_property;
 };
 
-// A relationship on disk: its type's token, the nodes it joins, the next
+// A relationship on disk: the type's token, the nodes it joins, the next
 // relationship that starts at `from` and the next that ends at `to`, so it's
-// in a chain of each of its nodes, then the first of its properties.
+// in a chain of each of the two nodes, then the first property.
 struct RelationshipRecord {
   TokenId type;
   NodeId from;
@@ -51,9 +51,9 @@ struct RelationshipRecord {
 
 enum class ValueType : uint8_t { kInteger, kString };
 
-// A property on disk: its key, its value, and the next property of the node or
+// A property on disk: the key, the value, and the next property of the node or
 // relationship it belongs to, so their properties form a chain too. A whole
-// number takes the first 8 bytes of the value, and a string runs to its zero.
+// number takes the first 8 bytes of the value, and a string runs to a zero.
 struct PropertyRecord {
   char key[16];
   ValueType type;
@@ -62,7 +62,7 @@ struct PropertyRecord {
 };
 
 // A node and a property take 64 bytes, and a relationship 24, so a page holds
-// 170 relationships, with 16 bytes left at its end.
+// 170 relationships, with 16 bytes left at the end.
 static_assert(sizeof(NodeRecord) == 64);
 static_assert(sizeof(RelationshipRecord) == 24);
 static_assert(sizeof(PropertyRecord) == 64);
@@ -71,7 +71,7 @@ static_assert(sizeof(PropertyRecord) == 64);
 // that end at it, or both.
 enum class Direction { kOut, kIn, kBoth };
 
-// The direction to follow a relationship in from its other end: out becomes
+// The direction to follow a relationship in from the other end: out becomes
 // in, in becomes out, and both stays both.
 inline Direction Reversed(Direction direction) {
   if (direction == Direction::kOut) return Direction::kIn;
@@ -79,8 +79,8 @@ inline Direction Reversed(Direction direction) {
   return Direction::kBoth;
 }
 
-// A step from a node along one of its relationships: the relationship, and the
-// node at its other end.
+// A step from a node along a relationship: the relationship, and the
+// node at the other end.
 struct Hop {
   RelationshipId relationship;
   NodeId node;
@@ -109,7 +109,7 @@ Value ValueOf(const PropertyRecord& record);
 
 // A graph kept in three files of records, one for nodes, one for
 // relationships and one for their properties, with an index that finds a node
-// by its name, and a store each for the tokens of labels and types.
+// by name, and a store each for the tokens of labels and types.
 class Graph {
  public:
   // The longest name, label and relationship type that fit in their records.
@@ -125,7 +125,7 @@ class Graph {
   // Opens the graph in the folder at `path`, creating it when it isn't there.
   absl::Status Open(const std::string& path);
 
-  // Writes the graph's changed pages to its files, which closing it does too.
+  // Writes the graph's changed pages to the files, which closing it does too.
   void Flush() {
     embeddings_.Flush();
     nodes_.Flush();
@@ -140,13 +140,13 @@ class Graph {
   // be at most kMaxName bytes long.
   NodeId AddNode(std::string_view name);
   RelationshipId AddRelationship(NodeId from, std::string_view type, NodeId to);
-  // Gives a node its label, such as Species, in place of the one it had. The
+  // Gives a node a label, such as Species, in place of the one it had. The
   // label has to be at most kMaxLabel bytes long.
   void SetLabel(NodeId node, std::string_view label);
 
   // Sets a property of a node or a relationship, replacing the value it had.
   // The key has to be at most kMaxKey bytes long, and a string kMaxString. A
-  // node's name is in its record already, so it's not a key to set.
+  // node's name is in the record already, so it's not a key to set.
   void SetProperty(NodeId node, std::string_view key, const Value& value);
   void SetRelationshipProperty(RelationshipId relationship,
                                std::string_view key, const Value& value);
@@ -158,9 +158,9 @@ class Graph {
   // none unless each node has one.
   std::vector<Embedding> Embeddings() const;
 
-  // Returns a node's property, if it has one. Its name is a property too.
+  // Returns a node's property, if it has one. The name is a property too.
   std::optional<Value> FindProperty(NodeId node, std::string_view key) const;
-  // Returns a relationship's property, if it has one, such as its weight.
+  // Returns a relationship's property, if it has one, such as the weight.
   std::optional<Value> FindRelationshipProperty(RelationshipId relationship,
                                                 std::string_view key) const;
   // Returns the properties of a node or a relationship, in the order they

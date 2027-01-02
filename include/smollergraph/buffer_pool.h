@@ -56,7 +56,7 @@ class BufferPool {
   friend class PageHandle;
 
   // A frame holds a page while it's in the pool. `referenced` is set each time
-  // the page is fetched, and the clock clears it on its way round.
+  // the page is fetched, and the clock clears it on the way round.
   struct Frame {
     Page page;
     PageId id = 0;

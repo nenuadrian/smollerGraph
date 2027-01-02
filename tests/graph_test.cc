@@ -70,7 +70,7 @@ TEST(GraphTest, KeepsPropertiesInAChain) {
   NodeId fox = graph.AddNode("Red fox");
   graph.SetProperty(fox, "weight_g", int64_t{5000});
   graph.SetProperty(fox, "diet", std::string("omnivore"));
-  // Setting a key again replaces its value, in the record it already has.
+  // Setting a key again replaces the value, in the record it already has.
   graph.SetProperty(fox, "weight_g", int64_t{6000});
   EXPECT_EQ(graph.FindProperty(fox, "weight_g"), Value(int64_t{6000}));
   EXPECT_EQ(graph.FindProperty(fox, "name"), Value(std::string("Red fox")));
@@ -90,7 +90,7 @@ TEST(GraphTest, KeepsPropertiesInAChain) {
 
 TEST(GraphTest, KeepsLongNamesAndALabel) {
   Graph graph;
-  // The longest English name of a mammal on Wikidata, 42 bytes, and its
+  // The longest English name of a mammal on Wikidata, 42 bytes, and the
   // scientific name, 17: neither fitted last time.
   std::string name = "Ankarana Special Reserve tufted-tailed rat";
   NodeId rat = graph.AddNode(name);
@@ -103,7 +103,7 @@ TEST(GraphTest, KeepsLongNamesAndALabel) {
             Value(std::string("Eliurus carletoni")));
 }
 
-TEST(GraphTest, KeepsItsRecordsInAFolder) {
+TEST(GraphTest, KeepsRecordsInAFolder) {
   // A folder with a unique name, so nothing is left in it from an
   // earlier run, and a run at the same time has another.
   std::string path = ::testing::TempDir() + "graph_test_" +

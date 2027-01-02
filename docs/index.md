@@ -54,13 +54,13 @@ screens:
   - { image: carnivores, episode: ep010-a-real-graph, caption: "The carnivores in the Wikidata graph, 454 nodes drawn on a canvas" }
   - { image: platypus-whale, episode: ep012-shortest-paths, caption: "The shortest path from the platypus to the blue whale, up the taxonomy to Mammalia and down again" }
   - { image: graph-class, episode: ep016-api-docs, caption: "The Graph class in the API docs of episode 16, which Doxygen makes from the headers' comments" }
-  - { image: cat-family, episode: ep011-both-ways, caption: "The cat family's neighbours both ways, its genera pointing in and Carnivora out" }
+  - { image: cat-family, episode: ep011-both-ways, caption: "The cat family's neighbours both ways, with the genera pointing in and Carnivora out" }
   - { image: friends-path, episode: ep013-cheapest-paths, caption: "The cheapest path between two people in the friends graph, with each friendship's weight" }
   - { image: decisions, episode: ep017-decision-records, caption: "The index of the decision records, published with the API docs" }
   - { image: fox-lion, episode: ep012-shortest-paths, caption: "The shortest path from the red fox to the lion, through Carnivora" }
-  - { image: record, episode: ep004-drawing-the-graph, caption: "A walk from the red fox, and its node's record, byte by byte, in the inspector" }
-  - { image: carnivores-close, episode: ep010-a-real-graph, caption: "Closer in on the carnivores, round the order and its families" }
-  - { image: whale-similar, episode: ep014-embeddings, caption: "The ten nodes most like the blue whale, its genus close by and the rorqual family further out" }
+  - { image: record, episode: ep004-drawing-the-graph, caption: "A walk from the red fox, and the fox's record, byte by byte, in the inspector" }
+  - { image: carnivores-close, episode: ep010-a-real-graph, caption: "Closer in on the carnivores, round the order and the families in it" }
+  - { image: whale-similar, episode: ep014-embeddings, caption: "The ten nodes most like the blue whale, with the genus close by and the rorqual family further out" }
   - { image: explain, episode: ep007-cypher-subset, caption: "EXPLAIN on the page, the plan for a two-hop Cypher query" }
   - { image: where, episode: ep009-properties, caption: "WHERE on a property, what eats something under a kilogram, and the red fox's properties" }
   - { image: include-graph, episode: ep016-api-docs, caption: "query.h in the API docs, with the files that include it" }
@@ -109,7 +109,7 @@ paths:
       - label: Ask on Discord
         url: https://discord.gg/76QJPm5XfZ
 diagram: database
-# The website puts its newest three in their place (compose.py in smollerGraph/smollergraph.github.io).
+# The website puts the newest three in their place (compose.py in smollerGraph/smollergraph.github.io).
 episodes:
   - id: ep024-android-app
     title: Embedding a C++ database in an Android app

@@ -1,10 +1,10 @@
 """The C++ API reference, made from the comments in the headers as the docs build, into pages of the
 docs site. Doxygen reads the headers into XML, and this turns what's documented in it into a
-page for each area of the code that docs/theme/api.yml names, in the order of its headers, each
-entry with a link to its line on GitHub. The guide pages link to entries with api: links, and each
+page for each area of the code that docs/theme/api.yml names, in the order of the headers, each
+entry with a link to the line on GitHub. The guide pages link to entries with api: links, and each
 guide page that an area names gets an "In the code" section with that area's headers.
 
-hooks.py calls make() as the build starts, link() for a page's api: links, and in_the_code() for its
+hooks.py calls make() as the build starts, link() for a page's api: links, and in_the_code() for that
 section."""
 
 import posixpath
@@ -39,7 +39,7 @@ XML_PROGRAMLISTING   = NO
 AUTOLINK_SUPPORT     = NO
 JAVADOC_AUTOBRIEF    = YES
 # Our comments start with two slashes, as Google's style guide writes them, and Doxygen reads those with
-# three, so each comment that starts a line in a header gets its third.
+# three, so each comment that starts a line in a header gets a third.
 FILTER_PATTERNS      = "*.h=sed -E 's#^ *//#&/#'"
 EXTRACT_PRIVATE      = YES
 QUIET                = YES
@@ -53,7 +53,7 @@ MEMBERS = {"function", "variable", "enum", "typedef", "define"}
 
 @dataclass
 class Entry:
-    """A class, or a function, variable, enum or alias outside one, with its members."""
+    """A class, or a function, variable, enum or alias outside one, with the members."""
 
     kind: str
     name: str
@@ -81,7 +81,7 @@ class Api:
     def __init__(self):
         self.sections = []
         self.areas = []
-        # A name, such as Server::Broadcast or Broadcast, to where its entries are, as (page, anchor).
+        # A name, such as Server::Broadcast or Broadcast, to where the entries are, as (page, anchor).
         self.symbols = {}
         self.problems = []
 
@@ -270,9 +270,9 @@ def area_of(api, header):
 
 
 def read(api, xml):
-    """Each documented entry, under its header, in its area."""
+    """Each documented entry, by header and area."""
     index = ET.parse(xml / "index.xml").getroot()
-    entries = {}  # Its id, to what it is, for the classes' members and nested classes.
+    entries = {}  # The id of an entry, to what it is, for the classes' members and nested classes.
 
     def place(entry):
         area = area_of(api, entry.header)
@@ -356,7 +356,7 @@ def enum_documented(member):
 
 
 def anchors(api):
-    """An anchor for each entry and member, unique on its page, and the names that lead to them."""
+    """An anchor for each entry and member, unique on the page, and the names that lead to them."""
     names = {}
     for area in api.areas:
         used = set()
@@ -419,7 +419,7 @@ def area_page(api, area):
         area.intro,
         "",
         f"How it works is in [{guide_title(api, area.guide)}](../{area.guide}). Each entry here is "
-        "from the comments in its header, with a link to its line on GitHub.",
+        "from the comments in the header, with a link to the line on GitHub.",
         "",
     ]
     for header in area.headers:
@@ -478,7 +478,7 @@ def index_page(api):
         "# API reference",
         "",
         "The C++ API of the library and the server that sg runs, made from the comments in their headers "
-        "each time the docs are built, with what each header declares and a link to its line on GitHub. "
+        "each time the docs are built, with what each header declares and a link to the line on GitHub. "
         "It covers what has a comment, while the guide pages explain how the parts fit together, and "
         "a guide page's In the code section links back to the headers here.",
         "",
@@ -547,7 +547,7 @@ API_LINK = re.compile(r"\]\(api:([^)\s]+)\)")
 
 
 def link(api, markdown, page_uri):
-    """The page with its api: links pointed at the entries, and what didn't resolve."""
+    """The page with the api: links pointed at the entries, and what didn't resolve."""
     missing = []
     folder = posixpath.dirname(page_uri)
 
@@ -572,7 +572,7 @@ def link(api, markdown, page_uri):
 
 
 def outside_code(markdown, change):
-    """The Markdown with change applied to its text outside code blocks and code spans."""
+    """The Markdown with change applied to the text outside code blocks and code spans."""
     out, inside = [], False
     for part in re.split(r"(^\s*(?:```|~~~).*$)", markdown, flags=re.M):
         if FENCE.match(part):
@@ -620,7 +620,7 @@ FENCE = re.compile(r"^(\s*)(```|~~~)", re.M)
 
 def autolink(api, markdown, page_uri):
     """A guide page with each qualified name in backticks that names one entry linked to it, outside
-    its code blocks."""
+    the code blocks."""
     folder = posixpath.dirname(page_uri)
 
     def resolve(match):

@@ -37,7 +37,7 @@ def shown(value):
 
 def episodes(totals, version):
     """Each episode's line coverage, from history.csv, and this build's, as
-    (episode, percent, lines) tuples. This build is the episode its version
+    (episode, percent, lines) tuples. This build is the episode the version
     says, as in 0.22.0 for episode 22."""
     rows = {}
     with open(ROOT / "docs" / "coverage" / "history.csv") as file:
@@ -83,7 +83,7 @@ def trend(points):
     parts.append(f'<path class="line" d="{path}"/>')
     for episode, value, lines in points:
         # The dot is small, and the circle around it is what the pointer
-        # finds, with the episode's numbers in its tooltip.
+        # finds, with the episode's numbers in the tooltip.
         parts.append(f'<g class="point"><circle class="dot" '
                      f'cx="{x(episode):.1f}" cy="{y(value):.1f}" r="4"/>'
                      f'<circle class="hit" cx="{x(episode):.1f}" '
@@ -98,7 +98,7 @@ def trend(points):
 
 
 def files_table(files, out):
-    """A row for each of our files, with a bar for its lines, grouped by
+    """A row for each of our files, with a bar for the lines, grouped by
     folder, each name linking to llvm-cov's page for it."""
     rows = []
     folder = None
@@ -112,7 +112,7 @@ def files_table(files, out):
         lines = file["summary"]["lines"]
         branches = file["summary"]["branches"]
         share = percent(lines) or 0
-        # llvm-cov names each file's page after its whole path.
+        # llvm-cov names each file's page after the whole path.
         page = f"llvm-cov/coverage{name.as_posix()}.html"
         if not (out / page).exists():
             page = None
@@ -170,7 +170,7 @@ def restyle(out):
             "<body>",
             f'<body><nav class="docs"><a href="{DOCS}">smollerGraph</a> › '
             f'<a href="{back}index.html">Test coverage</a></nav>', 1)
-        # Each file by its path in the repository, as in src/plan.cc.
+        # Each file by the path in the repository, as in src/plan.cc.
         text = text.replace(f"<pre>{ROOT.as_posix()}/", "<pre>")
         page.write_text(text)
 

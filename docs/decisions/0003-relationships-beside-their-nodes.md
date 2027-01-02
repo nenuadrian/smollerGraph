@@ -6,13 +6,13 @@ Accepted
 
 ## Context
 
-A graph database is built for queries that walk many hops. Episode 1 first pictured its food chain
+A graph database is built for queries that walk many hops. Episode 1 first pictured the food chain
 in a relational database such as MySQL: what the fox's prey eat is a join of a table of what eats
 what with a second copy of it, and each hop further is one more join, through an index. Then it
 looked at how Neo4j and Kùzu keep a graph. Neo4j has store files of fixed-size records, where a
-node's record holds the id of its first relationship, and each relationship's record links to the
-next and the previous relationships of both of its nodes, which Neo4j calls index-free adjacency.
-Kùzu keeps columns, with its adjacency in compressed sparse row form: a type's relationships sorted
+node's record holds the id of the first relationship, and each relationship's record links to the
+next and the previous relationships of both nodes, which Neo4j calls index-free adjacency.
+Kùzu keeps columns, with the adjacency in compressed sparse row form: a type's relationships sorted
 by the node they start at, the neighbours one after another in an array, and a second array saying
 where each node's neighbours start.
 
@@ -21,14 +21,14 @@ to see what a hop costs, and maybe columns later, to measure the difference".
 
 ## Decision
 
-- Each node keeps its relationships beside it, so a hop follows a stored id, without a search. In
+- Each node keeps the relationships beside it, so a hop follows a stored id, without a search. In
   episode 1's graph in memory, that was a vector of the ids of the relationships that start at a
   node (`ep001/step-2`).
-- On disk, as in Neo4j's record format (`ep002/step-4`): a node's record holds the id of its first
-  relationship, and each relationship's record holds its type, its two nodes and the id of the next
+- On disk, as in Neo4j's record format (`ep002/step-4`): a node's record holds the id of the first
+  relationship, and each relationship's record holds the type, the two nodes and the id of the next
   relationship from the same node, so a node's relationships form a chain. `kNoRelationship`, the
   largest 32-bit number, ends it.
-- A new relationship goes at the front of its node's chain: its next is the node's old first, and
+- A new relationship goes at the front of the node's chain: the next one is the node's old first, and
   the node's first becomes the new relationship. That's two writes, however long the chain is. The
   chain is newest first, and `Neighbours` reverses what it reads, so callers get relationships in
   the order they were added, as they did from the vectors.
@@ -53,7 +53,7 @@ to see what a hop costs, and maybe columns later, to measure the difference".
   to (episode 2). That's what transactions and a log are for, and up to episode 16 the database has
   neither.
 - A chain held the relationships that start at a node, so a pattern could be followed only the way
-  its arrows point, and in episode 10 the species of a family were found by scanning each species
+  the arrows point, and in episode 10 the species of a family were found by scanning each species
   and walking up. Episode 11 put each relationship in a second chain, of those that end at a node
   ([0017](0017-tokens-and-two-chains.md)).
 - A chain holds a node's relationships of every type, so a walk along one type steps over the

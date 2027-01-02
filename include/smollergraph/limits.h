@@ -9,7 +9,7 @@ namespace smollergraph {
 
 // What a run may use, for a server that answers people it doesn't know.
 struct RunLimits {
-  // The memory its rows take at once, estimated from their contents.
+  // The memory the rows take at once, estimated from their contents.
   std::optional<size_t> bytes;
   std::optional<std::chrono::milliseconds> time;
 };

@@ -3,7 +3,7 @@
 # CycleFashion (https://github.com/4onv/CycleFashion). No real user data.
 #
 # Each student offers one item. Follow WANTS, then OFFERED_BY, to find the
-# student who has it. A walk that comes back to its start can make a swap.
+# student who has it. A walk that comes back to the start can make a swap.
 
 (Maya:Student)
 (Leo:Student)

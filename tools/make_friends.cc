@@ -69,7 +69,7 @@ int main(int argc, char** argv) {
       } while (other == i && people > 1);
       uint32_t sent = 1 + messages() % 1600;
       // The weight that LDBC's Social Network Benchmark gives a friendship in
-      // its cheapest path question: the more messages, the cheaper, from 39
+      // the cheapest path question: the more messages, the cheaper, from 39
       // for a single one down to 1.
       int64_t weight = std::max(std::llround(40 - std::sqrt(sent)), 1LL);
       facts << "(Person " << i << ")-[:KNOWS {weight: " << weight

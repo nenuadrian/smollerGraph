@@ -54,14 +54,14 @@ TEST_F(PathTest, SaysHowFarItSearched) {
   ASSERT_TRUE(search.path);
   EXPECT_EQ(PathText(graph_, *search.path), "(Red fox)");
   // No EATS reaches the meadow, so the side that starts from it runs out after
-  // a hop, with the fox's side at its two meals, four nodes in all.
+  // a hop, with the fox's side at the two meals, four nodes in all.
   search = ShortestPath(graph_, *graph_.Find("Red fox"), *graph_.Find("Meadow"),
                         {"EATS"}, Direction::kBoth);
   EXPECT_FALSE(search.path);
   EXPECT_EQ(search.reached, 4);
 }
 
-TEST_F(PathTest, FollowsAnyOfItsTypes) {
+TEST_F(PathTest, FollowsAnyOfTheTypes) {
   // The fox eats the rabbit, and the rabbit lives in the meadow, so a path
   // that can take both types gets there, with a relationship of each.
   PathSearch search =
@@ -107,7 +107,7 @@ TEST(CheapestPathTest, TakesTheCheaperWayWithMoreHops) {
 
 TEST(CheapestPathTest, LowersACostWhenItFindsACheaperWay) {
   // Ada's side reaches Bob at 10 first, then at 2 through Cy, which leaves the
-  // entry at 10 in its queue. Dee's side settles Zed, which queues Zoe, while
+  // entry at 10 in the queue. Dee's side settles Zed, which queues Zoe, while
   // Ada's settles Bob, and the entry at 10 comes to the top before the search
   // stops, to be dropped.
   std::istringstream facts(

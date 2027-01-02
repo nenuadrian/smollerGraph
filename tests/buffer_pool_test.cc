@@ -18,7 +18,7 @@ TEST(BufferPoolTest, ReadsAPageOnce) {
   ASSERT_EQ(pager.OpenTemporary(), absl::OkStatus());
   pager.Write(0, Page{});
   BufferPool pool(pager, 4);
-  // Each handle unpins the page at the end of its line.
+  // Each handle unpins the page at the end of the line.
   pool.Fetch(0);
   pool.Fetch(0);
   EXPECT_EQ(pager.reads(), 1);

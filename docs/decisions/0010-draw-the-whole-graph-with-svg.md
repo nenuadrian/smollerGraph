@@ -13,16 +13,16 @@ SVG, isn't recorded.
 
 ## Decision
 
-- `sg serve` answers `GET /api/graph` with the whole graph, `GraphJson`: each node with its id and
-  name, and each relationship with its id, its two nodes and its type (`ep004/step-3`).
+- `sg serve` answers `GET /api/graph` with the whole graph, `GraphJson`: each node with the id and
+  name, and each relationship with the id, the two nodes and the type (`ep004/step-3`).
 - `ui/index.html` loads D3 7.9 from jsDelivr, and `ui/graph.js` draws the graph in an SVG element:
   a group with a circle and a name for each node, and a group with a line, an arrowhead and a type
   for each relationship (`ep004/step-5`).
-- D3's force simulation places them: each relationship pulls its nodes towards 170 pixels apart,
+- D3's force simulation places them: each relationship pulls the two nodes towards 170 pixels apart,
   each node pushes the others away, with a strength of -900, nodes collide 60 pixels apart, and the
   graph is pulled to the middle. On each tick, every line and every node's group is moved.
 - A walk from a node lights up each hop's nodes a second apart (`GET /api/walk`, `ep004/step-6`),
-  and clicking a node opens an inspector with its record's page, offset and bytes, and its chain
+  and clicking a node opens an inspector with the record's page, offset and bytes, and the chain
   (`GET /api/node/<id>`, `ep004/step-7`).
 - `sg serve` serves the page's files from the source tree, which CMake passes in as
   `SMOLLERGRAPH_UI`, so a change to the page needs a reload, not a build.

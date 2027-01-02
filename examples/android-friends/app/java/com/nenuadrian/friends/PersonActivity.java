@@ -69,7 +69,7 @@ public final class PersonActivity extends Activity {
     }
   }
 
-  // A friendship is a fact, as the people in assets/friends.txt are, which the graph writes to its
+  // A friendship is a fact, as the people in assets/friends.txt are, which the graph writes to the
   // files before load returns.
   private void addFriend() {
     try {

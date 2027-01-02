@@ -43,7 +43,7 @@ void NameIndex::Insert(std::string_view name, uint32_t id) {
   entry.value = id;
   std::optional<Entry> split = InsertUnder(root_, entry);
   if (split) {
-    // The root split, so a new root goes above its two halves, and the tree
+    // The root split, so a new root goes above the two halves, and the tree
     // is a level taller.
     Node root{};
     root.first = root_;
@@ -75,7 +75,7 @@ std::optional<NameIndex::Entry> NameIndex::Add(PageId id, Node& node,
     Store(id, node);
     return std::nullopt;
   }
-  // The page is full, so it keeps the first half, and a new page on its right
+  // The page is full, so it keeps the first half, and a new page on the right
   // takes the rest.
   size_t half = entries.size() / 2;
   Node right{};
@@ -91,7 +91,7 @@ std::optional<NameIndex::Entry> NameIndex::Add(PageId id, Node& node,
     right.next = node.next;
     node.next = right_id;
   } else {
-    // Above the leaves, the middle entry moves up, and its page becomes the
+    // Above the leaves, the middle entry goes up, leaving the page in it as the
     // first of the right half.
     right.first = entries[half].value;
     std::copy(entries.begin() + half + 1, entries.end(), right.entries);
@@ -140,7 +140,7 @@ uint32_t NameIndex::Position(const Node& node, std::string_view name) {
 }
 
 PageId NameIndex::Child(const Node& node, std::string_view name) {
-  // An entry's page holds the names from its name on, so `name` is under the
+  // An entry's page holds the names from the entry's on, so `name` is under the
   // last entry whose name isn't after it, or under `first`, when they all are.
   const Entry* end = node.entries + node.count;
   const Entry* after = std::upper_bound(
@@ -150,8 +150,8 @@ PageId NameIndex::Child(const Node& node, std::string_view name) {
   return after == node.entries ? node.first : (after - 1)->value;
 }
 
-// A new file gets a header and an empty leaf as its root. A file that has them
-// says where its root is.
+// A new file gets a header and an empty leaf as the root. A file that has them
+// says where the root is.
 void NameIndex::Start() {
   Header header{1, 2};
   if (pager_.page_count() == 0) {
@@ -174,7 +174,7 @@ void NameIndex::StoreHeader() {
   std::memcpy(page.write().data(), &header, sizeof(header));
 }
 
-// A page is copied in and out of its frame whole, as a Node, which is safer
+// A page is copied in and out of the frame whole, as a Node, which is safer
 // than pointing into the frame's bytes as if they were one.
 NameIndex::Node NameIndex::Load(PageId id) const {
   PageHandle page = pool_.Fetch(id);

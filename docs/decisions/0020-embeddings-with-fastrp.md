@@ -8,7 +8,7 @@ Accepted
 
 An embedding turns a node's place in the graph into a vector, so that nodes with similar
 neighbourhoods get vectors that point in similar directions, and finding the nodes most like one is
-a comparison of vectors (episode 14). Neo4j does this in its Graph Data Science library, on a copy
+a comparison of vectors (episode 14). Neo4j does this in the Graph Data Science library, on a copy
 of the graph it projects into memory, in several ways: FastRP, which mixes random vectors along the
 relationships and needs no training, node2vec, which learns vectors from random walks, and
 GraphSAGE, which trains a small neural network.
@@ -16,7 +16,7 @@ GraphSAGE, which trains a small neural network.
 ## Decision
 
 - FastRP (`embed.h`), "as it's the simplest": a very sparse random vector of 256 numbers for each
-  node, from a seed of 42, then five rounds in which a node's vector is the sum of its neighbours'
+  node, from a seed of 42, then five rounds in which a node's vector is the sum of the neighbours'
   from the round before, scaled to a length of one, and the embedding adds up the rounds from the
   second on. GDS's default is three rounds, and a tree of taxa needs two more, as a species'
   relatives are four hops away (`ep014/step-1`).
@@ -30,7 +30,7 @@ GraphSAGE, which trains a small neural network.
 
 - Computing them each time `sg similar` runs, as `ep014/step-1` did, which is quick on 22,000 nodes,
   "and wasted work even so, as the vectors don't change until the graph does".
-- Writing each embedding back as a property of its node, as GDS can. "Our properties hold a number
+- Writing each embedding back as a property of the node, as GDS can. "Our properties hold a number
   or a string", and a separate file suits the vectors better.
 - node2vec and GraphSAGE. Episode 15 trains a GraphSAGE, outside the database
   ([0021](0021-machine-learning-outside-the-database.md)).

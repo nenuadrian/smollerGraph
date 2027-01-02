@@ -19,7 +19,7 @@ inline constexpr size_t kPageSize = 4096;
 using PageId = uint32_t;
 using Page = std::array<std::byte, kPageSize>;
 
-// A file of pages, each read and written whole, by its number.
+// A file of pages, each read and written whole, by number.
 class Pager {
  public:
   Pager() = default;

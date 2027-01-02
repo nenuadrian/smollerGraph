@@ -8,14 +8,14 @@ Accepted
 
 Episodes 3, 5 and 11 measured smollerGraph against Neo4j and Kùzu
 ([0008](0008-measure-against-neo4j-and-kuzu.md)). Made fair in episode 11, the comparison still set
-a function inside `sg` against a server over its network protocol in a container and a library
+a function inside `sg` against a server over a network protocol in a container and a library
 called from Python, "so we're not claiming to be faster than either". From episode 12 the series
 turned to what those two offer and smollerGraph didn't: shortest and cheapest paths, embeddings,
-and a graph neural network, several of which Neo4j offers in its Graph Data Science library.
+and a graph neural network, several of which Neo4j offers in the Graph Data Science library.
 
 ## Decision
 
-- Episodes 12 to 15 run no comparison against Neo4j or Kùzu, and each calls its feature a vanilla
+- Episodes 12 to 15 run no comparison against Neo4j or Kùzu, and each calls the feature a vanilla
   version of theirs. Episode 12: "this is a vanilla version of what Neo4j and Kùzu offer. Their
   searches are built for graphs far bigger than ours, with years of engineering behind them, while
   ours is there to show how a shortest path works." Episodes 13, 14 and 15 say the same of
@@ -36,8 +36,8 @@ and a graph neural network, several of which Neo4j offers in its Graph Data Scie
 - The numbers in episodes 12 to 15 are ours against ours: from both ends, a shortest path reached
   about 1,500 people where one end reached 98,000 (episode 12), and the network's AUC was 0.734
   against the rule's 0.729 (episode 15).
-- Each episode ends its features with what its version leaves out, next to what theirs do: all
+- Each episode ends the features with what our version leaves out, next to what theirs do: all
   shortest paths, A*, a vector index, sampling a node's neighbours in batches on a big graph.
 - `tools/bench/compare.py` and `sg bench` are as episode 11 left them, and nothing has been added to
   them since.
-- Each episode says plainly that its version isn't going to scale the way theirs does.
+- Each episode says plainly that our version isn't going to scale the way theirs does.

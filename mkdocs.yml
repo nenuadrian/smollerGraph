@@ -1,5 +1,5 @@
 site_name: smollerGraph
-site_description: A small graph database, built from scratch in C++, with its guide, its decisions and its API
+site_description: A small graph database, built from scratch in C++, with the guide, the decisions and the API
 site_url: https://smollergraph.github.io/
 repo_url: https://github.com/smollerGraph/smollerGraph
 repo_name: smollerGraph/smollerGraph

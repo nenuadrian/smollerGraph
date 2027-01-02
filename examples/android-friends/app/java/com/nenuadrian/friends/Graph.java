@@ -25,7 +25,7 @@ final class Graph implements AutoCloseable {
   }
 
   /**
-   * Runs a query in smollerGraph's Cypher, and returns its rows, each with a value for each column,
+   * Runs a query in smollerGraph's Cypher, and returns the rows, each with a value for each column,
    * or null where Cypher's is.
    */
   String[][] query(String cypher) {

@@ -20,7 +20,7 @@ const genus = answer.rows[0][0].id;
 assert.equal(JSON.parse(sg.node(`${genus}`)).name, 'Vulpes');
 assert.equal(JSON.parse(sg.similar(`${genus}`)).similar.length, 10);
 
-// The relationship has no source property. Its value is null, and the
+// The relationship has no source property. The value is null, and the
 // drawing still includes both ends of the relationship.
 const source = JSON.parse(sg.query(
     'MATCH (s {name: \'Red fox\'})-[r:PARENT_TAXON]->(g) RETURN r.source'));

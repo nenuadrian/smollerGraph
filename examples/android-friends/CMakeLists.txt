@@ -1,6 +1,6 @@
 # Friends, an Android app whose people and friendships are kept in
-# smollerGraph, in a folder of the app, as another app would keep its
-# data in SQLite. Its native part is smollerGraph's library, fetched at a
+# smollerGraph, in a folder of the app, as another app would keep
+# data in SQLite. The native part is smollerGraph's library, fetched at a
 # version, and a thin layer that Java calls through JNI, built here with the
 # Android NDK: cmake --preset android && cmake --build --preset android.
 cmake_minimum_required(VERSION 3.28)
@@ -18,7 +18,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 # libfriends.so exports the functions Java calls and nothing else, so the
 # linker leaves out whatever of smollerGraph's, Abseil's and the C++ standard
-# library's they don't reach. What's compiled here hides its names, as below
+# library's they don't reach. What's compiled here hides the names, as below
 # does for the libraries that come compiled, such as the NDK's libc++.
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
@@ -44,7 +44,7 @@ target_link_options(friends PRIVATE -Wl,--exclude-libs,ALL)
 # lines the library up with the phone's pages, and apksigner signs the lot.
 #
 # The SDK is the folder the NDK is in, unless ANDROID_HOME says otherwise,
-# with its newest build tools, and the platform the app is compiled against.
+# with the newest build tools, and the platform the app is compiled against.
 set(ANDROID_COMPILE_SDK 36)
 if(DEFINED ENV{ANDROID_HOME})
   set(sdk "$ENV{ANDROID_HOME}")
@@ -119,8 +119,8 @@ add_custom_command(
   DEPENDS ${out}/classes.jar
   COMMENT "Turning the Java into Dalvik bytecode")
 
-# The library, without its symbols, which the phone doesn't need, in the
-# APK's folder for its processor. The one in the build keeps them, for a
+# The library, without the symbols, which the phone doesn't need, in the
+# APK's folder for the processor. The one in the build keeps them, for a
 # crash's stack to be read with.
 set(library ${out}/files/lib/${ANDROID_ABI}/libfriends.so)
 add_custom_command(

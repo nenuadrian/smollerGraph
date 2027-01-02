@@ -48,7 +48,7 @@ change comes with these charts, before and after".
   in, Neo4j 883.8 and 660.0, Kùzu 1,607.6 and 1,825.0. Even then, "Neo4j's times still include a
   trip over its network protocol to a container, and Kùzu's a call from Python, while ours are
   measured inside sg, so we're not claiming to be faster than either."
-- A comparison runs Neo4j's import and its server in Docker, three times over, and takes minutes,
+- A comparison runs Neo4j's import and the server in Docker, three times over, and takes minutes,
   several in episode 3 and a couple in episode 11, with nothing else busy on the machine.
 - From episode 12 the series stopped racing them ([0018](0018-vanilla-versions-not-races.md)).
   `tools/bench/compare.py` and `sg bench` stay as episode 11 left them, and `make_friends` goes on

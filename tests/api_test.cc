@@ -27,7 +27,7 @@ TEST(NamesJsonTest, SuggestsNamesThatStartWithWhatsTyped) {
   EXPECT_EQ(NamesJson(graph, "Bad"), R"({"names": []})");
 }
 
-TEST(NodeJsonTest, ShowsWhereARecordAndItsChainsAreKept) {
+TEST(NodeJsonTest, ShowsWhereARecordAndTheChainsAreKept) {
   Graph graph;
   NodeId fox = graph.AddNode("Red fox");
   RelationshipId eats =
@@ -40,7 +40,7 @@ TEST(NodeJsonTest, ShowsWhereARecordAndItsChainsAreKept) {
   absl::StatusOr<std::string> json = NodeJson(graph, "0");
   ASSERT_TRUE(json.ok()) << json.status();
   // The name, padded with zeros, then the label's token, 0, then the first
-  // relationship out's id, 1, with its lowest byte first, as x86 and ARM keep
+  // relationship out's id, 1, with the lowest byte first, as x86 and ARM keep
   // numbers, the first relationship in's, 2, and the first property's, 1, as
   // the relationship's source is property 0.
   EXPECT_EQ(
@@ -188,7 +188,7 @@ TEST(QueryJsonTest, DrawsEachNodeOfAPath) {
                 "MATCH p = shortestPath((a {name: 'Tawny owl'})-[:EATS*]-"
                 "(b {name: 'Rabbit'})) RETURN length(p)");
   ASSERT_TRUE(path.ok()) << path.status();
-  // The row has the path's length, and the page draws its four nodes, and its
+  // The row has the path's length, and the page draws the four nodes, and the
   // three relationships.
   EXPECT_EQ(WithoutTime(*path),
             R"json("pages": 0, "count": 1, "columns": ["length(p)"], )json"

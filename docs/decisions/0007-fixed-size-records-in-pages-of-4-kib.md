@@ -14,14 +14,14 @@ and written a page at a time.
 ## Decision
 
 - A `Pager` (`pager.h`) reads and writes a file in pages of 4 KiB, `kPageSize`, whole, by their
-  number, with `pread` and `pwrite`. A page starts at its id times 4,096.
+  number, with `pread` and `pwrite`. A page starts at the id times 4,096.
 - Episode 2's reason for 4 KiB: modern disks store data in sectors of 4 KiB, and most file systems
   hand out space in blocks of that size, so reading one of our pages is reading one block. Bigger
   pages mean fewer reads when a query scans a lot of data, smaller ones move less data for a single
   hop, and graph walks hop between records all over a file, "which suits smallish pages".
 - `RecordFile<Record>` (`record_file.h`) keeps records of one size in a file: page 0 is a header
   with how many there are, and the records follow, as many to a page as fit. A record's id gives
-  its page, the id divided by the records to a page, plus one, and its place in the page, so
+  the page, the id divided by the records to a page, plus one, and the place in the page, so
   finding one needs no search, "which is what Neo4j relies on too". A `static_assert` keeps a
   record trivially copyable, as it's copied to and from a page as bytes.
 - Each kind of record has a separate file in the graph's folder: `nodes` and `relationships`,
@@ -49,7 +49,7 @@ and written a page at a time.
   embedding a kibibyte, four to a page (episode 14).
 - `LoadFacts` checks each name, type, key and string against the limits before it adds anything,
   rather than cut one short ([0004](0004-facts-as-cypher-patterns.md)).
-- Until episode 5, writing a record read its whole page and wrote it back, and appending also wrote
+- Until episode 5, writing a record read the whole page and wrote it back, and appending also wrote
   the header, so adding a relationship read or wrote six pages. On the generated million
   relationships, a load read about 3.1 million pages and wrote 3.2 million, each a system call
   (`ep005/step-1`). The buffer pool took them off the disk

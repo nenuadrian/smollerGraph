@@ -33,16 +33,16 @@ $$
 ## A graph on disk
 
 A graph is a folder with seven files, each made of pages of 4 KiB. Six of them hold records of a fixed size, where the id
-of a record gives its page and its place in the page, which makes reading a node or a relationship one page read at
+of a record gives the page and the place in the page, which makes reading a node or a relationship one page read at
 most. The seventh has the names in a B+ tree.
 
 | File | What a record has | Size |
 |---|---|---|
-| `nodes` | A name, the token of its label, its first relationship out, its first relationship in and its first property | 64 bytes |
-| `relationships` | The token of its type, the two nodes, the next relationship out, the next one in and its first property | 24 bytes |
+| `nodes` | A name, the token of the label, the first relationship out, the first relationship in and the first property | 64 bytes |
+| `relationships` | The token of the type, the two nodes, the next relationship out, the next one in and the first property | 24 bytes |
 | `properties` | A key, a whole number or a string, and the next property | 64 bytes |
-| `labels`, `types` | A name, whose number is the token that nodes and relationships keep in its place, as in Neo4j | 32 bytes |
-| `names` | The names of the nodes in order, each with the id of its node | 4 KiB for a node of the tree |
+| `labels`, `types` | A name, whose number is the token that nodes and relationships keep instead of the name, as in Neo4j | 32 bytes |
+| `names` | The names of the nodes in order, each with the id of the node | 4 KiB for a node of the tree |
 | `embeddings` | The 256 numbers of a node, which `sg embed` computes with [FastRP](#embeddings) | 1 KiB |
 
 Nodes and relationships are numbered from 0 in the order they were added. Page 0 of a file holds the number of records,
@@ -56,8 +56,8 @@ $$
 The relationships of a node are two chains, one of those that start at it and one of those that end at it, which lets a
 query follow them either way. The properties of a node or of a relationship are a chain as well.
 
-A buffer pool per file keeps its pages in memory. The library asks the pool for a page, and the pool reads the file when
-none of its frames has the page.
+A buffer pool per file keeps the pages in memory. The library asks the pool for a page, and the pool reads the file when
+none of the frames has the page.
 
 ## What a query goes through
 
@@ -68,7 +68,7 @@ The page sends the text of a query to `sg serve`. In the explorer the same code 
 
 `PlanQuery` turns a query into steps, starting from the node of the pattern that is the cheapest to find. A name is
 found in the index, a label by a scan that keeps the nodes with it, and otherwise each node is a start. The steps go
-from there along the relationships of the pattern, with a filter as early as its node is known. `EXPLAIN` in front of a
+from there along the relationships of the pattern, with a filter as early as the node is known. `EXPLAIN` in front of a
 query prints them.
 
 ```bash
@@ -114,8 +114,8 @@ $$
 d_a + d_b \ge \mu
 $$
 
-A path that costs less than $d_a + d_b$ has all of its nodes settled by one side or the other, since a node that neither
-has settled is at least $d_a$ from the start and $d_b$ from the end. Its cost was compared with $\mu$ when the search
+A path that costs less than $d_a + d_b$ has all of the nodes settled by one side or the other, since a node that neither
+has settled is at least $d_a$ from the start and $d_b$ from the end. The cost of the path was compared with $\mu$ when the search
 joined the two parts, and $\mu$ is the lowest cost of all. The argument needs weights of 0 or more, as Dijkstra's
 algorithm does.
 
@@ -131,7 +131,7 @@ $$
 X^0_{v,j} = \begin{cases} +1 & \text{with probability } 1/6 \\ -1 & \text{with probability } 1/6 \\ 0 & \text{with probability } 2/3 \end{cases}
 $$
 
-In a round, the vector of a node becomes the sum of those of its neighbors $N(v)$, along relationships of one type in both
+In a round, the vector of a node becomes the sum of those of the neighbors $N(v)$, along relationships of one type in both
 directions, scaled to a length of 1.
 
 $$

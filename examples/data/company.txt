@@ -1,5 +1,5 @@
 # A made-up company's Active Directory, written by
-# tools/company.py: its people, groups and computers, and which
+# tools/company.py: the people, groups and computers, and which
 # of them can take over which, each relationship pointing the
 # way an attacker would go.
 (Domain Users:Group)

@@ -1,6 +1,6 @@
 // The page: a query in our subset of Cypher, run by sg serve or by the graph
-// in the page (api.js), with its answer as a graph on a canvas, as a table and
-// as a plan, a history of the queries run, a search for a node by its name,
+// in the page (api.js), with the answer as a graph on a canvas, as a table and
+// as a plan, a history of the queries run, a search for a node by name,
 // and an inspector that shows a node's record as it's kept on disk.
 import {api} from './api.js';
 import {colourOf, GraphView} from './view.js';
@@ -40,7 +40,7 @@ d3.selectAll('#tabs button').on('click', function() {
   showTab(this.value);
 });
 
-// Running a query asks for its answer and, at the same time, for its plan, so
+// Running a query asks for the answer and, at the same time, for the plan, so
 // the Plan tab always has the plan of the query that's shown.
 const queryForm = d3.select('#query');
 const text = queryForm.select('textarea');
@@ -71,7 +71,7 @@ async function run(q) {
   if (answer.rows.length && !answer.nodes.length) showTab('table');
   // How much of the answer there is, and what it cost: where the graph is, on
   // the server or in the browser, the time from parsing to the last row, and
-  // the pages read from its files, and the time a frame takes to paint.
+  // the pages read from the files, and the time a frame takes to paint.
   const more = answer.count > answer.rows.length ?
       ` (the first ${answer.rows.length})` :
       '';
@@ -120,7 +120,7 @@ function remember(q) {
       });
 }
 
-// A key for the labels drawn, each in its colour, over the graph.
+// A key for the labels drawn, with their colours, over the graph.
 function showLegend() {
   d3.select('#graph .legend')
       .selectAll('li')
@@ -148,8 +148,8 @@ function showTable(answer) {
       .text((d) => d.value === null ? 'null' : d.value);
 }
 
-// As a name is typed, sg serve suggests the names that start with it, from its
-// index. Picking one shows that node and its record.
+// As a name is typed, sg serve suggests the names that start with it, from the
+// index. Picking one shows that node and the record.
 const search = d3.select('#search');
 const searchInput = search.select('input');
 const suggestions = search.select('ul');
@@ -167,7 +167,7 @@ function mark(index) {
 }
 
 function closeNames() {
-  ++request;  // Ignore any answer still on its way.
+  ++request;  // Ignore any answer still on the way.
   suggestions.selectAll('li').remove();
   searchInput.attr('aria-expanded', false);
   mark(-1);
@@ -223,8 +223,8 @@ searchInput.on('input', async () => {
   searchInput.attr('aria-expanded', answer.names.length > 0);
 });
 
-// Double-clicking a node, or its inspector's button, draws the nodes at the
-// other end of its relationships, those out of it and those into it.
+// Double-clicking a node, or the inspector's button, draws the nodes at the
+// other end of the relationships, those out of it and those into it.
 d3.select('#inspector .expand').on('click', () => expand(view.selected));
 async function expand(node) {
   const record = await api.node(node.id);
@@ -262,7 +262,7 @@ async function similar(node) {
     status.text(answer.error);
     return;
   }
-  // A line from the node to each of them, with its cosine, and the less alike,
+  // A line from the node to each of them, with the cosine, and the less alike,
   // the longer the line.
   const links = [];
   for (const d of answer.similar) {
@@ -282,8 +282,8 @@ async function similar(node) {
       `${node.name}, by the cosines of their embeddings`);
 }
 
-// The inspector closes with its button or with Escape, which gives the
-// graph its width back, most of all in a small window.
+// The inspector closes with the button or with Escape, which gives the
+// graph the full width back, most of all in a small window.
 function closeInspector() {
   d3.select('#inspector').classed('open', false);
 }
@@ -292,8 +292,8 @@ d3.select(document).on('keydown.inspector', (event) => {
   if (event.key === 'Escape') closeInspector();
 });
 
-// Clicking a node shows its record as sg keeps it on disk: its label, where
-// it is, its bytes, its chain of properties, and its chains of relationships,
+// Clicking a node shows the record as sg keeps it on disk: the label, where
+// it is, the bytes, the chain of properties, and the chains of relationships,
 // out and in.
 async function inspect(node) {
   if (!node) return;
@@ -326,7 +326,7 @@ async function inspect(node) {
 }
 
 // In the browser build, the header links to the graphs the page can make,
-// with the one it made marked, and the company's graph opens on its query.
+// with the one it made marked, and the company's graph opens on a query for it.
 if (api.graph) {
   d3.select('#graphs')
       .classed('shown', true)

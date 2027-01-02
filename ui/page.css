@@ -103,7 +103,7 @@ button:hover {
   color: var(--node);
 }
 
-/* The search, with its suggestions in a list that opens under it. */
+/* The search, with the suggestions in a list that opens under it. */
 #search {
   position: relative;
 }
@@ -240,7 +240,7 @@ main {
   cursor: grab;
 }
 
-/* The labels drawn, each with its colour, over the graph's corner. */
+/* The labels drawn, with their colours, over the graph's corner. */
 .legend {
   position: absolute;
   top: 12px;

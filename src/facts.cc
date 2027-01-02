@@ -53,7 +53,7 @@ absl::Status ReadPart(std::string_view text, std::string_view field, size_t max,
   }
   for (const Property& property : part.properties) {
     const std::string* string = std::get_if<std::string>(&property.value);
-    // A node's name is in its record, so it isn't a property to set.
+    // A node's name is in the record, so it isn't a property to set.
     if (property.key == "name") {
       return absl::InvalidArgumentError("name cannot be set as a property");
     }

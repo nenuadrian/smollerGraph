@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Until episode 5, writing a record read its page and wrote it back, and appending wrote the header
+Until episode 5, writing a record read the page and wrote it back, and appending wrote the header
 too ([0007](0007-fixed-size-records-in-pages-of-4-kib.md)). Counted on the generated million
 relationships, a load read about 3.1 million pages and wrote 3.2 million, six for each
 relationship, each a system call, and a two-hop walk read 121 pages
@@ -16,11 +16,11 @@ load took 12.03 s and a walk 46.3 µs, and "most of that is still the system cal
 ## Decision
 
 - `BufferPool` (`buffer_pool.h`, `ep005/step-2`) keeps up to a number of a file's pages in frames,
-  each a page-sized piece of memory, with a hash map from a page to its frame. `Fetch` pins a page
+  each a page-sized piece of memory, with a hash map from a page to the frame. `Fetch` pins a page
   and returns a `PageHandle`, which unpins it when it goes away, and marks it dirty when it's
-  written to. A dirty page is written back before its frame takes another page.
+  written to. A dirty page is written back before the frame takes another page.
 - When the pool is full, the clock picks the page that leaves: a hand goes round the frames, gives a
-  page fetched since it last passed a second chance by clearing its bit, skips pinned pages, and
+  page fetched since it last passed a second chance by clearing the bit, skips pinned pages, and
   takes the first page that's neither. PostgreSQL uses a version of it.
 - Each record file has a pool of up to 16,384 pages, 64 MiB, which holds the generated million
   relationships (`kPoolPages` in `record_file.h`), and frames are made as pages come in. The name

@@ -45,6 +45,6 @@ int main() {
 }
 ```
 
-smollerGraph declares Abseil as `abseil`, so a project that declares it first shares its copy.
+smollerGraph declares Abseil as `abseil`, so a project that declares it first shares that copy.
 `tests/consumer` is a project like that, which CI builds on each change, on the code in hand, with
 `-DFETCHCONTENT_SOURCE_DIR_SMOLLERGRAPH` pointing at the checkout.

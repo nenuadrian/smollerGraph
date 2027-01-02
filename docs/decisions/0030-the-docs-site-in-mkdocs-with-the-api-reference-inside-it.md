@@ -6,27 +6,27 @@ Accepted
 
 ## Context
 
-From episode 16, the docs site was Doxygen's (record [22](0022-api-docs-from-the-comments.md)), with the README as its
+From episode 16, the docs site was Doxygen's (record [22](0022-api-docs-from-the-comments.md)), with the README as the
 main page, the decision records as pages under it, and the API. Each guide to smollerGraph, from the downloads and
 the commands to the explorer, debugging and the benchmarks, was a section of a README of about 450 lines, which
 GitHub shows as one page. The API's pages had a separate search and menu, and a guide's commands didn't link to
 the classes that run them.
 
-nanoMMO, the series' other C++ project, made its docs that way in its 0.118.9 (15 December 2026), and smollerGraph
+nanoMMO, the series' other C++ project, made the docs that way in version 0.118.9 (15 December 2026), and smollerGraph
 took the same layout after it, on the same day.
 
 ## Decision
 
-The docs are a MkDocs site, with Material for its theme in the series' colours, built from `docs/` by
-`mkdocs.yml`. The README's sections are its guide pages, such as `docs/building.md` and `docs/debugging.md`, and the
+The docs are a MkDocs site, with Material as the theme in the series' colours, built from `docs/` by
+`mkdocs.yml`. The README's sections are the guide pages, such as `docs/building.md` and `docs/debugging.md`, and the
 README keeps the start, the commands to get going and a table of the pages. `docs/theme/hooks.py` puts the decision
 records in the menu, in their index's groups.
 
 The API reference is part of the site. As the build starts, Doxygen reads `include/`'s headers into XML, with the
-same filter as before giving each `//` comment its third slash, and `docs/theme/api.py`, nanoMMO's generator, writes
+same filter as before giving each `//` comment a third slash, and `docs/theme/api.py`, nanoMMO's generator, writes
 a page for each part of the library that `docs/theme/api.yml` names, with each documented class, function and
-constant in the order of its header and a link to its line on GitHub. A guide page that a part names ends with an In
-the code table, and a qualified name in backticks, such as `Graph::AddNode`, links to its entry.
+constant in the order of the header and a link to the line on GitHub. A guide page that a part names ends with an In
+the code table, and a qualified name in backticks, such as `Graph::AddNode`, links to the entry for it.
 
 `docker build --target docs` makes the site in a `docs-site` stage, with the explorer in `explorer/` and the coverage
 report in `coverage/`, as CI publishes them. The `docs` target of CMake, `docs/doxygen/` and doxygen-awesome are gone.
@@ -42,7 +42,7 @@ report in `coverage/`, as CI publishes them. The `docs` target of CMake, `docs/d
 
 ## Consequences
 
-- A guide's change goes in its page in `docs/`, and the README's table names each page.
+- A change to a guide goes in the page in `docs/`, and the README's table names each page.
 - A new header in `include/` needs a line in `docs/theme/api.yml`, or the docs' build fails and says which.
 - The reference covers what has a comment, in place of Doxygen's `EXTRACT_ALL`, and links to GitHub in place of
   Doxygen's source browser.

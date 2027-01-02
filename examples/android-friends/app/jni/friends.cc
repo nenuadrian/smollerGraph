@@ -88,7 +88,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_nenuadrian_friends_Graph_load(
                       graph.relationship_count());
 }
 
-// Runs a query in smollerGraph's Cypher, and returns its rows to Java, each
+// Runs a query in smollerGraph's Cypher, and returns the rows to Java, each
 // an array of strings, one for each column, with null for Cypher's null.
 extern "C" JNIEXPORT jobjectArray JNICALL
 Java_com_nenuadrian_friends_Graph_query(JNIEnv* env, jclass, jlong handle,
@@ -119,7 +119,7 @@ Java_com_nenuadrian_friends_Graph_query(JNIEnv* env, jclass, jlong handle,
           env->NewStringUTF(smollergraph::ValueText(*cells[c].value).c_str());
       env->SetObjectArrayElement(row, static_cast<jsize>(c), value);
       // JNI promises a native method 16 local references, and a query can
-      // return more values than that, so each goes once it's in its row.
+      // return more values than that, so each goes once it's in the row.
       env->DeleteLocalRef(value);
     }
     env->SetObjectArrayElement(rows, static_cast<jsize>(r), row);
@@ -128,7 +128,7 @@ Java_com_nenuadrian_friends_Graph_query(JNIEnv* env, jclass, jlong handle,
   return rows;
 }
 
-// Closes the graph, which writes its changed pages to its files.
+// Closes the graph, which writes the changed pages to the files.
 extern "C" JNIEXPORT void JNICALL
 Java_com_nenuadrian_friends_Graph_close(JNIEnv*, jclass, jlong handle) {
   delete &GraphAt(handle);

@@ -17,11 +17,11 @@ several ways, such as with three slashes, or a slash and two stars, and leaves p
   the README as the front page, in doxygen-awesome 2.5.0's theme. Without Doxygen, the rest is
   skipped, so building the database doesn't need it.
 - `DOXYGEN_FILTER_PATTERNS` passes each header through `sed`, which gives each comment that starts a
-  line its third slash, "so the headers stay as they are".
-- `EXTRACT_ALL` puts each class and its public functions and fields in, with a comment or without,
-  and `JAVADOC_AUTOBRIEF` takes the first sentence of a comment as its brief. A file's page draws the
+  line a third slash, "so the headers stay as they are".
+- `EXTRACT_ALL` puts classes and their public functions and fields in, with a comment or without,
+  and `JAVADOC_AUTOBRIEF` takes the first sentence of a comment as the brief. A file's page draws the
   files that include it, but not what it includes, "which is most of the standard library".
-- The Dockerfile's `docs` stage builds them on Ubuntu, with its Doxygen and Graphviz, and holds the
+- The Dockerfile's `docs` stage builds them on Ubuntu, with Ubuntu's Doxygen and Graphviz, and holds the
   pages and nothing else, which `docker build --target docs --output site .` copies out.
   Configuring is enough, as the target reads the sources and compiles nothing.
 - In the public repository, CI builds the docs stage and hands the pages to GitHub Pages, and a

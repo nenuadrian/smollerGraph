@@ -14,7 +14,7 @@ const overHttp = {
 
 // The graphs the browser build can make from the facts packed beside it:
 // Wikidata's mammals and birds, or, with ?graph=company in the page's address,
-// a made-up company's Active Directory. Each has the relationship type its
+// a made-up company's Active Directory. Each has the relationship type the
 // embeddings follow, and the company has a separate query to open on.
 const graphs = {
   wikidata: {facts: '/wikidata.txt', type: 'PARENT_TAXON'},

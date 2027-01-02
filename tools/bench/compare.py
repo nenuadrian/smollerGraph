@@ -131,7 +131,7 @@ def neo4j_bench(starts):
             except Exception:
                 time.sleep(1)
         with driver.session() as session:
-            # Like Kùzu's primary key, an index finds the start by its name.
+            # Like Kùzu's primary key, an index finds the start by name.
             session.run("CREATE INDEX person_name IF NOT EXISTS "
                         "FOR (p:Person) ON (p.name)").consume()
             session.run("CALL db.awaitIndexes()").consume()

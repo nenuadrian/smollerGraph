@@ -9,7 +9,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The app's process, which opens the graph as it starts, for its screens to share: a folder,
+ * The app's process, which opens the graph as it starts, for the screens to share: a folder,
  * friends.sg, in the app's files, which no other app can read. The first time, it's made from
  * the people in assets/friends.txt.
  */
