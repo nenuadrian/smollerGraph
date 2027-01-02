@@ -23,7 +23,7 @@ TEST(NameIndexTest, FindsWhatItKeeps) {
   EXPECT_EQ(index.Find("Badger"), std::nullopt);
 }
 
-TEST(NameIndexTest, KeepsItsNamesInAFile) {
+TEST(NameIndexTest, KeepsNamesInAFile) {
   std::string path = ::testing::TempDir() + "name_index_test";
   std::remove(path.c_str());
   {

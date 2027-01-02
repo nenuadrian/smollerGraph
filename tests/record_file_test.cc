@@ -27,7 +27,7 @@ TEST(RecordFileTest, AppendsAcrossPages) {
   EXPECT_EQ(file.Read(3).b, 6);
 }
 
-TEST(RecordFileTest, KeepsItsCountInTheHeader) {
+TEST(RecordFileTest, KeepsTheCountInTheHeader) {
   std::string path = ::testing::TempDir() + "record_file_test";
   std::remove(path.c_str());
   {

@@ -7,7 +7,7 @@ Accepted
 ## Context
 
 Until episode 21, using `sg` meant building it: CMake 3.28, Ninja and a C++20 compiler, and Linux
-or macOS, as the pager read and wrote pages with `pread` and `pwrite`, and made its temporary file
+or macOS, as the pager read and wrote pages with `pread` and `pwrite`, and made a temporary file
 with `mkstemp` in `/tmp`, which Windows doesn't have. A build copied to another computer didn't
 work there either: `sg serve` served the UI's page from the source tree's `ui` folder, a path
 compiled into the program. The explorer ran in a browser from GitHub Pages, and taking it anywhere
@@ -19,7 +19,7 @@ didn't start on Ubuntu 22.04 or Debian 12.
 - The pager has a Windows version of each call it makes to the system, `ReadFile` and `WriteFile`
   with the offset in an `OVERLAPPED`, and `GetTempFileName` with `_O_TEMPORARY`. Folders are made
   with `std::filesystem`, which Google's style guide says not to use, and cpplint is told so.
-- On Windows, `sg`'s manifest asks for UTF-8 as its code page, for its arguments, and it tells the
+- On Windows, `sg`'s manifest asks for UTF-8 as the code page, for the arguments, and it tells the
   console what it prints is UTF-8. It carries Microsoft's C++ runtime, as does Abseil's build.
 - `sg serve` looks for a `ui` folder beside `sg` first, and for the source tree's after it.
 - CMake's install rules say what a download holds, `sg`, `ui`, `data`, the README and the licence,
@@ -29,9 +29,9 @@ didn't start on Ubuntu 22.04 or Debian 12.
   for, on an x86 runner and an Arm one, and `sg` carries a copy of libstdc++, as RHEL 9 has GCC 11's. macOS's is one universal binary, for Apple's processors and
   Intel's, for macOS 13 and later. Windows's is built with MSVC.
 - A version's tag pushed to the public repository runs `.github/workflows/release.yml`, which builds
-  each archive on GitHub's runner for its system, runs the tests there, writes the archives'
+  each archive on GitHub's runner for that system, runs the tests there, writes the archives'
   SHA-256 checksums to `SHA256SUMS`, attests where each archive came from, and makes the release,
-  with the tag's message as its notes.
+  with the tag's message as the notes.
 
 ## Alternatives considered
 

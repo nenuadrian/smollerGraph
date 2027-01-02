@@ -36,8 +36,8 @@ libstdc++ (decision 25), and GDB loads libstdc++'s printers with the shared libr
 ## Alternatives considered
 
 - LLDB in Linux too, so one debugger serves both machines. LLDB 18 is a package away in the clang
-  stage. GDB is what Linux has, where sg is deployed and its downloads run, its printers come with
-  libstdc++, and its Python API is the one most of what's written about pretty-printers uses. LLDB
+  stage. GDB is what Linux has, where sg is deployed and the downloads run, GDB's printers come with
+  libstdc++, and the Python API is the one most of what's written about pretty-printers uses. LLDB
   stays for the Mac, where it reads libc++ well, with the same commands under other names.
 - Printing from the code, with logs or a function that dumps a plan. `EXPLAIN` does that for plans
   already. A breakpoint's `commands` and `dprintf` log without building the program again, and a
@@ -46,7 +46,7 @@ libstdc++ (decision 25), and GDB loads libstdc++'s printers with the shared libr
   it too, so the choice doesn't change.
 - rr, which records a run and replays it backwards. It needs the processor's performance counters,
   which Docker Desktop's virtual machine doesn't offer on a Mac. Not weighed further.
-- Linking libstdc++ as a shared library in debug builds, so GDB finds its printers automatically. The debug
+- Linking libstdc++ as a shared library in debug builds, so GDB finds the printers automatically. The debug
   build would then differ from what a release ships, and the printers for our types would still
   need a file.
 

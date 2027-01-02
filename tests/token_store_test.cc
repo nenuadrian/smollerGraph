@@ -22,7 +22,7 @@ TEST(TokenStoreTest, GivesEachNameOneToken) {
   EXPECT_EQ(labels.Name(kNoToken), "");
 }
 
-TEST(TokenStoreTest, KeepsItsNamesInAFile) {
+TEST(TokenStoreTest, KeepsNamesInAFile) {
   std::string path = ::testing::TempDir() + "token_store_test";
   std::remove(path.c_str());
   {

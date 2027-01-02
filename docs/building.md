@@ -41,7 +41,7 @@ path instead, whose weights add up to the least, with Dijkstra's algorithm, from
 
 `sg embed` gives each node an embedding, a vector of 256 numbers that stands for where it is in the
 graph, with FastRP, as Neo4j's Graph Data Science library computes them: a sparse random vector for
-each node, then rounds in which a node's vector becomes the sum of its neighbours' vectors. It keeps
+each node, then rounds in which a node's vector becomes the sum of the neighbours' vectors. It keeps
 them in the graph's folder, a kibibyte for each node, and `sg similar` prints the nodes whose
 embeddings point most nearly the same way as a node's, by their cosine
 ([the formulas](how-it-works.md#embeddings)):
@@ -52,8 +52,8 @@ embeddings point most nearly the same way as a node's, by their cosine
 ```
 
 `sg export` writes a graph into a folder for programs outside the database, such as a script that
-trains a model on it: `nodes.jsonl`, a line of JSON for each node, with its id, name, label and
-properties, and `relationships.csv`, the ids of the nodes each relationship joins, and its type.
+trains a model on it: `nodes.jsonl`, a line of JSON for each node, with the id, name, label and
+properties, and `relationships.csv`, the ids of the nodes each relationship joins, and the type.
 `tools/gnn.py` trains a small graph neural network on it, a GraphSAGE of four layers in PyTorch,
 which learns which species are threatened from their weights and from what's known of their
 relatives, and writes the risk it gives the species it didn't learn from as facts, which `sg load`
@@ -72,7 +72,7 @@ For a first query and the rows to expect at each step, [query the animals with C
 label and properties to match, joined by relationships of a type, or of any of a few with bars
 between them, `-[:EATS|LIVES_IN]->`, that go right, `-[:EATS]->`,
 left, `<-[:EATS]-`, or either way, `-[:EATS]-`, for one hop or `*N`, then an optional `WHERE` of
-comparisons joined by `AND`, such as `b.weight_g < 1000`, and `RETURN [DISTINCT]` properties of its
+comparisons joined by `AND`, such as `b.weight_g < 1000`, and `RETURN [DISTINCT]` properties of the
 variables. Return `count(*)` or `count(a)` for the number of matches, or
 `count(a.diet)` to count only matches with that property. The other returned
 columns are the grouping keys (typed values, including one group for missing
@@ -110,7 +110,7 @@ else the animals that eat a field mouse eat.
 The only row is `Red fox | Rabbit`. Going back to the field mouse would use the same relationship
 twice.
 
-Give a relationship a name before the colon to use its properties in `WHERE` and `RETURN`.
+Give a relationship a name before the colon to use the properties in `WHERE` and `RETURN`.
 In the animals graph, only one of the fox's meals has a source.
 
 ```bash
@@ -123,11 +123,11 @@ The first query gives `Rabbit | Wikipedia` and `Field mouse | null`. A missing p
 Leave a relationship with a star unnamed, as the query language here has no lists yet.
 
 `MATCH p = shortestPath((a {name: 'Red fox'})-[:PARENT_TAXON*]-(b {name: 'Lion'}))`
-finds a shortest path between two nodes, which `RETURN p` returns, and `length(p)` its length.
+finds a shortest path between two nodes, which `RETURN p` returns, and `length(p)` the length.
 `MATCH p = (a {name: 'Person 1'})-[:KNOWS* WSHORTEST(weight)]-(b {name: 'Person 2'})`, as Kùzu
-writes it, finds a cheapest path, and `cost(p)` returns what its weights add up to. The plan starts from the node that's cheapest to
-find, by its name in the index, then by its label, and expands from it both ways along the pattern,
-or for a shortest path, finds both its ends, and `EXPLAIN` in front shows it.
+writes it, finds a cheapest path, and `cost(p)` returns what the weights add up to. The plan starts from the node that's cheapest to
+find, by name in the index, then by label, and expands from it both ways along the pattern,
+or for a shortest path, finds both ends, and `EXPLAIN` in front shows it.
 
 The longest of the owl's shortest paths to the plants (using either direction of `EATS`):
 

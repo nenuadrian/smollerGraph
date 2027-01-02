@@ -15,7 +15,7 @@
 namespace smollergraph {
 
 // An index from names to ids, kept in a file of pages as a B+ tree: leaves of
-// names in order, each with its id, and pages above them that say which page
+// names in order, each with the id, and pages above them that say which page
 // holds which names. Finding a name reads a page on each level.
 class NameIndex {
  public:
@@ -51,7 +51,7 @@ class NameIndex {
       (kPageSize - kHeaderSize) / sizeof(Entry);
 
   // A page of the tree, as it's laid out in the file: a header of 16 bytes,
-  // then its entries, in name order. Above the leaves, `first` is the page for
+  // then the entries, in name order. Above the leaves, `first` is the page for
   // names before the first entry's. In a leaf, `next` is the leaf after it, or
   // 0 for the last one, as page 0 is the header.
   struct Node {
@@ -69,7 +69,7 @@ class NameIndex {
     PageId pages;
   };
 
-  // The name in an entry, up to its first zero.
+  // The name in an entry, up to the first zero.
   static std::string_view NameOf(const Entry& entry);
   // How many of a page's entries come before `name`, which is where `name` is,
   // or where it would go.

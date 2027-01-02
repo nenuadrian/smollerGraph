@@ -1,4 +1,4 @@
-# 2\. An embedded library, with sg as its program
+# 2\. An embedded library, with sg as the program { #2-an-embedded-library-with-sg-as-its-program }
 
 ## Status
 
@@ -7,7 +7,7 @@ Accepted
 ## Context
 
 Episode 1 compared two ways a graph database runs. Neo4j is a server that applications connect to
-over the network, through Bolt, its binary protocol, or over HTTP. Kùzu is embedded: there's no
+over the network, through Bolt, a binary protocol, or over HTTP. Kùzu is embedded: there's no
 server, and it runs inside a program as a library, the way SQLite and DuckDB do. Weighing what
 smollerGraph should be, episode 1 said: "My instinct right now is an embedded database, like Kùzu,
 so it's a library you can open from a test, with nothing to start first." It wasn't called settled
@@ -15,7 +15,7 @@ then, and the code has been built that way since.
 
 ## Decision
 
-- The database is a library, `smollergraph`, built from `src/`: the graph and its files, the
+- The database is a library, `smollergraph`, built from `src/`: the graph and the files, the
   facts, the queries, the JSON answers, the embeddings and the export. A `Graph` opened without a
   folder lives in temporary files with no name, which go when it closes (episode 2).
 - `sg` is a program that links the library, with a command for each thing a person does with a
@@ -49,7 +49,7 @@ then, and the code has been built that way since.
   `SO_REUSEADDR` alone, and a busy port is refused (episode 4).
 - `sg serve` answers requests on several threads at once, so the buffer pool needed a latch
   ([0011](0011-a-buffer-pool-of-our-own.md)).
-- Nothing over HTTP changes the graph, which is written by `sg load` alone, and its embeddings by
+- Nothing over HTTP changes the graph, which is written by `sg load` alone, and the embeddings by
   `sg embed` ([0004](0004-facts-as-cypher-patterns.md), [0020](0020-embeddings-with-fastrp.md)). On
   a server, `sg serve` sits behind Caddy, which is all that's published
   ([0014](0014-deploy-to-one-server-behind-caddy.md)).

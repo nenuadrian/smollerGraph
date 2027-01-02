@@ -1,7 +1,7 @@
-"""Writes a made-up company's Active Directory as facts for sg load: its
+"""Writes a made-up company's Active Directory as facts for sg load: the
 people and their groups, their computers, and which of them can take over
 which, the way BloodHound draws it, each relationship pointing the way an
-attacker would go. The company and its people are made up, from two lists of
+attacker would go. The company and the people are made up, from two lists of
 names and a seeded random generator, so each run writes the same company.
 
 From the repository's root:
@@ -35,7 +35,7 @@ LAST = [
 
 
 def company(rng):
-    """Returns the company's nodes, each a name and a label, and its
+    """Returns the company's nodes, each a name and a label, and the
     relationships, each a start, a type and an end."""
     groups = ["Domain Users", *TEAMS, *IT]
     nodes = [(group, "Group") for group in groups]
@@ -108,7 +108,7 @@ def main():
     with open(sys.argv[1], "w", encoding="utf-8") as out:
         out.write(
             "# A made-up company's Active Directory, written by\n"
-            "# tools/company.py: its people, groups and computers, and which\n"
+            "# tools/company.py: the people, groups and computers, and which\n"
             "# of them can take over which, each relationship pointing the\n"
             "# way an attacker would go.\n"
         )

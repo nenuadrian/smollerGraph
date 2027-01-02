@@ -22,7 +22,7 @@
 namespace smollergraph {
 namespace {
 
-// A slot's variable, or _ and its number for a node the pattern didn't name.
+// A slot's variable, or _ and the number for a node the pattern didn't name.
 std::string SlotName(const Plan& plan, int slot) {
   const std::string& variable = plan.slots[slot];
   return variable.empty() ? absl::StrCat("_", slot) : variable;
@@ -65,8 +65,8 @@ void AddWhere(const Query& query, int slot, const std::string& relationship,
 }
 
 // Adds the filters on a node of the pattern, once the step `found` has put it
-// in a slot: one for its label, one for each of its properties, and one for
-// each comparison in WHERE on its variable. They come as early as they can, so
+// in a slot: one for the label, one for each property, and one for
+// each comparison in WHERE on the variable. They come as early as they can, so
 // the rows they drop are expanded no further. A seek has found the name
 // already, and a label scan the label.
 void AddFilters(const Query& query, const NodePattern& node, int slot,
@@ -96,7 +96,7 @@ int CostToFind(const NodePattern& node) {
 // Adds a step that finds a node of the pattern, in a separate slot: a seek
 // in the index for a node with a name, a scan of a label for a node with a
 // label, and otherwise a scan of all the nodes. Then come the filters on it.
-// Returns its slot.
+// Returns the slot.
 int AddFind(const Query& query, const NodePattern& node, Plan& plan) {
   plan.slots.push_back(node.variable);
   int slot = static_cast<int>(plan.slots.size()) - 1;
@@ -115,7 +115,7 @@ int AddFind(const Query& query, const NodePattern& node, Plan& plan) {
 // MemberOf|AdminTo.
 std::string Types(const Step& step) { return absl::StrJoin(step.types, "|"); }
 
-// A relationship as Cypher writes it, with its arrow pointing the way it's
+// A relationship as Cypher writes it, with the arrow pointing the way it's
 // followed, or with no arrow when it's followed both ways.
 std::string Arrow(Direction direction, std::string_view type,
                   std::string_view variable = {}) {
@@ -124,7 +124,7 @@ std::string Arrow(Direction direction, std::string_view type,
 }
 
 // Each slot holds the node and the relationship that led to it. A seek
-// or a scan finds its node without following a relationship.
+// or a scan finds a node without following a relationship.
 struct Row {
   std::vector<Hop> slots;
   Path path;
@@ -140,7 +140,7 @@ size_t Bytes(const Row& row) {
   return sizeof(Row) + row.slots.size() * sizeof(Hop) + Bytes(row.path);
 }
 
-// The memory and the time a run has used, against its limits.
+// The memory and the time a run has used, against the limits.
 class Budget {
  public:
   explicit Budget(const RunLimits& limits) : limits_(limits) {
@@ -150,7 +150,7 @@ class Budget {
   void Take(size_t bytes) { held_ += bytes; }
   void Release(size_t bytes) { held_ -= bytes; }
 
-  // Whether the run is within its limits. Each row asks, so that a step over
+  // Whether the run is within the limits. Each row asks, so that a step over
   // many rows stops partway.
   bool ok() const {
     return (!limits_.bytes || held_ <= *limits_.bytes) &&
@@ -164,7 +164,7 @@ class Budget {
     if (limits_.bytes && held_ > *limits_.bytes) {
       return absl::ResourceExhaustedError(
           absl::StrCat("the query needs more than ", *limits_.bytes >> 20,
-                       " MB for its rows", kAdvice));
+                       " MB for the rows", kAdvice));
     }
     return absl::DeadlineExceededError(absl::StrCat(
         "the query takes longer than ",
@@ -281,7 +281,7 @@ absl::StatusOr<Plan> AddReturns(const Query& query, Plan plan) {
                               .function = item.function});
       continue;
     }
-    // An expand can bind two variables in its destination slot, the node
+    // An expand can bind two variables in the destination slot, the node
     // and the relationship it followed, even when it went backwards.
     auto found = std::find_if(
         plan.steps.begin(), plan.steps.end(), [&](const Step& step) {
@@ -297,8 +297,8 @@ absl::StatusOr<Plan> AddReturns(const Query& query, Plan plan) {
         (item.key.empty() || !item.function.empty())) {
       return absl::InvalidArgumentError(
           absl::StrCat(on_relationship ? "a relationship" : "a node",
-                       " is returned by its properties, such as ",
-                       item.variable, on_relationship ? ".weight" : ".name"));
+                       " is returned by property, such as ", item.variable,
+                       on_relationship ? ".weight" : ".name"));
     }
     plan.returns.push_back({.heading = std::move(heading),
                             .slot = found->to,
@@ -520,7 +520,7 @@ absl::StatusOr<Plan> PlanQuery(const Query& query) {
     if (CostToFind(query.nodes[i]) < CostToFind(query.nodes[first])) first = i;
   }
   AddFind(query, query.nodes[first], plan);
-  // From the start, it expands to the pattern's right end, then to its left
+  // From the start, it expands to the pattern's right end, then to the left
   // end, following each relationship there from the node after it, so the
   // other way.
   int slot = 0;
@@ -545,7 +545,7 @@ Result Run(const Plan& plan, const Graph& graph) {
 absl::StatusOr<Result> Run(const Plan& plan, const Graph& graph,
                            const RunLimits& limits) {
   Budget budget(limits);
-  // A single row to begin with, with its slots still to fill.
+  // A single row to begin with, with the slots still to fill.
   std::vector<Row> rows(1);
   rows.front().slots.resize(plan.slots.size(), {kNoRelationship, 0});
   bool expanded = false;

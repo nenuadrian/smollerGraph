@@ -24,7 +24,7 @@ endif()
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 include(FetchContent)
-# Abseil, Google's C++ library, for absl::Status and its string functions.
+# Abseil, Google's C++ library, for absl::Status and the string functions.
 set(ABSL_PROPAGATE_CXX_STD ON)
 FetchContent_Declare(
   abseil
@@ -53,8 +53,8 @@ add_library(smollergraph src/graph.cc src/facts.cc src/query.cc src/pager.cc
 # can't find for a library file to look for.
 add_library(smollergraph::smollergraph ALIAS smollergraph)
 # The headers are in include/smollergraph, so another project includes them as
-# "smollergraph/graph.h", and our names, such as graph.h, can't clash with its
-# names.
+# "smollergraph/graph.h", and our names, such as graph.h, can't clash with those
+# of that project.
 target_include_directories(smollergraph PUBLIC include)
 target_link_libraries(smollergraph PUBLIC absl::status absl::statusor
                       absl::strings)
@@ -72,8 +72,8 @@ option(SMOLLERGRAPH_SG
        OFF)
 if((PROJECT_IS_TOP_LEVEL OR SMOLLERGRAPH_SG) AND NOT EMSCRIPTEN)
   # sg serve answers HTTP with cpp-httplib, a library in one header, without
-  # HTTPS or compression, and without its install rules, which would put
-  # its header in sg's download.
+  # HTTPS or compression, and without the install rules, which would put
+  # the header in sg's download.
   set(HTTPLIB_INSTALL OFF)
   set(HTTPLIB_USE_OPENSSL_IF_AVAILABLE OFF)
   set(HTTPLIB_USE_ZLIB_IF_AVAILABLE OFF)
@@ -87,7 +87,7 @@ if((PROJECT_IS_TOP_LEVEL OR SMOLLERGRAPH_SG) AND NOT EMSCRIPTEN)
   add_executable(sg src/main.cc src/server.cc)
   target_link_libraries(sg PRIVATE smollergraph httplib::httplib)
   # On Windows, sg's manifest asks for UTF-8, which our names are written in,
-  # for its arguments.
+  # for the arguments.
   if(MINGW)
     # MinGW's linker needs the manifest compiled as a resource.
     enable_language(RC)
@@ -115,7 +115,7 @@ endif()
 enable_testing()
 
 # In a browser, built with emcmake: the library as WebAssembly, and the page's
-# way into it, sg.js, with the facts it builds its graph from, in
+# way into it, sg.js, with the facts it builds the graph from, in
 # build-web/explorer, beside the UI's page, which runs there alone. A
 # browser runs no server, and the tests here are GoogleTest's, so neither is
 # built; the module's test runs it in Node, as a page would load it.
@@ -140,7 +140,7 @@ if(EMSCRIPTEN)
   add_test(NAME web COMMAND node ${PROJECT_SOURCE_DIR}/tests/web_test.mjs
                             $<TARGET_FILE:sg_web>
            WORKING_DIRECTORY $<TARGET_FILE_DIR:sg_web>)
-  # The explorer's download, its folder in a zip for any web server to serve:
+  # The explorer's download, the folder in a zip for any web server to serve:
   # cpack --config build-web/CPackConfig.cmake.
   install(DIRECTORY ${PROJECT_BINARY_DIR}/explorer/ DESTINATION .)
   set(CPACK_SYSTEM_NAME web)
@@ -248,7 +248,7 @@ sg_test(path_none "^No path, " RUN path ${sg_graph} Clover Meadow EATS)
 sg_test(query "^a.name . b.name.Rabbit . Clover.Field mouse . Wheat.2 rows"
         RUN query ${sg_graph}
             "MATCH (a:Animal)-[:EATS]->(b:Plant) RETURN a.name, b.name")
-# A bad query between the two good ones leaves the shell and its cached pages intact.
+# A bad query between the two good ones leaves the shell and the cached pages intact.
 set(shell_rows "a.name . b.name.Rabbit . Clover.Field mouse . Wheat.2 rows in [0-9.]+ ms, ")
 sg_test(shell "^${shell_rows}[1-9][0-9]* pages? read.sg: expected \\) at 9, not RETURN.${shell_rows}0 pages read.$"
         FAILS INPUT ${test_data}/queries.txt RUN shell ${sg_graph})
@@ -291,7 +291,7 @@ sg_test(serve_port "^sg: a port is a number from 1 to 65535, not 70000" FAILS
         RUN serve ${sg_graph} 70000)
 sg_test(usage "^usage: sg load" FAILS)
 
-# tools/csv_to_facts.py has its tests in Python, which run where CMake finds
+# tools/csv_to_facts.py has tests in Python, which run where CMake finds
 # it, as the Dockerfile's toolchain has it.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
@@ -306,7 +306,7 @@ endif()
 # tests/sg_test.cmake, and checks what they print, so a field a printer reads
 # that's renamed or moved fails a test, rather than a debugging session.
 # MSVC writes PDB files, which GDB doesn't read, and GitHub's Windows runner
-# has GDB on its path.
+# has GDB on the path.
 find_program(GDB_EXECUTABLE gdb)
 if(GDB_EXECUTABLE AND NOT MSVC AND CMAKE_BUILD_TYPE STREQUAL "Debug")
   function(gdb_test name expect)
@@ -353,8 +353,8 @@ if(GDB_EXECUTABLE AND NOT MSVC AND CMAKE_BUILD_TYPE STREQUAL "Debug")
   gdb_test(order_plan "EagerAggregation.Return b\\.name, count\\(a\\).Sort count\\(a\\) DESC.Limit 2"
            SUFFIX "_aggregate" RUN query ${sg_graph}
                "MATCH (a)-[:EATS]->(b) RETURN b.name, count(a) ORDER BY count(a) DESC LIMIT 2")
-  # The graph, the field mouse's record, two of its properties, a string and
-  # a whole number, its newest relationship out, and the nodes' frames.
+  # The graph, the field mouse's record, two properties of it, a string and
+  # a whole number, the newest relationship out, and the nodes' frames.
   string(CONCAT expect "\\$1 = 10 nodes, 15 relationships, 13 properties."
          "\\$2 = \\(Field mouse\\) label 0, first_out 14, first_in 12, "
          "first_property 8.\\$3 = diet: 'omnivore', next 7."

@@ -1,5 +1,5 @@
 // A graph drawn on a canvas and laid out by D3's force simulation: a circle
-// for each node, in its label's colour, and an arrow for each relationship. A
+// for each node, in the label's colour, and an arrow for each relationship. A
 // canvas is one element that we paint pixels on, a frame at a time, where SVG
 // keeps an element for each circle and line, for the browser to lay out and
 // draw.
@@ -35,7 +35,7 @@ export function layout() {
       .force('y', d3.forceY());
 }
 
-// A drag's mouse event has its coordinates. On a touch screen the
+// A drag's mouse event has the coordinates. On a touch screen the
 // coordinates belong to the finger D3 is following.
 function dragPointer(event) {
   const source = event.sourceEvent;
@@ -60,7 +60,7 @@ export class GraphView {
     this.simulation =
         layout().on('tick', () => this.draw()).on('end', () => this.fit());
 
-    // The canvas has as many pixels as the screen does, which is twice its
+    // The canvas has as many pixels as the screen does, which is twice the
     // size in CSS pixels on many laptops, so circles and text stay sharp.
     const resize = () => {
       const ratio = window.devicePixelRatio;
@@ -141,7 +141,7 @@ export class GraphView {
   }
 
   // Zooms the view so the graph fills it, with a margin, without zooming in
-  // further than twice its size.
+  // further than twice the size.
   fit() {
     if (this.nodes.length === 0) return;
     const [x0, x1] = d3.extent(this.nodes, (d) => d.x);
@@ -230,7 +230,7 @@ export class GraphView {
         context.strokeText(d.name, d.x, d.y + RADIUS + 14);
         context.fillText(d.name, d.x, d.y + RADIUS + 14);
       }
-      // The values of a relationship's properties, such as its weight, at its
+      // The values of a relationship's properties, such as the weight, at the
       // middle, in the relationships' coral.
       context.fillStyle = '#ff8c6b';
       for (const d of this.links) {

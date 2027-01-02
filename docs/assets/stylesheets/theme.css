@@ -287,7 +287,7 @@ body {
   }
 }
 
-/* Without this, the theme lifts the icon to the top of its button after a click. */
+/* Without this, the theme lifts the icon to the top of the button after a click. */
 .md-header__button:not([hidden]),
 .md-option:checked + label.md-header__button:not([hidden]) {
   display: grid;
@@ -1487,7 +1487,7 @@ a.docs-start-line:hover .docs-start-act,
   color: var(--docs-muted);
 }
 
-/* A query and its answer, more or less as a shell prints them. */
+/* A query and the answer, more or less as a shell prints them. */
 .md-typeset .docs-query {
   width: auto;
   max-width: none;
@@ -1559,8 +1559,8 @@ a.docs-start-line:hover .docs-start-act,
 
 /* ─── The deck of screens (home.js) ───────────────────────────────────────── */
 
-/* Each screen's place is four properties that home.js writes, --k its distance from the front, --a the size of that,
-   --c how near the front it is and --z its place in the stack. --fan opens the deck, and --lift raises the front screen
+/* Each screen's place is four properties that home.js writes, --k the distance from the front, --a the size of that,
+   --c how near the front it is and --z the place in the stack. --fan opens the deck, and --lift raises the front screen
    as the page scrolls past. */
 @property --fan {
   syntax: "<number>";
@@ -1772,7 +1772,7 @@ a.docs-start-line:hover .docs-start-act,
   line-height: 1.2;
   color: var(--docs-title);
 }
-/* A strip as wide as the window, painted without taking part in its width. */
+/* A strip as wide as the window, painted without widening the page. */
 .docs-home-band {
   margin-top: 3.4rem;
   padding-block: 2.6rem;
@@ -2000,7 +2000,7 @@ a.docs-start-line:hover .docs-start-act,
 .docs-diagram .lit .group:not(.near) {
   opacity: 0.4;
 }
-/* A flow, with its lanes from top to bottom. */
+/* A flow, with the lanes from top to bottom. */
 .docs-diagram .life {
   stroke: var(--docs-diagram-line);
   stroke-width: 1.2;
@@ -2048,7 +2048,7 @@ a.docs-start-line:hover .docs-start-act,
   font-weight: 700;
   fill: var(--docs-diagram-lit);
 }
-/* The box of a step keeps its lane out of its text as the step fades. */
+/* The box of a step keeps the lane out of the text as the step fades. */
 .docs-diagram .lit .step:not(.on) :is(text, .tip, .count) {
   opacity: 0.28;
 }

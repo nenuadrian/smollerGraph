@@ -22,13 +22,13 @@ using TokenId = uint32_t;
 // The token for no name, such as the label of a node that hasn't got one.
 inline constexpr TokenId kNoToken = UINT32_MAX;
 
-// A token's name on disk. Its id in the file is the token.
+// A token's name on disk. The id in the file is the token.
 struct TokenRecord {
   char name[32];
 };
 
 // Names and the tokens that stand for them, kept in a file of records, and in
-// memory both ways, as there are only a few of them. Neo4j keeps its labels
+// memory both ways, as there are only a few of them. Neo4j keeps labels
 // and relationship types in stores like this one.
 class TokenStore {
  public:

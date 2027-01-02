@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Episode 1 needed a way to get its ten animals into the throwaway graph, without building them by
+Episode 1 needed a way to get the ten animals into the throwaway graph, without building them by
 hand in `main`. Every graph the series has used since came in the same way: the animals, a social
 graph generated for the benchmarks (episode 3), the mammals and birds on Wikidata (episode 10), and
 a model's predictions (episode 15).
@@ -21,15 +21,15 @@ a model's predictions (episode 15).
   `(Rabbit:Animal {legs: 4})`.
 - `LoadFacts` reads a stream, not a file name, so a test can hand it a string. It stops at the
   first line it can't read, and returns that line as the error's message. A name is a node: adding
-  a name the graph has gives back its node. A name, type, label, key or string too long for its
-  record is refused before anything on its line is added.
+  a name the graph has gives back that node. A name, type, label, key or string too long for the
+  record is refused before anything on the line is added.
 - `sg load` adds a facts file to the graph in a folder (episode 2), and it's how a graph is written,
-  with its embeddings written by `sg embed` ([0020](0020-embeddings-with-fastrp.md)). Cypher, the
+  with the embeddings written by `sg embed` ([0020](0020-embeddings-with-fastrp.md)). Cypher, the
   page and the API read.
 - Programs write facts: `tools/make_friends.cc`, the generated social graph, with CSV files beside
   it for Neo4j and Kùzu (episode 3); `tools/wikidata.py`, `examples/data/wikidata.txt`, 21,834 taxa
   from Wikidata's query service, whose data is under CC0, "so it's free to use, and to keep in our
-  repository" (episode 10); and `tools/gnn.py`, its predictions (episode 15).
+  repository" (episode 10); and the predictions of `tools/gnn.py` (episode 15).
 
 ## Alternatives considered
 
@@ -50,7 +50,7 @@ a model's predictions (episode 15).
 - The facts spell out each name in full, so the generated million relationships take about 40 MB
   (episode 3).
 - A name is a node, so two taxa with one English name would be one node. `wikidata.py` gives each
-  taxon the first name that fits and isn't taken: its English name, its scientific name, or its
+  taxon the first name that fits and isn't taken: the English name, the scientific name, or the
   Wikidata id (episode 10).
 - Our lexer doesn't read escapes, so `wikidata.py` puts a value with an apostrophe in double quotes
   (episode 10).

@@ -1,7 +1,7 @@
 """Marks the tables of a page with the shape they take on a phone, for the stylesheet.
 
 - pair, two columns with short names in the first, stays a table and breaks long words in the second.
-- rows, with sentences in its cells, becomes a list, where the cells of a row stand under each other.
+- rows, with sentences in the cells, becomes a list, where the cells of a row stand under each other.
 - grid, a wide table of short values, scrolls sideways under a fixed first column.
 
 A table that fits a phone has no mark."""

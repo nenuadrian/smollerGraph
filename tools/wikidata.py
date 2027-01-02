@@ -1,6 +1,6 @@
 """Writes mammals and birds from Wikidata as facts for sg load: each species
-the IUCN has assessed, with its genus, family, order and class, its scientific
-name, its conservation status, its weight when Wikidata has one, and its
+the IUCN has assessed, with the genus, family, order and class, the scientific
+name, the conservation status, the weight when Wikidata has one, and the
 Wikidata id. Wikidata's data is under CC0, so the facts can go in the repo.
 
 From the repository's root:
@@ -39,7 +39,7 @@ MAX_STRING = 42
 
 def ask(query):
     """Runs a SPARQL query, waiting and trying again when the service is busy,
-    and returns its rows."""
+    and returns the rows."""
     data = urllib.parse.urlencode({"query": query, "format": "json"}).encode()
     request = urllib.request.Request(ENDPOINT, data, {"User-Agent": AGENT})
     for attempt in range(5):
@@ -59,7 +59,7 @@ def item(row, key):
 def walk(root):
     """Walks the taxonomy down from a class a level at a time, as our Walk
     does, and returns each taxon's rank and parent taxon. A species is as far
-    down as it goes: its subspecies are left out."""
+    down as it goes: subspecies are left out."""
     taxa = {root: ("Q37517", None)}
     frontier = [root]
     while frontier:
@@ -84,7 +84,7 @@ def walk(root):
 
 def describe(ids):
     """Returns each taxon's English name, British where Wikidata has one,
-    its scientific name, its IUCN status and the masses Wikidata gives for it,
+    the scientific name, the IUCN status and the masses Wikidata gives for it,
     in kilograms, leaving out a mass with another role than an adult's, such
     as a weight at birth."""
     found = {q: {"label": None, "taxon": None, "status": None, "kg": []}
@@ -119,7 +119,7 @@ SELECT ?taxon ?british ?label ?name ?status ?kg WHERE {{
 
 def keep(taxa, found):
     """The assessed species, and the ranked taxa above them, each with the
-    nearest of those above it as its parent."""
+    nearest of those above it as the parent."""
     kept = {}
     for q, (rank, _) in taxa.items():
         if rank != SPECIES or found[q]["status"] is None:
@@ -155,7 +155,7 @@ def main():
                   for q, parent in kept.items()]
 
     # Classes first, then orders and so on down to species, so a node's
-    # parent is in the file before it. A species goes by its English name, as
+    # parent is in the file before it. A species goes by the English name, as
     # we would say it, and the ranks above by their scientific names.
     order = list(RANKS.values())
     nodes.sort(key=lambda node: (order.index(node[1]), node[0]))
@@ -165,8 +165,8 @@ def main():
         label = taxon["label"] or ""
         name = (label[:1].upper() + label[1:] if rank == "Species" else "")
         for choice in (name, taxon["taxon"], q):
-            # Two taxa with one name would be one node, so the second takes its
-            # scientific name, or its id.
+            # Two taxa with one name would be one node, so the second takes the
+            # scientific name, or the id.
             if (choice and len(choice.encode()) <= MAX_NAME
                     and not set(choice) & set("()[]{}:")
                     and choice not in taken):

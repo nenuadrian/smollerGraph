@@ -3,7 +3,7 @@
 smollerGraph is a small graph database in C++20. The library keeps a graph in files of fixed-size records and answers
 a subset of Cypher, and `sg` is the program on top of it, with a page that draws the graph in a browser.
 
-This page has the commands, the rules of the codebase and its known pitfalls. The full guides are in
+This page has the commands, the rules of the codebase and the known pitfalls. The full guides are in
 [docs/](docs/index.md), and [CONTRIBUTING.md](CONTRIBUTING.md) goes from an issue to a pull request.
 [skills/smollergraph/SKILL.md](skills/smollergraph/SKILL.md) is for helping a person who is new to try it, use it in a
 project or contribute.
@@ -26,7 +26,7 @@ docker build --target docs-site .           # the docs, which fail on a broken l
 - CI also builds `tests/consumer`, a project that fetches the library, runs the tests of the GDB printers (the
   `debug` stage), and builds the Android app in `examples/android-friends`.
 
-Load a graph to try a change on, and put `EXPLAIN` in front of a query to see its plan.
+Load a graph to try a change on, and put `EXPLAIN` in front of a query to see the plan.
 
 ```bash
 ./build/sg load animals.sg examples/data/animals.txt
@@ -44,7 +44,7 @@ Load a graph to try a change on, and put `EXPLAIN` in front of a query to see it
 | Pages and their cache | `src/pager.cc`, `src/buffer_pool.cc` | [Record 11](docs/decisions/0011-a-buffer-pool-of-our-own.md) |
 | The format of a facts file | `src/facts.cc` | [The facts file](docs/sample-graphs.md#the-facts-file) |
 | A command of `sg` | `src/main.cc` | [Building and running](docs/building.md) |
-| The server and its JSON | `src/server.cc`, `src/api.cc` | [The UI](docs/ui.md) |
+| The server and the JSON | `src/server.cc`, `src/api.cc` | [The UI](docs/ui.md) |
 | The page | `ui/`, with `src/web.cc` for the build that runs in a browser | [The UI](docs/ui.md) |
 
 ## Architecture
@@ -77,7 +77,7 @@ Load a graph to try a change on, and put `EXPLAIN` in front of a query to see it
 - The tests of the commands of `sg` are the `sg_test` lines in `CMakeLists.txt`, which compare the output with a regular
   expression. A change to what a command prints changes them.
 - The plan tests compare the text of `EXPLAIN`, line by line.
-- A name takes 47 bytes, a label or a relationship type 31, the key of a property 15, and its text 42. `sg load` refuses
+- A name takes 47 bytes, a label or a relationship type 31, the key of a property 15, and the text 42. `sg load` refuses
   a fact with a longer one.
 - Loading the same facts twice adds the relationships a second time. Load into a new folder for each try.
 - `tools/gdb/smollergraph.py` reads the records and other classes by the names of their fields. Search it when renaming
@@ -85,14 +85,14 @@ Load a graph to try a change on, and put `EXPLAIN` in front of a query to see it
 - A new header in `include/smollergraph/` needs an area in `docs/theme/api.yml`, or the docs build fails.
 - `examples/data/wikidata.txt` and `company.txt` are written by `tools/wikidata.py` and `tools/company.py`. Change the
   script and run it again.
-- The browser build has no threads and no server, and its page builds the graph in memory each time it opens.
+- The browser build has no threads and no server, and the page builds the graph in memory each time it opens.
 
 ## Docs
 
-- A change in what a query or a command does goes on its page in `docs/` in the same pull request.
+- A change in what a query or a command does goes on the page for it in `docs/` in the same pull request.
 - Pages are technical and in the present tense, with commands that a reader can run as they are.
 - The website, https://smollergraph.github.io, is these docs. The content of the home page is the front matter of
-  `docs/index.md`, its layout is `docs/theme/overrides/home.html`, and the look is `docs/assets/stylesheets/theme.css`,
+  `docs/index.md`, the layout is `docs/theme/overrides/home.html`, and the look is `docs/assets/stylesheets/theme.css`,
   in a dark and a light palette. Look at a change to them in both, and at the width of a phone.
 - `docs/theme/diagrams.py` draws the diagrams, and a box that links to a page or heading that is gone fails the build.
 

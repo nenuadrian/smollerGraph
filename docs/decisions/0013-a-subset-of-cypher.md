@@ -24,11 +24,11 @@ about". Until episode 7, `sg` answered one kind of question, a walk of one type 
 - The plan's steps take Neo4j's operator names, `NodeIndexSeek`, `AllNodesScan`,
   `NodeByLabelScan`, `Expand` and `Filter`, "so that EXPLAIN in smollerGraph reads a bit like
   Neo4j's".
-- A filter goes in as soon as its node has a slot, so the rows it drops are expanded no further,
+- A filter goes in as soon as the node has a slot, so the rows it drops are expanded no further,
   which real planners call pushing a predicate down (episode 9).
 - A plan starts from the node that's cheapest to find, by a rule: one with a name, through the
   index, then one with a label, then any node, the first of them on a tie. It expands from there
-  to the pattern's right end, then to its left end (episode 11).
+  to the pattern's right end, then to the left end (episode 11).
 - `Run` runs each step on all of the rows before the next one starts.
 
 ## Alternatives considered
@@ -42,9 +42,9 @@ about". Until episode 7, `sg` answered one kind of question, a walk of one type 
 
 - With the rule, a question from mvGPT, the GPT from another series on this channel, for the
   critically endangered species of Manidae, the pangolins, starts from a seek for the family and
-  follows its chain in: 33 pages where a label scan of the species read more than 1,300, in about
+  follows the chain in: 33 pages where a label scan of the species read more than 1,300, in about
   forty-five times less time (episode 11).
-- Each step holds all of its rows in memory, "which a bigger graph would run out of memory doing"
+- Each step holds all of the rows in memory, "which a bigger graph would run out of memory doing"
   (episode 7).
 - The expands didn't check that a path uses each relationship once, as Cypher does, "which matters
   once the graph has cycles" (episode 7). `Run` checks it since December 2026, in the conditions of
@@ -54,7 +54,7 @@ about". Until episode 7, `sg` answered one kind of question, a walk of one type 
   from statistics on the graph" (episode 11).
 - Our Cypher has no parameters, so `sg bench` puts each start's name in quotes in place of `$name`,
   and no `count`, so it returns each person once (episode 11).
-- Cypher reads. It can't create or set anything; a graph is written by `sg load`, and its
+- Cypher reads. It can't create or set anything; a graph is written by `sg load`, and the
   embeddings by `sg embed` ([0004](0004-facts-as-cypher-patterns.md),
   [0020](0020-embeddings-with-fastrp.md)).
 - `sg query` and the page's query box both run it, and the page shows `EXPLAIN`'s plan in a

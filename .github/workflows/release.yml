@@ -2,7 +2,7 @@ name: Release
 
 # A version's tag, such as v0.21.0, pushed to the public repository, builds
 # sg for Linux, macOS and Windows, and the explorer, each on GitHub's runners
-# for its system, and makes a release of the archives, with their checksums.
+# for that system, and makes a release of the archives, with their checksums.
 # Run by hand, it builds and keeps the archives in the run, without a release.
 on:
   push:
@@ -95,7 +95,7 @@ jobs:
           cmake --build build --config Release --parallel
           ctest --test-dir build -C Release --output-on-failure
       # A name with an accent, passed from PowerShell, which finds the node
-      # only when sg reads its arguments as UTF-8.
+      # only when sg reads the arguments as UTF-8.
       - name: Ask for the Réunion Kestrel
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -112,7 +112,7 @@ jobs:
 
   # The release, once every archive is built: their SHA-256 checksums, in a
   # separate file, and an attestation, signed with Sigstore, that names
-  # each archive by its checksum and says which workflow, commit and repository
+  # each archive by the checksum and says which workflow, commit and repository
   # built them. A tag pushed to the public repository makes one, and a run by
   # hand doesn't, even on a tag.
   release:

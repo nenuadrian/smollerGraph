@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Episode 1 built smollerGraph on a Mac, with Clang, and ran its tests there. Episode 2 opened with
+Episode 1 built smollerGraph on a Mac, with Clang, and ran the tests there. Episode 2 opened with
 "a bit of engineering we skipped last time", so that each step from then on is built and tested on
 a clean machine, and the build doesn't depend on what's installed on the one it runs on.
 
@@ -22,7 +22,7 @@ a clean machine, and the build doesn't depend on what's installed on the one it 
   on a development machine.
 - Episode 4 added two checks as stages, which nanoMMO, the MMO from another series on this channel,
   has had from the start: `lint`, clang-format 19.1.7 and cpplint 2.0.2, pinned, in a slim Python
-  image, and `tidy`, clang-tidy 18, with its checks for bugs, the static analyzer's, threads and
+  image, and `tidy`, clang-tidy 18, with the checks for bugs, the static analyzer's, threads and
   performance as errors. CI runs `lint` before the tests and `tidy` after them.
 - Episode 16 added `docs-build` and `docs`, which build the API docs
   ([0022](0022-api-docs-from-the-comments.md)).
@@ -48,5 +48,5 @@ a clean machine, and the build doesn't depend on what's installed on the one it 
 - Docker's builds have been Release since episode 2, while a build on the host without a build type
   had no optimizations until `ep005/step-1` made Release the default. Episode 3's benchmark ran
   such a build ([0008](0008-measure-against-neo4j-and-kuzu.md)).
-- cpplint names each header guard after its path, so the lint stage copies `src` into a folder
+- cpplint names each header guard after the path of the file, so the lint stage copies `src` into a folder
   named after the project, for guards such as `SMOLLERGRAPH_GRAPH_H_` (episode 4).

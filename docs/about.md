@@ -25,7 +25,7 @@ company's directory](https://smollergraph.github.io/explorer/?graph=company), in
 ## Where it started
 
 The [first episode](https://smollergraph.github.io/ep001-graph-databases/) looks at two graph databases in depth.
-[Neo4j](https://github.com/neo4j/neo4j) is a server written in Java, which keeps its graph as records that point at each
+[Neo4j](https://github.com/neo4j/neo4j) is a server written in Java, which keeps the graph as records that point at each
 other. [Kùzu](https://github.com/kuzudb/kuzu) is an embedded database in C++, from research at the University of
 Waterloo, with columns and compressed sparse row adjacency. smollerGraph learns from both. I measured it against them in
 the early episodes, and later stopped, for the reasons in [a decision
@@ -35,7 +35,7 @@ record](decisions/0018-vanilla-versions-not-races.md).
 
 smollerGraph is heading towards a [knowledge graph](https://en.wikipedia.org/wiki/Knowledge_graph), which keeps facts as
 nodes and the relationships between them. It already has a page that draws the result of a query as a graph with
-[D3](https://d3js.org), embeddings for its nodes, and a library that other programs link. At some point it's going to
+[D3](https://d3js.org), embeddings for the nodes, and a library that other programs link. At some point it's going to
 meet [mvGPT](https://mvgpt.nenuadrian.com), the small GPT from another series on the channel, which is going to ask it
 for facts. [nanoMMO](https://nanommo.github.io), the MMORPG I'm building in a third series, already uses it to check the
 content of the game.
@@ -49,7 +49,7 @@ need to have written a database before. Each change is typed out on screen, with
 
 The code is [on GitHub](https://github.com/smollerGraph/smollerGraph), and each step of an episode is a tag in the
 repository, which lets you check out the code at that point in a video and run it yourself. The page of an episode lists
-its steps, with links to browse the code at each one and to see what changed since the step before.
+the steps, with links to browse the code at each one and to see what changed since the step before.
 
 Contributions are welcome, and [the guide](https://github.com/smollerGraph/smollerGraph/blob/main/CONTRIBUTING.md) goes
 from picking an issue to a pull request. After your first merged one, you can claim a contributor role on

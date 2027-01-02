@@ -14,15 +14,15 @@ up by `people.py`, and every email is at example.com.
   Abseil, and not `sg` or cpp-httplib.
 - **`app/jni/friends.cc`** is a thin layer that Java calls through JNI, with four functions. `open`
   opens the graph in a folder, `load` adds facts and writes them to the graph's files, `query` runs
-  a query and returns its rows as strings, and `close` closes the graph. Each one logs how long it
+  a query and returns the rows as strings, and `close` closes the graph. Each one logs how long it
   took, under the tag `Friends`. It's linked with the library into `libfriends.so`, which exports
   those four functions and hides every other name, so the linker leaves out what they don't reach.
 - **The Java** is in `app/java`. `Graph` is the other side of that layer, `FriendsApp` opens the
   graph as the app starts, and `FriendsActivity` and `PersonActivity` are the two screens. They're
-  Android's activities and views, in its Material theme, without AndroidX.
+  Android's activities and views, in the Material theme, without AndroidX.
 - **The graph** is `files/friends.sg` in the app's storage, which no other app can read. It's
   made from `app/assets/friends.txt` the first time the app runs. A friend added in the app is a
-  fact, which the graph writes to its files before `load` returns, as Android can stop an app at any
+  fact, which the graph writes to the files before `load` returns, as Android can stop an app at any
   moment.
 - **The APK** is made by CMake too, with the SDK's tools, the steps Gradle would take. `aapt2`
   compiles the resources and links them with the manifest and the assets, and `javac` and `d8` turn
@@ -67,7 +67,7 @@ tag.
 ## The graph, off the phone
 
 The APK is built for debugging, so `run-as` can read the app's files, and `sg` on a computer opens
-the same graph. Its files are the same on any 64-bit processor that stores the low byte of a number
+the same graph. The files are the same on any 64-bit processor that stores the low byte of a number
 first, as phones and computers do:
 
 ```bash

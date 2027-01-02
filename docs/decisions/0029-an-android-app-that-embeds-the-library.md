@@ -1,4 +1,4 @@
-# 29. An Android app that keeps its data in smollerGraph, through JNI, built without Gradle
+# 29. An Android app that keeps data in smollerGraph, through JNI, built without Gradle { #29-an-android-app-that-keeps-its-data-in-smollergraph-through-jni-built-without-gradle }
 
 ## Status
 
@@ -11,7 +11,7 @@ which other projects fetch at a version ([0028](0028-the-library-alone-unless-a-
 In episode 24 the question was how it could be deployed with an ordinary app on a phone, the way
 most apps keep their data in SQLite: in the app's process, in a file of the app, without a
 server. Nothing of smollerGraph had been built for a phone. The explorer runs in a browser
-([0023](0023-the-explorer-in-a-browser.md)), but it builds its graph each time it opens, in memory,
+([0023](0023-the-explorer-in-a-browser.md)), but it builds the graph each time it opens, in memory,
 and keeps nothing.
 
 ## Decision
@@ -42,7 +42,7 @@ and keeps nothing.
   particular versions of Gradle, the JDK and the SDK's tools, and the steps that make an APK happen
   out of sight. The example shows those steps instead. An app built with Gradle can build the same
   native library from this `CMakeLists.txt`.
-- The explorer's WebAssembly build in a WebView, which needs no NDK. Its graph lives in the page's
+- The explorer's WebAssembly build in a WebView, which needs no NDK. The graph lives in the page's
   memory, so it would keep nothing between runs, and an app's data is what it keeps.
 - `sg serve` on a server, which the app asks over HTTP. That's the way for data people share, and
   it needs a network and a server, which an embedded database is there to avoid.
@@ -54,7 +54,7 @@ and keeps nothing.
 
 ## Consequences
 
-- The library adds 484 KB to the APK, stripped, of its 525 KB, and the app opens its graph in about
+- The library adds 484 KB to the APK, stripped, of 525 KB in all, and the app opens the graph in about
   0.4 ms. It's 1.45 MB with every name exported. These are from the emulator, which
   runs on the Mac's processor, an M4 Pro, not on a phone: there, `sg bench` answers the
   friends-of-friends query in about 0.13 ms, where the Mac takes about 0.11 ms.
@@ -65,6 +65,6 @@ and keeps nothing.
   quotes they don't have, as there are no parameters.
 - An APK holds the library for one processor. Another, such as the emulator's on an Intel Mac,
   needs `ANDROID_ABI` and a second library in the APK, which Gradle would build for each.
-- The first run found two things on the way. The pager made its temporary files in `/tmp`, which
+- The first run found two things on the way. The pager made the temporary files in `/tmp`, which
   Android doesn't have, and now makes them where `TMPDIR` says. The short read's death test
   expected glibc's words for an input/output error, where Android's C library has others.

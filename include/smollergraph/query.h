@@ -22,9 +22,9 @@ std::vector<NodeId> Walk(const Graph& graph, NodeId start,
 std::vector<std::vector<NodeId>> WalkHops(const Graph& graph, NodeId start,
                                           std::string_view type, int hops);
 
-// A path through the graph: its nodes, from its start to its end, and the
-// relationships between them, one fewer. A cheapest path has its cost too,
-// its relationships' weights added up.
+// A path through the graph: the nodes, from the start to the end, and the
+// relationships between them, one fewer. A cheapest path has the cost too,
+// the relationships' weights added up.
 struct Path {
   std::vector<NodeId> nodes;
   std::vector<RelationshipId> relationships;
@@ -54,7 +54,7 @@ PathSearch CheapestPath(const Graph& graph, NodeId from, NodeId to,
                         Direction direction, std::string_view key);
 
 // A path as Cypher writes it, with the nodes' names, and each relationship's
-// arrow pointing the way it goes, with its properties in braces.
+// arrow pointing the way it goes, with the properties in braces.
 std::string PathText(const Graph& graph, const Path& path);
 
 }  // namespace smollergraph

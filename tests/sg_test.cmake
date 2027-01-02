@@ -1,5 +1,5 @@
 # Runs sg as a person would, and checks the code it exits with, and what it
-# prints, its errors included, against a regular expression, in which a dot
+# prints, errors included, against a regular expression, in which a dot
 # matches a newline too:
 #
 #   cmake -DEXPECT=<regex> [-DFAILS=ON] [-DINPUT=<file>] -P tests/sg_test.cmake -- <sg> <arguments>
@@ -23,7 +23,7 @@ if(INPUT)
   set(input INPUT_FILE "${INPUT}")
 endif()
 
-# Naming one variable for both keeps what sg prints and its errors in the
+# Naming one variable for both keeps what sg prints and the errors in the
 # order they came.
 execute_process(COMMAND ${command}
                 ${input}

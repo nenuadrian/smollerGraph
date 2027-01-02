@@ -42,7 +42,7 @@ won.
 - The guide doesn't use exceptions, so errors come back as values: a `bool` and a string at first,
   and `absl::Status` from episode 4 ([0009](0009-errors-as-absl-status.md)).
 - The guide doesn't allow `<filesystem>`, which it says lacks support for testing and has security
-  problems. Until episode 4 the graph made its folder with `std::filesystem`, with an error code,
+  problems. Until episode 4 the graph made the folder with `std::filesystem`, with an error code,
   as the guide doesn't use the exceptions it throws otherwise. From `ep004/step-1`, the graph and
   `make_friends` make their folders with `mkdir`, and the tests get a new folder from `mkdtemp`.
 - `CPPLINT.cfg` leaves out the copyright check, as the licence is in `LICENSE`, and the check for

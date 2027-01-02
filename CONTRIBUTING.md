@@ -77,7 +77,7 @@ propose one.
 - The code follows [Google's C++ style](https://google.github.io/styleguide/cppguide.html), with errors
   as `absl::Status`.
 - A change in what a query or a command does also goes into `docs/`, on the page that describes it.
-- The tags of an episode stay as they were in its video, while your change goes on `main` after them.
+- The tags of an episode stay as they were in the video, while your change goes on `main` after them.
 - The code is under the [MIT license](LICENSE), and your contribution goes out under it too.
 
 Questions are welcome on the issue that you're working on, including the ones that feel too small to

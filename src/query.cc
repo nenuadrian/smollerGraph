@@ -36,7 +36,7 @@ Path PathTo(const Parents& parents, NodeId node) {
 }
 
 // One end of a search from both ends: the direction it follows relationships
-// in, each node it has reached, with its parent, and the nodes it reached last,
+// in, each node it has reached, with the parent, and the nodes it reached last,
 // which it goes on from.
 struct Side {
   Direction direction;
@@ -62,7 +62,7 @@ std::optional<NodeId> Expand(const Graph& graph,
   return std::nullopt;
 }
 
-// A relationship's weight, its property `key`, when it's a whole number of
+// A relationship's weight, the property `key`, when it's a whole number of
 // zero or more, as Dijkstra's algorithm needs.
 std::optional<int64_t> Weight(const Graph& graph, RelationshipId relationship,
                               std::string_view key) {
@@ -74,7 +74,7 @@ std::optional<int64_t> Weight(const Graph& graph, RelationshipId relationship,
 }
 
 // The nodes a search for a cheapest path has still to settle, each with the
-// cost it was put in with, cheapest first. A priority queue keeps its greatest
+// cost it was put in with, cheapest first. A priority queue keeps the greatest
 // at the top, and std::greater turns that round, so the top is the least.
 using Entry = std::pair<int64_t, NodeId>;
 using Queue = std::priority_queue<Entry, std::vector<Entry>, std::greater<>>;
@@ -91,8 +91,8 @@ struct WeightedSide {
 };
 
 // The cost of the next node `side` settles, or nothing once it has settled
-// all it can reach. A node goes in the queue again each time its cost goes
-// down, so the entries with its old costs are dropped from the top first.
+// all it can reach. A node goes in the queue again each time the cost goes
+// down, so the entries with the old costs are dropped from the top first.
 std::optional<int64_t> NextCost(WeightedSide& side) {
   while (!side.queue.empty() &&
          side.queue.top().first > side.costs.at(side.queue.top().second)) {
@@ -102,10 +102,10 @@ std::optional<int64_t> NextCost(WeightedSide& side) {
   return side.queue.top().first;
 }
 
-// Settles the node at the top of `side`'s queue, and lowers the costs of its
+// Settles the node at the top of `side`'s queue, and lowers the costs of the
 // neighbours through it. A neighbour that the other side has reached is a way
 // from one end to the other, and `best` keeps the cheapest of those, with the
-// node where its halves meet.
+// node where the halves meet.
 void Settle(const Graph& graph, const std::vector<std::string>& types,
             std::string_view key, WeightedSide& side, const WeightedSide& other,
             int64_t& best, NodeId& meet) {

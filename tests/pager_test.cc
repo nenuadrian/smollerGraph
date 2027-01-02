@@ -29,7 +29,7 @@ TEST(PagerTest, ReadsBackWhatItWrote) {
   EXPECT_EQ(read, page);
 }
 
-TEST(PagerTest, KeepsItsPagesInTheFile) {
+TEST(PagerTest, KeepsPagesInTheFile) {
   std::string path = ::testing::TempDir() + "pager_test";
   std::remove(path.c_str());
   {

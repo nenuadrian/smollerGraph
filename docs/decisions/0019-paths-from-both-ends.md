@@ -8,10 +8,10 @@ Accepted
 
 A shortest path answers how to get from one node to another in as few hops as possible, and for
 the animals, how closely two species are related (episode 12). Neo4j wraps a pattern in
-`shortestPath`, and its manual says it runs "a fast bidirectional breadth-first search"; Kùzu writes
+`shortestPath`, and the manual says it runs "a fast bidirectional breadth-first search"; Kùzu writes
 it inside the relationship, as a star, SHORTEST and a range of hops. A cheapest path, whose weights
 add up to the least, is what version two of LDBC's interactive workload asks for between two
-people, each friendship weighed by the messages the two exchanged, and what its paper says
+people, each friendship weighed by the messages the two exchanged, and what the paper says
 Dijkstra's algorithm solves (episode 13).
 
 ## Decision

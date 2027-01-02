@@ -30,7 +30,7 @@ struct Step {
     kNodeByLabelScan,
     // For each row, a row for each node that a relationship of any of the
     // `types` goes to from the node in slot `from`, in slot `to`, or comes
-    // from, when its direction is in.
+    // from, when the direction is in.
     kExpand,
     // The rows whose node or relationship in slot `from` has a property
     // `text` that compares with `value` as `op` says.
@@ -52,7 +52,7 @@ struct Step {
   // A filter's operator, and the value it compares with.
   std::string op = "=";
   Value value{};
-  // Which of its node's relationships an expand or a path follows.
+  // Which of the node's relationships an expand or a path follows.
   Direction direction = Direction::kOut;
   // The property a cheapest path adds up.
   std::string weight{};
@@ -62,10 +62,10 @@ struct Step {
   std::string relationship{};
 };
 
-// A column of what a plan returns: its heading, such as b.name, p or
+// A column of what a plan returns: the heading, such as b.name, p or
 // length(p), and the property of a node or relationship in a slot. With no
-// slot it returns the row's path, its length or its cost. A count column
-// counts each row or the rows whose property in its slot is present.
+// slot it returns the row's path, or the path's length or cost. A count column
+// counts each row or the rows whose property in the slot is present.
 struct Column {
   std::string heading;
   int slot = -1;
@@ -75,7 +75,7 @@ struct Column {
   bool on_relationship = false;
 };
 
-// One key of ORDER BY, resolved to its column in the projected rows.
+// One key of ORDER BY, resolved to a column in the projected rows.
 struct SortKey {
   size_t column;
   bool descending;
@@ -94,9 +94,9 @@ struct Plan {
   std::optional<uint64_t> limit;
 };
 
-// Plans a query, starting from the node of its pattern that's cheapest to
-// find, or for a shortest path, finding both its nodes, and then the path.
-// Returns an error when the query compares or returns a variable its pattern
+// Plans a query, starting from the node of the pattern that's cheapest to
+// find, or for a shortest path, finding both nodes, and then the path.
+// Returns an error when the query compares or returns a variable the pattern
 // doesn't have, reuses a variable, or has a pattern it can't plan.
 absl::StatusOr<Plan> PlanQuery(const Query& query);
 
@@ -105,7 +105,7 @@ std::string Explain(const Plan& plan);
 
 // A property and the node it belongs to, or for a relationship property,
 // the relationship and the node reached along it. A missing property gives
-// Cypher's null. A path or a function of it comes with its first node.
+// Cypher's null. A path or a function of it comes with the first node.
 // An aggregate cell has no originating node or relationship.
 struct Cell {
   std::optional<NodeId> node;
@@ -114,7 +114,7 @@ struct Cell {
   RelationshipId relationship = kNoRelationship;
 };
 
-// What a query returns: a row for each match of its pattern, or each group
+// What a query returns: a row for each match of the pattern, or each group
 // if it aggregates, with a cell for each column.
 struct Result {
   std::vector<std::string> columns;

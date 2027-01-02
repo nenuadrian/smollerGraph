@@ -1,8 +1,8 @@
 """Trains a small graph neural network on a graph that sg export wrote: a
-GraphSAGE, whose layers each give a node a new vector from its vector and the
-average of its neighbours'. It learns which species are threatened, from their
+GraphSAGE, whose layers each give a node a new vector from the old one and the
+average of the neighbours'. It learns which species are threatened, from their
 weights and from what's known about their relatives in the tree of taxa, and
-writes its predictions as facts, which sg load adds to the graph.
+writes the predictions as facts, which sg load adds to the graph.
 
 From the repository's root, after building:
 
@@ -23,7 +23,7 @@ import torch
 # A species listed as data deficient, or not assessed, has neither.
 THREATENED = {"vulnerable", "endangered", "critically endangered"}
 NOT_THREATENED = {"least concern", "near threatened"}
-# Four layers reach four hops, from a species through its genus to its family,
+# Four layers reach four hops, from a species through the genus to the family,
 # and back down to the family's other species.
 LAYERS = 4
 HIDDEN = 32
@@ -41,8 +41,8 @@ def load(folder):
 
 
 class GraphSage(torch.nn.Module):
-    """Layers that each give each node a new vector, from its vector and
-    the average of its neighbours', and an output that turns the last vector
+    """Layers that each give each node a new vector, from the old one and
+    the average of the neighbours', and an output that turns the last vector
     into a score."""
 
     def __init__(self, features, layers, hidden):
@@ -54,7 +54,7 @@ class GraphSage(torch.nn.Module):
 
     def forward(self, x, senders, receivers, degree):
         for layer in self.layers:
-            # Each node adds up the vectors its neighbours send it, and
+            # Each node adds up the vectors the neighbours send it, and
             # divides by how many there are.
             total = torch.zeros_like(x).index_add_(0, receivers, x[senders])
             x = torch.relu(layer(torch.cat([x, total / degree], dim=1)))
@@ -104,7 +104,7 @@ def main():
     valid = order[len(species) * 70 // 100:len(species) * 85 // 100]
     test = order[len(species) * 85 // 100:]
 
-    # Each node's features: its weight, on a log scale, as weights run
+    # Each node's features: the weight, on a log scale, as weights run
     # from grams to tonnes, and whether it has one at all.
     base = torch.zeros(n, 2)
     for v in nodes:
@@ -150,7 +150,7 @@ def main():
     model.load_state_dict(best_state)
 
     # A rule to compare with, written by hand: the share of threatened species
-    # among the training species of a species' genus, and of its family, each
+    # among the training species of a species' genus, and of the family, each
     # with two made-up species at the overall share, so that a small genus
     # doesn't decide alone.
     parent = dict(zip(starts, ends))

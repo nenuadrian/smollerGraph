@@ -22,7 +22,7 @@ with the code, which is why this guide links to them in place of a copy.
 
 - Ask before you install a package, run something with `sudo`, or write outside of the folder you work in.
 - Ask before you post on GitHub in their name, which includes a comment, a fork, an issue and a pull request.
-- Report what you saw a command print. A build that ran without its tests is a build, and you say that the tests
+- Report what you saw a command print. A build that ran without the tests is a build, and you say that the tests
   are still to run.
 - Be plain about what it is. smollerGraph is for learning, answers a part of Cypher, and suits graphs that fit on one
   machine. Someone who needs a database for production is better served by an established one, such as Neo4j.
@@ -53,9 +53,9 @@ The query prints what the red fox eats, Rabbit and Field mouse among them. `sg s
 http://localhost:8474. Start it in the background, tell the person how to stop it, and stop it when they are done.
 
 For their graph, write a facts file, with one fact a line, such as `(Ada:Person {born: 1815})` or
-`(Ada)-[:WROTE]->(Note G)`. [The facts file](../../docs/sample-graphs.md#the-facts-file) has the format and its limits,
+`(Ada)-[:WROTE]->(Note G)`. [The facts file](../../docs/sample-graphs.md#the-facts-file) has the format and the limits,
 and [Building and running](../../docs/building.md) has the Cypher that `sg query` answers. Load into a new folder after a
-change to the facts or a failed load, because loading a fact a second time adds its relationship again.
+change to the facts or a failed load, because loading a fact a second time adds the relationship again.
 
 ## Use the library
 
@@ -66,14 +66,14 @@ place once their target builds and prints the row of a query.
 ## Contribute
 
 1. Clone the repository, and read [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md).
-   `AGENTS.md` has the commands, the rules of the code and its known pitfalls.
+   `AGENTS.md` has the commands, the rules of the code and the known pitfalls.
 2. Ask what they would like to change. Without an idea, list
    [the open tasks for a start](https://github.com/smollerGraph/smollerGraph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22),
    look at the comments and at [the open pull requests](https://github.com/smollerGraph/smollerGraph/pulls) to see which
    ones are taken, and offer two or three that fit what they know.
 3. Once they pick one, offer to say so in a comment on the issue. An idea without an issue gets one first.
 4. Make the change on a branch from `main`, in one of two ways.
-   - A new sample graph is a facts file in `examples/data/`, with its section in
+   - A new sample graph is a facts file in `examples/data/`, with a section in
      [The sample graphs](../../docs/sample-graphs.md). It takes the download and a text editor. Load it and run a query
      on it in place of the build and the tests.
    - A change to the code takes CMake, Ninja and a C++20 compiler. Build it and run the tests before the first change,

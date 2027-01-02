@@ -31,7 +31,7 @@ log = logging.getLogger("mkdocs.hooks.api")
 API = None
 PATHS = set()
 
-# A Markdown link or image's target, up to its closing bracket or its title.
+# A Markdown link or image's target, up to the closing bracket or the title.
 LINK = re.compile(r"(\]\()([^)\s]+)")
 # A row of the decisions' index, which starts with the record's number as a link to it.
 RECORD = re.compile(r"^\|\s*\[\d+\]\(([^)]+\.md)\)")
@@ -44,7 +44,7 @@ HEADINGS = []
 
 
 def decisions(docs):
-    """The index, then each group of records under its heading."""
+    """The index, then each group of records under the heading."""
     index = docs / "decisions" / "README.md"
     groups = []
     for line in index.read_text(encoding="utf-8").splitlines():

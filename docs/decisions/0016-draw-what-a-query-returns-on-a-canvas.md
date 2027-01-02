@@ -13,7 +13,7 @@ moved on each tick: a tangle of lines, at a few frames a second.
 
 ## Decision
 
-- The page draws what a query returns, "the way Neo4j Browser does", and no more than 500 of its
+- The page draws what a query returns, "the way Neo4j Browser does", and no more than 500 of the
   nodes (`kMaxDrawn` in `api.h`), with the relationships between them, where Neo4j Browser draws up
   to 300 by default. The rows go in a table, up to 1,000 (`kMaxRows`). `QueryJson` also says how
   long the query took on the server and how many pages it read, which a status line shows.
@@ -24,7 +24,7 @@ moved on each tick: a tangle of lines, at a few frames a second.
   shapes it holds. Names are written while there are 150 nodes or fewer, or once the view is zoomed
   in far enough to read them. D3's force simulation still places the nodes.
 - The page is laid out like a console, in `index.html`, `page.css` and `app.js`: a query box with a
-  history, Graph, Table and Plan tabs, a search for a node by its name, and the inspector, whose
+  history, Graph, Table and Plan tabs, a search for a node by name, and the inspector, whose
   button, or a double-click, draws a node's neighbours.
 
 ## Alternatives considered
@@ -53,7 +53,7 @@ moved on each tick: a tangle of lines, at a few frames a second.
   while a whole graph of twenty thousand wouldn't keep up, however it's drawn."
 - A canvas has no element for each node to click, so the view finds the node nearest the pointer,
   with D3's `find`, on a press or a click.
-- The canvas has as many pixels as the screen, twice its size in CSS pixels on many laptops, so
+- The canvas has as many pixels as the screen, twice the size in CSS pixels on many laptops, so
   circles and text stay sharp.
 - Headless Chromium paints a canvas in software, so `tools/bench/ui.py` opens a window.
 - A worker could take the layout off the page's thread, for graphs bigger than the 500 nodes drawn;

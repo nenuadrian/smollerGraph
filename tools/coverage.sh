@@ -16,7 +16,7 @@ build=build-coverage
 export CXX="${CXX:-clang++}"
 if command -v xcrun >/dev/null 2>&1; then llvm="xcrun "; else llvm=; fi
 
-# Clang puts a counter on each piece of our code, and a program writes its
+# Clang puts a counter on each piece of our code, and a program writes the
 # counts to a file as it exits. CMake passes these flags to the linker too,
 # which links in the code that writes them. coverage.list, beside this script,
 # leaves out the libraries we fetch. A build without optimizations keeps each

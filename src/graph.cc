@@ -23,7 +23,7 @@ void CopyField(char (&field)[N], std::string_view text) {
   std::memcpy(field, text.data(), std::min(text.size(), N - 1));
 }
 
-// Puts a value in a property's record, with its type, so it can be read back.
+// Puts a value in a property's record, with the type, so it can be read back.
 void Encode(const Value& value, PropertyRecord& record) {
   if (const int64_t* number = std::get_if<int64_t>(&value)) {
     record.type = ValueType::kInteger;

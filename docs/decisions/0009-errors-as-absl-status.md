@@ -8,7 +8,7 @@ Accepted
 
 Google's C++ style guide, which the code follows ([0001](0001-cpp-in-googles-style.md)), doesn't
 use exceptions. So from episode 1, a function that could fail returned a `bool`, and wrote what went
-wrong into a string its caller passed it, as `LoadFacts` did. Episode 1 gave the reason for a
+wrong into a string the caller passed it, as `LoadFacts` did. Episode 1 gave the reason for a
 value: "An error that comes back as a value also shows up in the function's signature, so a caller
 can see that it has to check." By episode 4 the pager, the record files, the graph and the facts
 all worked that way, and a string can't say what kind of error it holds.
@@ -19,11 +19,11 @@ all worked that way, and a string can't say what kind of error it holds.
   (`ep004/step-2`). A status is a code and a message, and the codes are a fixed list, the canonical
   errors, such as not found, invalid argument and permission denied, "so the code that gets an
   error can tell one kind from another without reading the message".
-- Abseil comes from its release of May 2025, 20250512.1, the one nanoMMO, the MMO from another
-  series on this channel, uses too. CMake fetches it, and the library links its status, status-or
+- Abseil is the release of May 2025, 20250512.1, the one nanoMMO, the MMO from another
+  series on this channel, uses too. CMake fetches it, and the library links status, status-or
   and strings publicly.
 - `ErrnoToStatus` turns the system's error into the code that goes with it, such as not found for a
-  missing folder, and a fact that can't be read is an invalid argument, with the line as its
+  missing folder, and a fact that can't be read is an invalid argument, with the line as the
   message.
 - Abseil's string functions come with it: `absl::StrCat` puts messages together, and
   `absl::SimpleAtoi` reads numbers from the command line.
@@ -40,8 +40,8 @@ all worked that way, and a string can't say what kind of error it holds.
   doesn't parse (episodes 4 and 7).
 - The tests compare statuses with `absl::OkStatus()`, so a failure prints the code and the message.
 - Three failures stop the program rather than return. A constructor can't return a status, so a
-  `Graph` that can't get its temporary files stops with the status's text (episodes 2 and 4). A
-  page that can't be read or written once its file is open stops it too, as that "leaves nothing
+  `Graph` that can't get the temporary files stops with the status's text (episodes 2 and 4). A
+  page that can't be read or written once the file is open stops it too, as that "leaves nothing
   sensible to carry on with"; "in a database meant to run for months, we'd want something gentler"
   (`Fail` in `pager.cc`, episode 2). And a buffer pool whose pages are all pinned has "nothing to
   evict, so we stop with an error" (`BufferPool::Victim`, episode 5).

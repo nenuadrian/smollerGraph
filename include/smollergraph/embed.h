@@ -14,7 +14,7 @@ namespace smollergraph {
 // Returns an embedding for each node, in the order of their ids, computed with
 // FastRP, as Neo4j's Graph Data Science library does: a sparse random vector
 // for each node, then five rounds, in each of which a node's vector is the sum
-// of its neighbours' vectors from the round before, along relationships of
+// of the neighbours' vectors from the round before, along relationships of
 // `type` followed both ways, scaled to a length of one. The embedding adds up
 // the rounds from the second on. A seed gives the same vectors each time.
 std::vector<Embedding> FastRP(const Graph& graph, std::string_view type,

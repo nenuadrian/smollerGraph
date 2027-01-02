@@ -9,10 +9,10 @@ Accepted
 To try the explorer, someone had to clone the repository, build it, load the Wikidata facts and run
 `sg serve`, or run Docker Compose, and a copy anyone could reach would be a server kept up for them
 ([0014](0014-deploy-to-one-server-behind-caddy.md)). The library is an embedded one
-([0002](0002-an-embedded-library-and-sg.md)), without threads, mapped memory or sockets, its files
-are plain reads and writes, and its records have fixed sizes, in fields of fixed widths
+([0002](0002-an-embedded-library-and-sg.md)), without threads, mapped memory or sockets, the files
+are plain reads and writes, and the records have fixed sizes, in fields of fixed widths
 ([0007](0007-fixed-size-records-in-pages-of-4-kib.md)), so Emscripten compiles it as it is (episode
-18). The facts are 3.3 MB, and the graph built from them, with its embeddings, is about 29 MB of
+18). The facts are 3.3 MB, and the graph built from them, with the embeddings, is about 29 MB of
 files, most of it embeddings; building it from the facts, embeddings and all, takes about a fifth
 of a second on the Mac.
 
@@ -21,7 +21,7 @@ of a second on the Mac.
 - Built with `emcmake`, CMake makes `sg.js` and `sg.wasm` from the library and `src/web.cc`, and
   packs `examples/data/wikidata.txt` in `sg.data`. `src/web.cc` gives JavaScript, through embind,
   the four questions `sg serve` answers, as the same JSON from the same functions in `api.h`, and
-  `build`, which makes the graph from the facts and gives each node its FastRP embedding along
+  `build`, which makes the graph from the facts and gives each node a FastRP embedding along
   `PARENT_TAXON`.
 - The page builds the graph each time it opens, in Emscripten's file system, which is in memory, and
   keeps nothing.
@@ -41,9 +41,9 @@ of a second on the Mac.
 
 ## Consequences
 
-- Anyone with a browser can run queries, read a node's record and its bytes, and find the nodes
+- Anyone with a browser can run queries, read a node's record and the bytes of it, and find the nodes
   most like it, without installing anything, and the page costs nothing to host.
-- The page downloads about 3.7 MB, and builds the graph before its first answer, each time it opens.
+- The page downloads about 3.7 MB, and builds the graph before the first answer, each time it opens.
 - It's the one graph, Wikidata's mammals and birds. Your graph still needs `sg`.
 - The page and `sg serve` share the UI, so a change to the page is a change to both.
   `tests/web_test.mjs` checks the browser build's answers, in Node.

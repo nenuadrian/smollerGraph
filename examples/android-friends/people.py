@@ -17,7 +17,7 @@ import sys
 
 SEED = 40
 OWNER = "Elena Marin"
-# Each circle, the city its people live in, how many there are, and how many
+# Each circle, the city the people live in, how many there are, and how many
 # of the people in her group Elena knows.
 CIRCLES = [
     ("school", "Brasov", 70, 7),
@@ -72,7 +72,7 @@ def people(rng):
             pairs.add((a, b))
             friendships.append((a, b))
 
-    # Elena's group in each circle is its first.
+    # Elena's group in each circle is the first.
     for members, (_, _, _, known) in zip(circles, CIRCLES):
         for name in rng.sample(members[:GROUP], known):
             befriend(OWNER, name)

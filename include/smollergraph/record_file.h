@@ -15,7 +15,7 @@ namespace smollergraph {
 
 // A file of fixed-size records, packed into pages after a header page, which
 // holds how many records there are. A record's id says which page it's on and
-// where, so finding one needs no search. Its pages go through a buffer pool,
+// where, so finding one needs no search. The pages go through a buffer pool,
 // which writes the changed ones to the file when it needs their frames, or
 // when it's flushed or closed.
 template <typename Record>
@@ -72,7 +72,7 @@ class RecordFile {
     std::memcpy(page.write().data() + OffsetOf(id), &record, sizeof(Record));
   }
 
-  // Adds a record after the last one, and returns its id.
+  // Adds a record after the last one, and returns the id.
   uint32_t Append(const Record& record) {
     uint32_t id = count_;
     Write(id, record);
@@ -91,7 +91,7 @@ class RecordFile {
   }
 
   // The pool is declared after the pager, so it's destroyed first, and
-  // writes its changed pages while the file is still open. It's mutable, as
+  // writes the changed pages while the file is still open. It's mutable, as
   // Read is const and still brings pages into the pool.
   Pager pager_;
   mutable BufferPool pool_{pager_, kPoolPages};

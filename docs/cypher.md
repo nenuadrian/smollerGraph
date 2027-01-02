@@ -74,7 +74,7 @@ Rabbit
 
 ## Follow a relationship
 
-The fox is a single starting point. Put its name in braces, and follow each outgoing
+The fox is a single starting point. Put the name in braces, and follow each outgoing
 `EATS` arrow. Give the relationship a name, `r`, to read a property of the arrow.
 Only one of these facts has a source. The other gives `null`.
 
@@ -196,7 +196,7 @@ Wheat
 ```
 
 To see how the fox reaches wheat, name the path `p` and use `shortestPath` with a
-star in place of a fixed hop count. `p` shows the route. `length(p)` counts its
+star in place of a fixed hop count. `p` shows the route. `length(p)` counts the
 relationships.
 
 ```cypher
@@ -221,7 +221,7 @@ Clover | 4
 Wheat | 2
 ```
 
-A cheapest path can also be sorted by `cost(p)`, the sum of its weights, when
+A cheapest path can also be sorted by `cost(p)`, the sum of the weights, when
 that column is returned.
 
 ## What a match is
@@ -240,8 +240,8 @@ It has to meet these conditions.
 
 | Condition | Formally |
 |---|---|
-| A relationship joins its two nodes the way its arrow points | $(\mathrm{from}(e_i), \mathrm{to}(e_i)) = (v_{i-1}, v_i)$ for `-->`, $(v_i, v_{i-1})$ for `<--`, and one of the two without an arrowhead |
-| It has one of the types $T_i$ in its brackets | $\tau(e_i) \in T_i$ |
+| A relationship joins two nodes the way the arrow points | $(\mathrm{from}(e_i), \mathrm{to}(e_i)) = (v_{i-1}, v_i)$ for `-->`, $(v_i, v_{i-1})$ for `<--`, and one of the two without an arrowhead |
+| It has one of the types $T_i$ in the brackets | $\tau(e_i) \in T_i$ |
 | No relationship is used twice, while a node can be | $e_i \ne e_j$ for $i \ne j$ |
 | A node has the label that the pattern gives it | $\lambda(v_i) = \ell_i$ |
 | Properties in braces and comparisons in `WHERE` hold | $\pi(x, \text{key})$ has a value, and it compares with the one in the query as the operator says |
@@ -277,7 +277,7 @@ $$
 $$
 
 A cheapest path, written `-[:T* WSHORTEST(weight)]-`, has the lowest sum of the weights
-$w(e) = \pi(e, \text{weight})$ of its relationships, which `cost(p)` returns.
+$w(e) = \pi(e, \text{weight})$ of the relationships on it, which `cost(p)` returns.
 
 $$
 \text{cost}(a, b) = \min_{p \in P(a, b)} \sum_{i=1}^{k} w(e_i)
@@ -291,7 +291,7 @@ no row for a pair without a path. From a node to the same node the path has a le
 ## Read the plan
 
 Put `EXPLAIN` before a query to see how it would run. Here the database looks up
-the fox by name, follows its outgoing `EATS` relationships and reads each food's name.
+the fox by name, follows the outgoing `EATS` relationships and reads each food's name.
 
 ```cypher
 EXPLAIN MATCH (a {name: 'Red fox'})-[:EATS]->(b) RETURN b.name

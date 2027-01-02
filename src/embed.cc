@@ -43,7 +43,7 @@ std::vector<Embedding> FastRP(const Graph& graph, std::string_view type,
     neighbours[node] = graph.Neighbours(node, type, Direction::kBoth);
   }
   // Each round's weight in the embedding, as GDS's iterationWeights have them,
-  // with two rounds more than its default of three, as a species' relatives in
+  // with two rounds more than the default of three, as a species' relatives in
   // a tree of taxa are four hops away, through the genus and the family.
   constexpr float kWeights[] = {0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
   std::vector<Embedding> embeddings(count);

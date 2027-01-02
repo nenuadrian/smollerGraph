@@ -321,7 +321,7 @@ int Serve(const smollergraph::Graph& graph, std::string_view text,
 }
 
 // Runs a query in our subset of Cypher, and prints what it returns as a table,
-// or prints its plan, when it starts with EXPLAIN.
+// or prints the plan, when it starts with EXPLAIN.
 int RunQuery(const smollergraph::Graph& graph, std::string_view text) {
   Clock::time_point start = Clock::now();
   uint64_t reads = graph.page_reads();
@@ -390,9 +390,9 @@ int Shell(const smollergraph::Graph& graph) {
 }
 
 #ifdef _WIN32
-// Windows' console shows what a program prints in its code page, which
+// Windows' console shows what a program prints in a code page, which
 // isn't UTF-8. While sg runs, the console is told that what it prints is
-// UTF-8, and it gets its previous code page back when sg returns.
+// UTF-8, and it gets the previous code page back when sg returns.
 class Utf8Console {
  public:
   Utf8Console() : code_page_(GetConsoleOutputCP()) {

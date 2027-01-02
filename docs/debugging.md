@@ -1,8 +1,8 @@
 # Debugging
 
-A debugger stops a program while it runs, at a line or when a value changes, and shows its calls,
-its variables and its memory. It needs a build without optimizations, which keeps each line where
-it's written and each variable in its place, and with the debug information that maps the program
+A debugger stops a program while it runs, at a line or when a value changes, and shows the calls,
+the variables and the memory. It needs a build without optimizations, which keeps each line where
+it's written and each variable in place, and with the debug information that maps the program
 back to the code. The `debug` preset builds one in `build-debug`.
 
 ```bash
@@ -44,7 +44,7 @@ printers print, and CI builds that stage, so a field renamed in a record fails a
 
 `compose.debug.yaml` serves the debug build in Compose, behind the same Caddy, so the explorer at
 http://localhost:8474 asks a server that GDB can attach to. GDB stops each of the server's threads
-when it attaches and at each breakpoint, and the page waits for its answer until GDB lets sg go on,
+when it attaches and at each breakpoint, and the page waits for an answer until GDB lets sg go on,
 or detaches.
 
 ```bash
@@ -55,7 +55,7 @@ gdb -q -p $(pidof sg)
 
 Attaching needs `SYS_PTRACE` where the kernel restricts it, as Ubuntu's does and Docker Desktop's
 doesn't, and the file gives it to sg's container. When sg stops on a signal, as when it can't read a
-page, the kernel writes a core file of it, wherever its `core_pattern` says, which on Docker Desktop
+page, the kernel writes a core file of it, wherever `core_pattern` says, which on Docker Desktop
 is `core` in sg's folder, `/src`. `gdb build-debug/sg core` opens it, at the moment sg stopped. `ls`
 says a core file of `sg serve` is about 500 MB long, as each buffer pool reserves room for 16,384
 frames when it's made. The room it never wrote to is left out, as holes in the file, so the core

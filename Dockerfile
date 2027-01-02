@@ -100,7 +100,7 @@ FROM scratch AS coverage
 COPY --from=coverage-build /coverage /
 
 # The docs as CI publishes them: docker build --target docs --output site . writes them to site/.
-# MkDocs makes the pages from docs/ with Material for its theme, and docs/theme/api.py the API reference
+# MkDocs makes the pages from docs/ with Material as the theme, and docs/theme/api.py the API reference
 # among them, from the comments in include/'s headers, through Doxygen's XML.
 FROM python:3.13-slim AS docs-site
 ENV NO_MKDOCS_2_WARNING=1
@@ -130,11 +130,11 @@ RUN emcmake cmake -S . -B build-web -G Ninja \
 # The downloads a release has from here, sg for Linux, on the processor the
 # image is built on, and the explorer for any web server:
 # docker build --target linux-package --output dist . writes the first to
-# dist/, and --target web-package the second. Each packs what passed its
+# dist/, and --target web-package the second. Each packs what passed the
 # tests.
 #
 # sg for Linux is built on the oldest system it's for, Ubuntu 22.04, as a
-# program built against a newer C library asks for its newer functions: built
+# program built against a newer C library asks for the newer functions: built
 # on 24.04, sg wouldn't start on 22.04 or Debian 12. 22.04's CMake is
 # older than ours, so it comes from Python's package index.
 FROM ubuntu:22.04 AS linux-package-build

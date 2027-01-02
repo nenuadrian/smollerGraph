@@ -1,7 +1,7 @@
 # Benchmarks
 
 `make_friends` writes a social graph of made-up people, who each know ten others, with a weight on
-each friendship in the facts, as LDBC's Social Network Benchmark weighs them in its cheapest path
+each friendship in the facts, as LDBC's Social Network Benchmark weighs them in the cheapest path
 question: `max(round(40 - sqrt(messages)), 1)`, for a number of messages the two have sent each
 other, from 1 to 1,600.
 

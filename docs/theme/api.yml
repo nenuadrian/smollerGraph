@@ -1,6 +1,6 @@
 # The API reference's areas, which docs/theme/api.py makes a page of each, from the comments in their
-# headers. An area names the guide page that explains it, which links back to the area in its "In the
-# code" section, and its headers, by path without the .h. Each header in include/ is in one area, and a
+# headers. An area names the guide page that explains it, which links back to the area in an "In the
+# code" section, and the headers, by path without the .h. Each header in include/ is in one area, and a
 # header that's in none, or in two, fails the docs' build.
 #
 # A guide page links to a class, a function or a header with a link to api:, such as
@@ -13,7 +13,7 @@ sections:
       - page: storage
         title: Storage
         guide: how-it-works.md
-        intro: How a graph is kept in a folder of files, in pages of 4 KiB that a buffer pool keeps in memory, with its nodes, relationships and properties in fixed-size records, its names in a B+ tree and its labels and types as tokens.
+        intro: How a graph is kept in a folder of files, in pages of 4 KiB that a buffer pool keeps in memory, with the nodes, relationships and properties in fixed-size records, the names in a B+ tree and the labels and types as tokens.
         headers:
           - include/smollergraph/pager
           - include/smollergraph/buffer_pool
@@ -24,7 +24,7 @@ sections:
       - page: cypher
         title: Facts and Cypher
         guide: building.md
-        intro: The facts a graph is loaded from, and the Cypher it answers, from the tokens of a query to its plan and its rows.
+        intro: The facts a graph is loaded from, and the Cypher it answers, from the tokens of a query to the plan and the rows.
         headers:
           - include/smollergraph/facts
           - include/smollergraph/lexer

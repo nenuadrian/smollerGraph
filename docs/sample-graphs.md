@@ -69,8 +69,8 @@ before loading the graph.
 ## Mammals and birds from Wikidata
 
 `examples/data/wikidata.txt` holds 21,834 taxa from [Wikidata](https://www.wikidata.org), which is
-under CC0: each species of mammal and bird that the IUCN has assessed, with its scientific name, its
-conservation status, its weight when Wikidata has one, and the genera, families, orders and classes
+under CC0: each species of mammal and bird that the IUCN has assessed, with the scientific name, the
+conservation status, the weight when Wikidata has one, and the genera, families, orders and classes
 above it, joined by `PARENT_TAXON`. `tools/wikidata.py` writes it from Wikidata's query service, in
 a few minutes:
 

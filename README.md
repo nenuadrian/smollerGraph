@@ -22,7 +22,7 @@ in this repository, so you can check out the code at any point in a video.
 </div>
 
 It keeps a graph in a folder of fixed-size records, in pages of 4 KiB that a buffer pool keeps in
-memory, with a B+ tree that finds a node by its name, and each node's and relationship's properties
+memory, with a B+ tree that finds a node by name, and each node's and relationship's properties
 in a separate chain of records. Labels and relationship types are tokens, numbers kept in place
 of their names, as in Neo4j, and each relationship is in two chains, one of the relationships that
 start at a node and one of those that end at it, so they can be followed either way. It loads facts
@@ -76,9 +76,9 @@ cmake --build build
 
 ## Architecture
 
-Four programs use the library, namely `sg` with its commands, `sg serve`, the browser build and a project that
-fetches smollerGraph with CMake. A query is parsed, planned and run on the `Graph`, which keeps its nodes,
-relationships and properties in files of fixed-size records, with a B+ tree that finds a node by its name. Reads and
+Four programs use the library, namely `sg` with the commands, `sg serve`, the browser build and a project that
+fetches smollerGraph with CMake. A query is parsed, planned and run on the `Graph`, which keeps the nodes,
+relationships and properties in files of fixed-size records, with a B+ tree that finds a node by name. Reads and
 writes of those files go through a buffer pool of 4 KiB pages.
 
 <p align="center">

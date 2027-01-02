@@ -13,7 +13,7 @@ namespace smollergraph {
 // The kinds of token in our subset of Cypher.
 enum class TokenKind {
   kWord,    // a keyword or a name: MATCH, a, name, EATS
-  kString,  // a string, such as 'Red fox', without its quotes
+  kString,  // a string, such as 'Red fox', without the quotes
   kNumber,  // a whole number, such as 2
   kSymbol,  // punctuation, such as ( or |, or a comparison, such as <=
   kEnd,     // after the last token

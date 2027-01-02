@@ -8,8 +8,8 @@ Accepted
 
 Until episode 9, a node had a name and a relationship a type, and nothing else. Episode 9 gave both
 properties, and went back to the two ways episode 1 had shown. Neo4j's record format gives a node
-the id of its first property record, and each property record points at the next, so a node's
-properties form a chain, like its relationships. Kùzu keeps each property in a separate column,
+the id of the first property record, and each property record points at the next, so a node's
+properties form a chain, like the relationships. Kùzu keeps each property in a separate column,
 "so a query that compares weights reads the weights, and skips the rest".
 
 ## Decision
@@ -18,10 +18,10 @@ properties form a chain, like its relationships. Kùzu keeps each property in a 
   chains". A third file of records, `properties`, holds a key, the type of the value, the value,
   and the id of the next property. A node's record and a relationship's hold the id of their first
   property (`ep009/step-1`).
-- A value is a whole number or a string. `SetProperty` puts a property at the front of its chain,
+- A value is a whole number or a string. `SetProperty` puts a property at the front of the chain,
   or replaces the value of a key the chain has; `FindProperty` follows the chain, and `Properties`
   lists them in the order they were first set.
-- A node's name stays in its record. `FindProperty` gives it as the property `name`, which a fact
+- A node's name stays in the node record. `FindProperty` gives it as the property `name`, which a fact
   can't use as a key.
 - From episode 13, a relationship's property can be looked up by key, with
   `FindRelationshipProperty`, through the loop it shares with `FindProperty`, `Lookup`, which is how
@@ -41,7 +41,7 @@ properties form a chain, like its relationships. Kùzu keeps each property in a 
 - A graph without properties walks as it did: on the generated million relationships, which have
   none, a two-hop walk's median was 6.5 µs before and 6.0 µs after (episode 9).
 - Reading a property follows a chain, a record a read. A cheapest path reads each weight through
-  its relationship's chain, "where a weight kept next to the relationship would save a read for each
+  the relationship's chain, "where a weight kept next to the relationship would save a read for each
   hop"; from one end, it read about 23,000 pages, the properties file among them (episode 13).
 - A value has no decimals (episode 9), and the risk `tools/gnn.py` gives a species is written as a
   whole number from 0 to 100 (episode 15).
